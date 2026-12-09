@@ -3,13 +3,15 @@ export const profile = {
   roles: [
     'product marketing', 'pmm', 'growth marketing', 'growth manager', 'monetization',
     'onboarding', 'retention', 'lifecycle', 'crm marketing', 'user acquisition',
+    // Polish titles (Pracuj, JustJoin, NoFluff)
+    'marketingu produktowego', 'marketing produktowy', 'product marketing specialist', 'specjalista ds. marketingu', 'specjalistka ds. marketingu', 'growth', 'retencj', 'monetyzacj',
   ],
   niches: [
     'subscription', 'web2app', 'mobile app', 'b2c', 'edtech', 'education', 'wellness',
     'health', 'fitness', 'meditation', 'igaming', 'gamedev', 'games', 'gaming',
   ],
-  levels: { good: ['junior', 'middle', 'mid', 'regular', 'specialist'], bad: ['head of', 'director', 'vp ', 'lead', 'principal', 'senior'] },
-  locations: ['warsaw', 'warszawa', 'remote', 'europe', 'ukraine', 'barcelona'],
+  levels: { good: ['junior', 'middle', 'mid', 'regular', 'specialist'], bad: ['head of', 'director', 'dyrektor', 'kierownik', 'vp ', 'lead', 'principal', 'senior', 'starszy', 'starsza'] },
+  locations: ['warsaw', 'warszawa', 'remote', 'zdaln', 'hybryd', 'europe', 'ukraine', 'barcelona'],
   languages: ['english', 'polish', 'ukrainian'],
   exclude: [
     { re: /\bb2b\b.*\bsaas\b|\bsaas\b.*\bb2b\b/i, why: 'B2B SaaS' },
