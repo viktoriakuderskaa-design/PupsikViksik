@@ -293,24 +293,6 @@ function vcard(v) {
 // ---------- default letter (her agreed template; only true facts from her CV) ----------
 const vtext = (v) => `${v.title} ${v.description || ''}`.toLowerCase();
 const pick = (t, table, fallback) => (table.find(([re]) => re.test(t)) || [null, fallback])[1];
-function closestFact(v) {
-  return pick(vtext(v), [
-    [/retention|churn|crm|lifecycle|ретеншн|утриман/, 'In the same app I raised D7 retention from 12% to 15% by comparing retained and churned cohorts.'],
-    [/quiz|web2app|web-to-app|funnel|воронк|квіз/, 'I build quiz-style onboarding funnels, most recently for Stillplace, an ambient sound app for relax, focus and sleep.'],
-    [/launch|go-to-market|gtm|positioning|brand|позиціон|запуск/, 'I launched a new consumer brand that reached #3 in its category on Google Maps within 3 months and $200K a month in revenue.'],
-    [/partner|influencer|ugc|community|social|ambassador|партнер/, 'I built 5+ co-marketing partnerships and a 30-person ambassador program with 3M organic reach.'],
-    [/research|interview|jtbd|custdev|досліджен|інтерв/, 'I base positioning on research: 15+ customer interviews shaped the partner channel I scaled.'],
-    [/mobile app|ordering|delivery|застосунк/, 'I led the marketing launch of a mobile ordering app that reached 350–900 orders a day.'],
-  ], 'In the same app I raised D7 retention from 12% to 15% by comparing retained and churned cohorts.');
-}
-function personalLine(v) {
-  return pick(vtext(v), [
-    [/igaming|betting|casino|gambl|sportsbook/, ''],
-    [/edtech|education|learning|language|освіт|навчан/, 'Learning products are close to me: I worked on an AI app for learning English vocabulary.'],
-    [/wellness|health|fitness|meditation|sleep|mental|здоров/, "Wellness is close to me: I'm launching Stillplace, an ambient sound app for relax, focus and sleep."],
-    [/game|gaming|ігр/, "Games are close to me: I'm working on Around Warsaw, a pre-launch mobile game about the city."],
-  ], 'I like subscription apps where the first session decides whether a user stays, and that is where I do my best work.');
-}
 function hypothesisFor(v) {
   const name = v.company || 'your product';
   const idea = pick(vtext(v), [
@@ -319,10 +301,16 @@ function hypothesisFor(v) {
   ], 'end the first session with a quick win: pre-fill the user\'s own content before asking for anything');
   return `Looking at ${name}, my first hypothesis: ${idea}.`;
 }
+// Her template (2026-12-09). Agreed: no agency mentions, no "moving from agency work".
+const FOCUS = [[/onboarding|онбординг/, 'onboarding'], [/activation|активац/, 'activation'], [/retention|churn|ретеншн|утриман/, 'retention'], [/paywall|пейвол/, 'paywall'], [/subscription|підписк/, 'subscriptions'], [/web2app|web-to-app|funnel|воронк/, 'web funnels'], [/positioning|go-to-market|gtm|позиціон/, 'positioning and launches'], [/crm|lifecycle|email|push/, 'CRM and lifecycle']];
+function focusOf(v) {
+  const t = vtext(v);
+  const f = FOCUS.filter(([re]) => re.test(t)).map(([, l]) => l).slice(0, 2);
+  return f.length ? f.join(' and ') : 'growing the product funnel';
+}
 function letterFor(v) {
   const hi = v.company ? `Hi ${v.company} team,` : 'Hi there,';
-  const middle = [v.tier === 'A' ? '' : closestFact(v), personalLine(v)].filter(Boolean).join('\n\n');
-  return `${hi}\n\nI'm a product marketing manager with 4 years of launching brands and working on app funnels. In an AI EdTech app I raised activation from 30% to 36%, and I built a partner channel that brings 70% of revenue.\n\n${middle}${middle ? '\n\n' : ''}Case studies: https://claude.ai/artifact/UnFJ5b9XmehRoTdD6xc6Ss\nHappy to talk.\nViktoria`;
+  return `${hi}\n\nI'm applying for the ${v.title} role. Over the last 4 years I've launched brands and worked on app funnels. Most recently, I raised activation in an AI English-learning app from 30% to 36% by fixing an empty first session, and built a partner channel that now brings 70% of revenue.\n\nYour focus on ${focusOf(v)} is exactly where I've had results, and I'd be glad to share how I'd approach it in ${v.company || 'your product'}.\n\nHere are my case studies: https://claude.ai/artifact/UnFJ5b9XmehRoTdD6xc6Ss. Happy to talk through any of them.\n\nViktoria`;
 }
 
 function detailScreen() {

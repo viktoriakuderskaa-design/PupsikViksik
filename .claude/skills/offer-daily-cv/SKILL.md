@@ -24,28 +24,25 @@ Works fully in the cloud through the Cloudflare D1 query tool (database `4ae0244
      - Use the vacancy's wording only where it is true for her.
      - Keep it to one page.
    - `cv_pl`: the same CV in natural Polish.
-   - `cover_letter`: English, at most 170 words, her agreed template:
+   - `cover_letter`: English, her template (2026-12-09), no placeholders left:
      ```
-     Hi <Company> team,   (or "Hi <first name>," if the hiring manager is named; "Hi there," if the company is unknown)
+     Hi <first name>, | Hi <Company> team, | Hi there,
 
-     I'm a product marketing manager with 4 years of launching brands and working on app funnels. In an AI EdTech app I raised activation from 30% to 36%, and I built a partner channel that brings 70% of revenue.
+     I'm applying for the <role> role. Over the last 4 years I've launched brands and worked on app funnels. Most recently, I raised activation in an AI English-learning app from 30% to 36% by fixing an empty first session, and built a partner channel that now brings 70% of revenue.
 
-     <Tier B only: one paragraph with the CV fact closest to this vacancy>
+     Your focus on <1-2 areas from the posting: onboarding / retention / paywall / activation …> is exactly where I've had results, and I'd be glad to share how I'd approach it in <product name>.
 
-     <one or two sentences on why their product is personally close to her, from the vacancy text and her real interests (EdTech, wellness, games, Warsaw)>
+     Here are my case studies: https://claude.ai/artifact/UnFJ5b9XmehRoTdD6xc6Ss. Happy to talk through any of them.
 
-     Case studies: https://claude.ai/artifact/UnFJ5b9XmehRoTdD6xc6Ss
-     Happy to talk.
      Viktoria
      ```
-     - Tier A: instead of the Tier B paragraph, append at the very end this block. The board inserts it after the first paragraph when she copies the letter:
+     - Tier A: also append at the very end (the board inserts it after the first paragraph):
        ```
        [hypothesis]
        Looking at <product>, my first hypothesis: <one concrete idea for onboarding / paywall / activation / retention>
        [/hypothesis]
        ```
-     - Never mention her agency anywhere, and no "moving from agency work" or other career-change lines.
-     - Never leave a placeholder: every paragraph is real text. If there is nothing true and personal to say about the product, leave that line out.
+     - Never mention her agency, and no "moving from agency work" line (agreed with her).
    - **Hard rules**:
      - Only true facts from her CV. Never invent employers, dates, numbers, tools or results.
      - No CRO, no conversion-rate optimisation and no A/B-test percentages.
