@@ -53,3 +53,7 @@ Works fully in the cloud through the Cloudflare D1 query tool (database `4ae0244
    - `cv_en`, `cv_pl`: `INSERT INTO drafts (vacancy_id, kind, body) VALUES (?1, ?2, ?3) ON CONFLICT(vacancy_id, kind) DO UPDATE SET body = excluded.body, created_at = datetime('now')`
    - `cover_letter`: `INSERT OR IGNORE INTO drafts (vacancy_id, kind, body) VALUES (?1, 'cover_letter', ?2)`. Never overwrite a letter she may have edited.
 5. **Report** in Ukrainian, in two lines: how many vacancies were done and how many are still waiting.
+
+## Skip these (2026-12-09)
+- iGaming / casino / betting / sweepstakes roles, and roles for another market or language (GEO, X-speaking, native/fluent Italian, Dutch, German, Spanish...). She is PMM/Growth with EN, PL, UA. If one is still 'new', set status='hidden' instead of writing a CV.
+- Djinni rows often have company NULL: if you open the job page, write the company from its title ("Role at Company") into vacancies.company.
