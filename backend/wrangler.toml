@@ -10,7 +10,7 @@ crons = ["0 5 * * *", "0 17 * * SUN"]
 [[d1_databases]]
 binding = "DB"
 database_name = "offer"
-database_id = "REPLACE_AFTER_wrangler_d1_create"
+database_id = "4ae0244c-01ab-4652-af5d-a0093cbd4dce"
 
 [vars]
 TIMEZONE = "Europe/Warsaw"
