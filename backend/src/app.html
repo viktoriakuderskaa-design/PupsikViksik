@@ -299,7 +299,7 @@ function docBody(v) {
   const dm = v.draftMap;
   const company = v.company || 'team';
   if (S.doc === 'cover') {
-    const text = dm.cover_letter ?? `Hi ${company} team,\n\nI'm a product & growth marketer with ~4 years in EdTech, FMCG and agency work. I built a partner channel that brings 70% of revenue, and [ще один результат з цифрою].\n\nWhy ${company}: [чому цей продукт]\n\nI'd love to talk about how I can help you grow. Available to start right away.\nBest,\nViktoria`;
+    const text = dm.cover_letter ?? `Hi ${company} team,\n\nI'm a product marketing manager with 4 years of launching brands and working on app funnels. In an AI EdTech app I raised activation from 30% to 36%, and at my agency I built a partner channel that brings 70% of revenue.\n\n${v.tier === 'A' ? '' : '[найближчий до вакансії факт з CV]\n\n'}[чому ваш продукт мені особисто близький]\n\nCase studies: https://claude.ai/artifact/UnFJ5b9XmehRoTdD6xc6Ss\nHappy to talk.\nViktoria`;
     return `<div class="card col" style="padding:36px;gap:16px;max-width:880px">
       <div style="font-size:13px;font-weight:700;opacity:.7">Супровідний лист · EN</div>
       <textarea class="inp" id="tCover" rows="12" style="font-size:16px;font-weight:500">${esc(text)}</textarea>

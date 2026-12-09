@@ -7,6 +7,7 @@ export function score(v: RawVacancy): Scored {
   const title = v.title.toLowerCase();
   const text = `${v.title} ${v.company ?? ''} ${v.location ?? ''} ${v.description ?? ''}`.toLowerCase();
 
+  for (const ex of profile.excludeTitle) if (ex.re.test(v.title)) return { score: 0, tier: null, reasons: [], excluded: ex.why };
   for (const ex of profile.exclude) if (ex.re.test(text)) return { score: 0, tier: null, reasons: [], excluded: ex.why };
 
   const reasons: string[] = [];

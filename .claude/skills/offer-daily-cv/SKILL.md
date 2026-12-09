@@ -23,18 +23,27 @@ Works fully in the cloud through the Cloudflare D1 query tool (database `4ae0244
      - Use the vacancy's wording only where it is true for her.
      - Keep it to one page.
    - `cv_pl`: the same CV in natural Polish.
-   - `cover_letter` (English, ≤170 words):
-     - Open with "Hi <Company> team,".
-     - Who she is (product & growth marketer, ~4 years in EdTech, FMCG and agency), with one strongest relevant result.
-     - Why this company and product.
-     - What she brings in the first months.
-     - Close with "Available to start right away. Best, Viktoria".
-     - Tier A: after the first paragraph, add this block:
+   - `cover_letter`: English, at most 170 words, her agreed template:
+     ```
+     Hi <Company> team,
+
+     I'm a product marketing manager with 4 years of launching brands and working on app funnels. In an AI EdTech app I raised activation from 30% to 36%, and at my agency I built a partner channel that brings 70% of revenue.
+
+     <Tier B only: one paragraph with the CV fact closest to this vacancy>
+
+     <one or two sentences on why their product is personally close to her, from the vacancy text and her real interests (EdTech, wellness, games, Warsaw)>
+
+     Case studies: https://claude.ai/artifact/UnFJ5b9XmehRoTdD6xc6Ss
+     Happy to talk.
+     Viktoria
+     ```
+     - Tier A: instead of the Tier B paragraph, append at the very end this block. The board inserts it after the first paragraph when she copies the letter:
        ```
        [hypothesis]
-       My hypothesis for your <product area>: <one concrete idea for onboarding / paywall / retention>
+       Looking at <product>, my first hypothesis: <one concrete idea for onboarding / paywall / activation / retention>
        [/hypothesis]
        ```
+     - Do not write "moving from agency work" or similar career-change lines.
    - **Hard rules**:
      - Only true facts from her CV. Never invent employers, dates, numbers, tools or results.
      - No CRO, no conversion-rate optimisation and no A/B-test percentages.

@@ -20,3 +20,9 @@ test('Head of Growth is penalised below Tier A', () => {
 test('Unrelated role gets no tier', () => {
   assert.equal(score(v('Backend Developer', 'Go, Kubernetes', 'Warsaw')).tier, null);
 });
+
+test('Sales, BDR, VIP and support roles are excluded by title', () => {
+  for (const t of ['Sales Specialist (B2C, Retention)', 'BDR', 'Business Development Manager', 'Specjalista ds. sprzedaży', 'VIP Retention Lead', 'Customer Support and Retention Specialist', 'Key Account Manager'])
+    assert.ok(score(v(t, 'B2C subscription app', 'Warsaw')).excluded, t);
+  assert.ok(!score(v('CRM Retention Manager', 'B2C subscription app; no sales targets', 'Remote')).excluded);
+});
