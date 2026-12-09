@@ -5,7 +5,7 @@ import { tailorCv } from './tailor.ts';
 export const STATUSES = ['new', 'applied', 'recruiter', 'tech', 'offer', 'rejected', 'hidden'] as const;
 export const DRAFT_KINDS = ['cv_en', 'cv_pl', 'cover_letter', 'form_answers', 'interview_prep'] as const;
 
-const SETTING_KEYS = ['base_cv_en', 'base_cv_pl', 'form_answers', 'profile'];
+const SETTING_KEYS = ['base_cv_en', 'base_cv_pl', 'form_answers', 'profile', 'events'];
 
 const bad = (msg: string, status = 400) => Response.json({ error: msg }, { status });
 

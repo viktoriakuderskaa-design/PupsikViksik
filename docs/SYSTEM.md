@@ -28,7 +28,7 @@ flowchart LR
 ```
 Пунктир: ще не підключено. Без пароля ніхто не побачить твоїх даних.
 
-Технічно: Worker `offer` (backend/src/index.ts), cron `0 5 * * *` (збір + дайджест) і `0 17 * * SUN` (тиждень), база D1 `offer`, кабінет `backend/src/app.html`, підбір CV `backend/src/tailor.ts` (при зборі і кнопкою «Підлаштувати під вакансію», `POST /api/vacancies/:id/tailor`); щоранку 7:07 Варшава задача за розкладом у проєкті Claude переписує cv_en/cv_pl і пише cover_letter прямо в D1 (без API-ключа), вхід через секрет `BOARD_PASSWORD`. Деплой: GitHub Actions `.github/workflows/deploy.yml` на кожен push у main (секрети репо CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID); Mac лише запасний шлях (`backend/README.md`). Скіли для помічників: `.claude/skills/` (offer-platform, offer-daily-cv, offer-deploy).
+Технічно: Worker `offer` (backend/src/index.ts), cron `0 5 * * *` (збір + дайджест) і `0 17 * * SUN` (тиждень), база D1 `offer`, кабінет `backend/src/app.html`, підбір CV `backend/src/tailor.ts` (при зборі і кнопкою «Підлаштувати під вакансію», `POST /api/vacancies/:id/tailor`); щоранку 7:07 Варшава задача за розкладом у проєкті Claude переписує cv_en/cv_pl і пише cover_letter прямо в D1 (без API-ключа), вхід через секрет `BOARD_PASSWORD`. Івенти зберігаються в settings 'events' (JSON). «План на сьогодні»: івенти дня, фоллоуапи, «Подати: …» для Tier A, залишок запитів LinkedIn. Деплой: GitHub Actions `.github/workflows/deploy.yml` на кожен push у main (секрети репо CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID); Mac лише запасний шлях (`backend/README.md`). Скіли для помічників: `.claude/skills/` (offer-platform, offer-daily-cv, offer-deploy).
 
 ## Твій день з системою
 ```mermaid
@@ -41,7 +41,7 @@ flowchart TB
   F --> O["7. Офер<br/>калькулятор: UoP, zlecenie, B2B на руки"]
   classDef robot fill:#E9E8FD,stroke:#2E2BE0
 ```
-Паралельно щодня: до 15 запитів у LinkedIn вручну з відміткою в «Нетворкінгу»; у неділю підсумок тижня в «Статистиці».
+Паралельно щодня: до 15 запитів у LinkedIn вручну з відміткою в «Нетворкінгу»; івенти, на які йдеш, додаєш у «Нетворкінг → Luma», вони з'являються в календарі і в «Плані на сьогодні»; у неділю підсумок тижня в «Статистиці».
 
 ## Сильні сторони
 - **Нічого не йде без тебе.** Система не подає заявок і не пише людям.

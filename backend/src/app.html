@@ -85,6 +85,7 @@ main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:24px}
 .ev.fu{border:1.5px solid currentColor}
 .ev.busy{background:rgba(0,0,0,.08);opacity:.8}
 .ev.free{border:1.5px dashed currentColor}
+.ev.event{background:#E9E8FD;box-shadow:inset 3px 0 0 #2E2BE0}
 
 .tile{background:var(--soft);border-radius:16px;padding:16px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(90px);background:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.12);transition:transform .2s;z-index:20;font-weight:600}
@@ -248,14 +249,21 @@ function matchLoc(v, c) {
   const t = `${v.location || ''} ${v.remote ? 'remote' : ''}`.toLowerCase();
   return { 'Варшава': /warsz|warsaw|варшав/, 'Remote': /remote|віддал|zdaln/, 'Барселона': /barcelon|барселон/ }[c].test(t);
 }
+// Events she is going to (settings 'events'): [{id,title,start,end,place,url}], start/end ISO.
+const evDay = (e) => new Date(e.start).toDateString();
+const hhmm = (iso) => new Date(iso).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Warsaw' });
+const vname = (v) => v.company ? `${v.title} · ${v.company}` : v.title;
 function planItems() {
+  const today = new Date().toDateString(), day = new Date().toISOString().slice(0, 10);
   const items = [];
-  S.vacs.filter((v) => v.status === 'new' && v.tier === 'A' && !drafts(v).includes('cover_letter')).slice(0, 2)
-    .forEach((v) => items.push({ id: 'hyp:' + v.id, text: `Гіпотеза для ${v.company || v.title}` }));
-  S.vacs.filter((v) => v.next_step && ['applied', 'recruiter', 'tech'].includes(v.status)).slice(0, 1)
-    .forEach((v) => items.push({ id: 'fu:' + v.id, text: `${v.company || v.title}: ${v.next_step}` }));
-  const n = S.vacs.filter((v) => v.status === 'new' && v.tier === 'B').length;
-  if (n) items.push({ id: 'b:' + new Date().toISOString().slice(0, 10), text: `Переглянути ${n} Tier B` });
+  (S.events || []).filter((e) => evDay(e) === today)
+    .forEach((e) => items.push({ id: 'ev:' + e.id, text: `${hhmm(e.start)} ${e.title}` }));
+  S.vacs.filter((v) => v.next_step && ['applied', 'recruiter', 'tech'].includes(v.status)).slice(0, 2)
+    .forEach((v) => items.push({ id: 'fu:' + v.id, text: `${v.next_step}: ${vname(v)}` }));
+  S.vacs.filter((v) => v.status === 'new' && v.tier === 'A').slice(0, Math.max(1, 4 - items.length - 1))
+    .forEach((v) => items.push({ id: 'ap:' + v.id, text: `Подати: ${vname(v)}` }));
+  const left = NET_LIMIT - (S.net?.today || 0);
+  if (left > 0) items.push({ id: 'li:' + day, text: `LinkedIn: ${left} ${plural(left, 'запит', 'запити', 'запитів')}` });
   return items.slice(0, 4);
 }
 function vcard(v) {
@@ -394,6 +402,7 @@ function calScreen() {
     <div class="row" style="gap:16px;font-size:13px;font-weight:600">
       <span class="row" style="gap:6px"><span style="width:14px;height:14px;border-radius:5px;background:var(--on)"></span>Співбесіда</span>
       <span class="row" style="gap:6px"><span style="width:14px;height:14px;border-radius:5px;border:1.5px solid #000"></span>Фоллоуап</span>
+      <span class="row" style="gap:6px"><span style="width:14px;height:14px;border-radius:5px;background:#E9E8FD;box-shadow:inset 3px 0 0 #2E2BE0"></span>Івент</span>
       <span class="row" style="gap:6px"><span style="width:14px;height:14px;border-radius:5px;border:1.5px dashed #000"></span>Вільний слот</span>
       <span class="row" style="gap:6px"><span style="width:14px;height:14px;border-radius:5px;background:#000;opacity:.15"></span>Зайнято</span>
     </div>
@@ -402,6 +411,8 @@ function calScreen() {
       const evs = [];
       if (i < 5) evs.push(['free', '10:00–13:00', 'Вільно']);
       if (agencyDays.includes(i)) evs.push(['busy', '19:00–21:00', 'Агенція']);
+      (S.events || []).filter((e) => evDay(e) === d.toDateString()).forEach((e) => evs.push(['event', `${hhmm(e.start)}–${hhmm(e.end)}`, esc(e.title)]));
+      evs.sort((a, b) => a[1].localeCompare(b[1]));
       return `<div class="day ${today ? 'today' : ''}">
         <div class="row" style="justify-content:space-between;align-items:baseline;padding:2px 4px"><span style="font-weight:700;font-size:14px">${n}</span><span class="h" style="font-size:26px">${d.getDate()}</span></div>
         ${evs.map(([k, t, l]) => `<div class="ev ${k}"><div style="font-size:12px;font-weight:700">${t}</div><div style="font-size:13px;line-height:1.3;margin-top:2px;font-weight:500">${l}</div></div>`).join('')}
@@ -413,11 +424,29 @@ function calScreen() {
 function netScreen() {
   const tabs = `<div class="row" style="gap:8px" role="tablist">${[['li', 'LinkedIn'], ['luma', 'Luma']].map(([id, l]) => `<button class="chip ${S.netTab === id ? 'on' : ''}" data-net="${id}">${l}</button>`).join('')}</div>`;
   if (S.netTab === 'luma') {
+    const evs = (S.events || []).slice().sort((a, b) => a.start.localeCompare(b.start));
+    const now = Date.now();
     return `<div class="col" style="gap:20px"><h1 class="h">Нетворкінг</h1>${tabs}
-      ${stk('#EDEDED', '#111', 'Варшава й онлайн · product, growth, EdTech').replace('style="', 'style="font-size:16px;align-self:flex-start;')}
-      <div class="row"><a class="btn pri" href="https://lu.ma/warsaw" target="_blank" rel="noopener noreferrer">Івенти у Варшаві на Luma ↗</a>
+      <div class="row"><button class="btn pri" id="bAddEv">+ Івент</button>
+        <a class="btn out" href="https://lu.ma/warsaw" target="_blank" rel="noopener noreferrer">Варшава на Luma ↗</a>
         <a class="btn out" href="https://lu.ma/discover" target="_blank" rel="noopener noreferrer">Онлайн ↗</a></div>
-      <div class="empty">Автопідбір івентів з Luma — наступний крок.</div></div>`;
+      ${evs.length ? `<div class="col" style="gap:10px;max-width:880px">${evs.map((e) => `
+        <div class="card row" style="padding:20px 24px;border-radius:28px;gap:16px;justify-content:space-between;${Date.parse(e.end) < now ? 'opacity:.5' : ''}">
+          <div style="flex:1 1 320px;min-width:0">
+            <div style="font-size:13px;font-weight:700;opacity:.7">${new Date(e.start).toLocaleDateString('uk-UA', { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'Europe/Warsaw' })} · ${hhmm(e.start)}–${hhmm(e.end)} · ${esc(e.place || '')}</div>
+            <div class="h" style="font-size:22px;margin-top:6px">${esc(e.title)}</div>
+          </div>
+          <div class="row" style="gap:8px">${stk('#E9E8FD', '#2E2BE0', 'Іду')}
+            ${e.url ? `<a class="btn out" href="${safeUrl(e.url)}" target="_blank" rel="noopener noreferrer">Luma ↗</a>` : ''}
+            <button class="btn out" data-evdel="${esc(e.id)}" aria-label="Прибрати">✕</button></div>
+        </div>`).join('')}</div>` : '<div class="empty">Додай івент, на який ідеш.</div>'}
+      <form id="fEv" class="card col" style="gap:12px;max-width:880px;padding:24px 28px;${S.evForm ? '' : 'display:none'}">
+        <input class="inp" name="title" required placeholder="Назва">
+        <div class="row" style="gap:10px"><input class="inp" type="datetime-local" name="start" required style="flex:1 1 200px"><input class="inp" type="time" name="endTime" style="flex:0 1 140px"></div>
+        <input class="inp" name="place" placeholder="Місце або Zoom">
+        <input class="inp" name="url" placeholder="Посилання на Luma">
+        <div class="row"><button class="btn pri">Зберегти</button></div>
+      </form></div>`;
   }
   const pct = Math.min(100, Math.round((S.net.today / NET_LIMIT) * 100));
   return `<div class="col" style="gap:20px"><h1 class="h">Нетворкінг</h1>${tabs}
@@ -562,6 +591,17 @@ function bind() {
   main.querySelectorAll('[data-plan]').forEach((b) => (b.onclick = () => { S.done[b.dataset.plan] = !S.done[b.dataset.plan]; localStorage.setItem('plan_done', JSON.stringify(S.done)); render(); }));
   main.querySelectorAll('[data-doc]').forEach((b) => (b.onclick = () => { S.doc = b.dataset.doc; render(); if (S.doc === 'cv_en' || S.doc === 'cv_pl') tailorCur(false); }));
   main.querySelectorAll('[data-net]').forEach((b) => (b.onclick = () => { S.netTab = b.dataset.net; render(); }));
+  const bAddEv = $('#bAddEv'); if (bAddEv) bAddEv.onclick = () => { S.evForm = !S.evForm; render(); };
+  main.querySelectorAll('[data-evdel]').forEach((b) => (b.onclick = () => saveEvents((S.events || []).filter((e) => e.id !== b.dataset.evdel))));
+  const fEv = $('#fEv');
+  if (fEv) fEv.onsubmit = (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(fEv));
+    const start = new Date(f.start);
+    const end = f.endTime ? new Date(`${f.start.slice(0, 10)}T${f.endTime}`) : new Date(start.getTime() + 2 * 36e5);
+    S.evForm = false;
+    saveEvents([...(S.events || []), { id: String(Date.now()), title: f.title, start: start.toISOString(), end: end.toISOString(), place: f.place, url: f.url }]);
+  };
   main.querySelectorAll('[data-gross]').forEach((b) => (b.onclick = () => { S.gross = Number(b.dataset.gross); render(); }));
   main.querySelectorAll('[data-base]').forEach((b) => (b.onclick = () => loadBase(b.dataset.base)));
   main.querySelectorAll('[data-copy]').forEach((b) => (b.onclick = () => copy(formAnswers(S.cur)[Number(b.dataset.copy)][1])));
@@ -626,11 +666,16 @@ $('#fPerson').onsubmit = async (e) => {
   catch (err) { toast(String(err.message)); }
 };
 
+async function saveEvents(list) {
+  const prev = S.events; S.events = list; render();
+  try { await put('/settings/events', { value: JSON.stringify(list) }); toast('Збережено'); } catch { S.events = prev; render(); toast('Не вдалося зберегти'); }
+}
 async function loadVacs() { S.vacs = await api('/vacancies'); }
 async function loadNet() { S.net = await api('/networking'); }
 (async () => {
   render();
-  const [, , prof, fa] = await Promise.all([loadVacs(), loadNet().catch(() => {}), api('/settings/profile').catch(() => ({})), api('/settings/form_answers').catch(() => ({}))]);
+  const [, , prof, fa, ev] = await Promise.all([loadVacs(), loadNet().catch(() => {}), api('/settings/profile').catch(() => ({})), api('/settings/form_answers').catch(() => ({})), api('/settings/events').catch(() => ({}))]);
+  try { S.events = ev.value ? JSON.parse(ev.value) : []; } catch { S.events = []; }
   try { S.profile = prof.value ? JSON.parse(prof.value) : null; } catch { S.profile = null; }
   S.formAnswers = fa.value || '';
   S.baseKey = 'base_cv_en'; S.baseText = (await api('/settings/base_cv_en').catch(() => ({}))).value || '';
