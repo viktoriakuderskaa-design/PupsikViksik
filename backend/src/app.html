@@ -63,6 +63,10 @@ main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:24px}
 .plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
 .pitem{display:flex;gap:12px;align-items:center;min-height:54px;padding:12px 16px;border-radius:20px;border:0;font-size:15px;font-weight:600;background:#fff;text-align:left}
 .pitem.done{background:#E7E4FB;text-decoration:line-through}
+.pwrap{display:flex;align-items:center;gap:2px;min-width:0}.pwrap>.pitem{flex:1 1 auto;min-width:0}
+.pact{flex:none;display:flex;flex-direction:column;gap:0}
+.pact button{border:0;background:transparent;width:28px;height:24px;border-radius:10px;font-size:15px;cursor:pointer;opacity:.45}
+.pact button:hover,.pact button:focus-visible{opacity:1;background:#E9E8FD;color:#2E2BE0}
 .pbox{flex:none;width:24px;height:24px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;border:1.5px solid #DADAE6}
 .pitem.done .pbox{background:var(--on);color:#fff;border:0}
 
@@ -243,7 +247,13 @@ function vacScreen() {
     </div>
     ${true ? `<div class="card col" style="padding:24px 28px;gap:14px">
       <div class="row" style="justify-content:space-between"><div class="h" style="font-size:24px">План на сьогодні</div><span style="font-size:14px;font-weight:600">${plan.filter(isDone).length} / ${plan.length}</span></div>
-      <div class="plan">${plan.map((p, i) => `<button class="pitem ${isDone(p) ? 'done' : ''}" data-plan="${esc(p.id)}"><span class="num" style="font-size:20px">${String(i + 1).padStart(2, '0')}.</span><span class="pbox">${isDone(p) ? '✓' : ''}</span><span style="line-height:1.35">${esc(p.text)}</span></button>`).join('')}</div>
+      <div class="plan">${plan.map((p, i) => {
+        const num = `<span class="num" style="font-size:20px">${String(i + 1).padStart(2, '0')}.</span>`;
+        if (p.own && S.editTask === p.id) return `<form class="pitem" data-tedit="${esc(p.id)}">${num}<input class="inp" name="text" value="${esc(p.text)}" maxlength="140" required style="flex:1;padding:8px 12px"><button class="btn pri" type="submit" style="padding:8px 12px">OK</button></form>`;
+        const item = `<button class="pitem ${isDone(p) ? 'done' : ''}" data-plan="${esc(p.id)}">${num}<span class="pbox">${isDone(p) ? '✓' : ''}</span><span style="line-height:1.35">${esc(p.text)}</span></button>`;
+        return p.own ? `<div class="pwrap">${item}<span class="pact"><button data-tup="${esc(p.id)}" aria-label="Вище" title="Вище">↑</button><button data-tedit-open="${esc(p.id)}" aria-label="Редагувати" title="Редагувати">✎</button><button data-tdel="${esc(p.id)}" aria-label="Видалити" title="Видалити">×</button></span></div>`
+          : `<div class="pwrap">${item}<span class="pact"><button data-pdel="${esc(p.id)}" aria-label="Прибрати з плану" title="Прибрати з плану">×</button></span></div>`;
+      }).join('')}</div>
       <form class="row" id="fTask" style="gap:8px"><input class="inp" name="text" required maxlength="140" placeholder="Свій пункт на сьогодні" style="flex:1 1 240px"><button class="btn pri" type="submit">+ Додати</button></form>
     </div>` : ''}
     <div class="row">
@@ -289,7 +299,8 @@ function planItems() {
     if (p) items.push({ id: 'li:' + day, text: `LinkedIn: написати ${p.name}${p.role || p.company ? ` (${[p.role, p.company].filter(Boolean).join(', ')})` : ''}` });
     else if (co) items.push({ id: 'li:' + day, text: `LinkedIn: знайти PMM або Growth у ${co} і написати` });
   }
-  return items.slice(0, auto + 4);
+  const hidden = S.hidden?.day === ymd(new Date()) ? S.hidden.ids : [];
+  return items.filter((p) => !hidden.includes(p.id)).slice(0, auto + 4);
 }
 function vcard(v) {
   const why = reasons(v).join(' · ');
@@ -686,6 +697,26 @@ function bind() {
     if (id.startsWith('task:')) return saveTasks((S.tasks || []).map((t) => 'task:' + t.id === id ? { ...t, done: !t.done } : t));
     S.done[id] = !S.done[id]; localStorage.setItem('plan_done', JSON.stringify(S.done)); render();
   }));
+  const tid = (pid) => pid.slice(5);
+  main.querySelectorAll('[data-tedit-open]').forEach((b) => (b.onclick = () => { S.editTask = b.dataset.teditOpen; render(); const i = main.querySelector('[data-tedit] input'); if (i) { i.focus(); i.select(); } }));
+  main.querySelectorAll('[data-tedit]').forEach((f) => {
+    f.onsubmit = (e) => { e.preventDefault(); const text = new FormData(f).get('text').trim(); const id = tid(f.dataset.tedit); S.editTask = null; if (text) saveTasks(S.tasks.map((t) => t.id === id ? { ...t, text } : t)); else render(); };
+    f.onkeydown = (e) => { if (e.key === 'Escape') { S.editTask = null; render(); } };
+  });
+  main.querySelectorAll('[data-pdel]').forEach((b) => (b.onclick = () => {
+    // Auto item removed from today's plan only (settings 'plan_hidden': {day, ids}).
+    const day = ymd(new Date()), cur = S.hidden?.day === day ? S.hidden.ids : [];
+    const prev = S.hidden; S.hidden = { day, ids: [...cur, b.dataset.pdel] }; render();
+    put('/settings/plan_hidden', { value: JSON.stringify(S.hidden) }).catch(() => { S.hidden = prev; render(); toast('Не вдалося зберегти'); });
+  }));
+  main.querySelectorAll('[data-tdel]').forEach((b) => (b.onclick = () => { const id = tid(b.dataset.tdel); saveTasks(S.tasks.filter((t) => t.id !== id)); }));
+  main.querySelectorAll('[data-tup]').forEach((b) => (b.onclick = () => {
+    const list = S.tasks.slice(), i = list.findIndex((t) => t.id === tid(b.dataset.tup));
+    // Swap with the previous task that is visible in today's plan.
+    const shown = new Set(planItems().filter((p) => p.own).map((p) => tid(p.id)));
+    let j = i - 1; while (j >= 0 && !shown.has(list[j].id)) j--;
+    if (j >= 0) { [list[j], list[i]] = [list[i], list[j]]; saveTasks(list); }
+  }));
   const ft = document.getElementById('fTask');
   if (ft) ft.onsubmit = (e) => { e.preventDefault(); const text = new FormData(ft).get('text').trim(); if (text) saveTasks([...(S.tasks || []), { id: Date.now().toString(36), text, date: ymd(new Date()), done: false }]); };
   main.querySelectorAll('[data-doc]').forEach((b) => (b.onclick = () => { S.doc = b.dataset.doc; render(); if (S.doc === 'cv_en' || S.doc === 'cv_pl') tailorCur(false); }));
@@ -795,8 +826,9 @@ async function loadVacs() { S.vacs = await api('/vacancies'); }
 async function loadNet() { S.net = await api('/networking'); }
 (async () => {
   render();
-  const [, , prof, fa, ev, gb, tk] = await Promise.all([loadVacs(), loadNet().catch(() => {}), api('/settings/profile').catch(() => ({})), api('/settings/form_answers').catch(() => ({})), api('/settings/events').catch(() => ({})), api('/settings/gcal_busy').catch(() => ({})), api('/settings/tasks').catch(() => ({}))]);
+  const [, , prof, fa, ev, gb, tk, ph] = await Promise.all([loadVacs(), loadNet().catch(() => {}), api('/settings/profile').catch(() => ({})), api('/settings/form_answers').catch(() => ({})), api('/settings/events').catch(() => ({})), api('/settings/gcal_busy').catch(() => ({})), api('/settings/tasks').catch(() => ({})), api('/settings/plan_hidden').catch(() => ({}))]);
   try { S.events = ev.value ? JSON.parse(ev.value) : []; } catch { S.events = []; }
+  try { S.hidden = ph.value ? JSON.parse(ph.value) : null; } catch { S.hidden = null; }
   try { S.tasks = tk.value ? JSON.parse(tk.value) : []; } catch { S.tasks = []; }
   try { S.busy = gb.value ? JSON.parse(gb.value) : null; } catch { S.busy = null; }
   try { S.profile = prof.value ? JSON.parse(prof.value) : null; } catch { S.profile = null; }
