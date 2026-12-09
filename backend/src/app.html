@@ -111,6 +111,7 @@ dialog::backdrop{background:rgba(17,17,17,.18)}
   .mf{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;color:#2E2BE0;letter-spacing:0;margin-right:.18em}
   .mf-stk{display:inline-block;font-family:'Inter Tight',sans-serif;font-style:normal;font-weight:600;font-size:.62em;letter-spacing:.02em;line-height:1;vertical-align:.18em;background:#E9E8FD;color:#2E2BE0;box-shadow:inset 3px 0 0 #2E2BE0;padding:.42em .75em .42em .9em;border-radius:10px;transform:rotate(-3deg);margin-right:.32em}
   .mf-stk.serif{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:.8em;letter-spacing:.01em;padding:.22em .6em .26em .75em;vertical-align:.08em}
+.plate{display:inline-block;background:#E9E8FD;color:#2E2BE0;padding:.02em .22em .1em;border-radius:.2em;transform:rotate(-1.5deg);box-shadow:inset .08em 0 0 #2E2BE0}
 </style>
 </head>
 <body>
@@ -241,7 +242,7 @@ function vacScreen() {
     <div class="col" style="padding:20px 8px 8px;gap:22px">
       <div class="row" style="justify-content:space-between"><span class="caps" style="opacity:.55">${esc(d)}</span>
         <div class="row"><button class="btn pri" id="bAdd">+ Додати</button><button class="btn out" id="bCollect">Оновити</button></div></div>
-      <h1 class="h hello" style="font-size:72px;line-height:.95;max-width:760px">Your offer is <span class="oval">on its way</span></h1>
+      <h1 class="h hello" style="font-size:72px;line-height:.95;max-width:760px">Your offer is <span class="plate">on its way</span></h1>
       <div class="row" style="gap:16px">
         ${stk('#E2F4DD', '#4FB34F', `${fresh.length} ${plural(fresh.length, 'нова вакансія', 'нові вакансії', 'нових вакансій')}`).replace('style="', 'style="font-size:16px;')}
         ${stk('#FFF1C2', '#E0A800', `${top} ${plural(top, 'топ-збіг', 'топ-збіги', 'топ-збігів')}`).replace('style="', 'style="font-size:16px;')}
