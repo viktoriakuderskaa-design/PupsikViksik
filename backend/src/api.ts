@@ -5,7 +5,7 @@ import { tailorCv } from './tailor.ts';
 export const STATUSES = ['new', 'applied', 'recruiter', 'tech', 'offer', 'rejected', 'hidden'] as const;
 export const DRAFT_KINDS = ['cv_en', 'cv_pl', 'cover_letter', 'form_answers', 'interview_prep'] as const;
 
-const SETTING_KEYS = ['base_cv_en', 'base_cv_pl', 'form_answers', 'profile', 'events'];
+const SETTING_KEYS = ['base_cv_en', 'base_cv_pl', 'form_answers', 'profile', 'events', 'gcal_busy', 'gcal_synced'];
 
 const bad = (msg: string, status = 400) => Response.json({ error: msg }, { status });
 
@@ -16,7 +16,7 @@ export async function handleApi(req: Request, env: Env, path: string, collect: (
   if (parts.length === 1 && parts[0] === 'vacancies' && req.method === 'GET') {
     const { results } = await env.DB.prepare(
       `SELECT v.id, v.source, v.url, v.title, v.company, v.location, v.remote, v.salary, v.score, v.tier, v.reasons,
-              v.agency_flag, v.status, v.collected_at, v.published_at, a.next_step, a.note, a.applied_at, a.updated_at,
+              v.agency_flag, v.status, v.collected_at, v.published_at, a.next_step, a.next_at, a.note, a.applied_at, a.updated_at,
               (SELECT group_concat(kind) FROM drafts d WHERE d.vacancy_id = v.id) AS draft_kinds
        FROM vacancies v LEFT JOIN applications a ON a.vacancy_id = v.id
        WHERE v.status != 'hidden' ORDER BY v.score DESC, v.collected_at DESC LIMIT 500`,
@@ -95,30 +95,32 @@ export async function handleApi(req: Request, env: Env, path: string, collect: (
   // GET /api/vacancies/:id
   if (parts.length === 2 && req.method === 'GET') {
     const v = await env.DB.prepare(
-      `SELECT v.*, a.next_step, a.note, a.applied_at FROM vacancies v LEFT JOIN applications a ON a.vacancy_id = v.id WHERE v.id = ?`,
+      `SELECT v.*, a.next_step, a.next_at, a.note, a.applied_at FROM vacancies v LEFT JOIN applications a ON a.vacancy_id = v.id WHERE v.id = ?`,
     ).bind(id).first();
     if (!v) return bad('not found', 404);
     const { results } = await env.DB.prepare('SELECT kind, body, created_at FROM drafts WHERE vacancy_id = ?').bind(id).all();
     return Response.json({ ...v, drafts: results });
   }
 
-  // PATCH /api/vacancies/:id  {status?, note?, next_step?}
+  // PATCH /api/vacancies/:id  {status?, note?, next_step?, next_at?}  ('' clears next_at)
   if (parts.length === 2 && req.method === 'PATCH') {
-    const b = await req.json<{ status?: string; note?: string; next_step?: string }>();
+    const b = await req.json<{ status?: string; note?: string; next_step?: string; next_at?: string }>();
+    if (b.next_at && !/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(b.next_at)) return bad('bad next_at');
     const stmts: D1PreparedStatement[] = [];
     if (b.status !== undefined) {
       if (!(STATUSES as readonly string[]).includes(b.status)) return bad('bad status');
       stmts.push(env.DB.prepare('UPDATE vacancies SET status = ? WHERE id = ?').bind(b.status, id));
     }
     stmts.push(env.DB.prepare(
-      `INSERT INTO applications (vacancy_id, applied_at, next_step, note, updated_at)
-       VALUES (?1, CASE WHEN ?2 = 'applied' THEN datetime('now') END, ?3, ?4, datetime('now'))
+      `INSERT INTO applications (vacancy_id, applied_at, next_step, note, next_at, updated_at)
+       VALUES (?1, CASE WHEN ?2 = 'applied' THEN datetime('now') END, ?3, ?4, NULLIF(?5, ''), datetime('now'))
        ON CONFLICT(vacancy_id) DO UPDATE SET
          applied_at = COALESCE(applications.applied_at, CASE WHEN ?2 = 'applied' THEN datetime('now') END),
          next_step = COALESCE(?3, applications.next_step),
          note = COALESCE(?4, applications.note),
+         next_at = CASE WHEN ?5 IS NULL THEN applications.next_at ELSE NULLIF(?5, '') END,
          updated_at = datetime('now')`,
-    ).bind(id, b.status ?? null, b.next_step ?? null, b.note ?? null));
+    ).bind(id, b.status ?? null, b.next_step ?? null, b.note ?? null, b.next_at ?? null));
     await env.DB.batch(stmts);
     return Response.json({ ok: true });
   }
