@@ -436,7 +436,7 @@ function boardScreen() {
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const mins = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 const tstr = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-const FREE_FROM = 10 * 60, FREE_TO = 13 * 60, AGENCY_DAYS = [1, 4]; // Mon, Thu evenings
+const FREE_FROM = 10 * 60, FREE_TO = 13 * 60;
 function dayItems(d) {
   const key = ymd(d), out = [];
   (S.events || []).filter((e) => evDay(e) === d.toDateString())
@@ -447,7 +447,6 @@ function dayItems(d) {
   });
   (S.busy?.items || []).filter((b) => b.start.slice(0, 10) === key)
     .forEach((b) => out.push({ k: 'busy', from: b.start.slice(11, 16), to: b.end.slice(0, 10) === key ? b.end.slice(11, 16) : '23:59', l: b.title || 'Зайнято' }));
-  if (AGENCY_DAYS.includes(d.getDay())) out.push({ k: 'busy', from: '19:00', to: '21:00', l: 'Агенція' });
   const past = d < new Date(new Date().toDateString());
   if (!past && d.getDay() >= 1 && d.getDay() <= 5) freeWindows(out).forEach(([f, t]) => out.push({ k: 'free', from: tstr(f), to: tstr(t), l: 'Вільно' }));
   return out.sort((a, b) => a.from.localeCompare(b.from));
