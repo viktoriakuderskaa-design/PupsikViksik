@@ -270,11 +270,22 @@ function planItems() {
     .forEach((e) => items.push({ id: 'ev:' + e.id, text: `${hhmm(e.start)} ${e.title}` }));
   S.vacs.filter((v) => v.next_step && ['applied', 'recruiter', 'tech'].includes(v.status)).slice(0, 2)
     .forEach((v) => items.push({ id: 'fu:' + v.id, text: `${v.next_step}: ${vname(v)}` }));
-  S.vacs.filter((v) => v.status === 'new' && v.tier === 'A' && ageDays(v) <= 7).sort(byFresh).slice(0, Math.max(1, 4 - items.length - 1))
-    .forEach((v) => items.push({ id: 'ap:' + v.id, text: `Подати: ${vname(v)}` }));
-  const left = NET_LIMIT - (S.net?.today || 0);
-  if (left > 0) items.push({ id: 'li:' + day, text: `LinkedIn: ${left} ${plural(left, 'запит', 'запити', 'запитів')}` });
-  return items.slice(0, 4);
+  // Best fresh Tier A, one per company and no near-copies of the same role.
+  const seen = new Set(), apply = [];
+  for (const v of S.vacs.filter((v) => v.status === 'new' && v.tier === 'A' && ageDays(v) <= 7).sort((a, b) => b.score - a.score || byFresh(a, b))) {
+    const key = (v.company || v.title.replace(/\(.*?\)|[^\p{L} ]/gu, '')).toLowerCase().trim();
+    if (seen.has(key)) continue;
+    seen.add(key); apply.push(v);
+    if (apply.length === 2) break;
+  }
+  apply.forEach((v) => items.push({ id: 'ap:' + v.id, text: `Подати: ${vname(v)}` }));
+  if (NET_LIMIT - (S.net?.today || 0) > 0) {
+    const p = (S.net?.people || []).find((p) => !p.sent_on);
+    const co = apply.find((v) => v.company)?.company;
+    if (p) items.push({ id: 'li:' + day, text: `LinkedIn: написати ${p.name}${p.role || p.company ? ` (${[p.role, p.company].filter(Boolean).join(', ')})` : ''}` });
+    else if (co) items.push({ id: 'li:' + day, text: `LinkedIn: знайти PMM або Growth у ${co} і написати` });
+  }
+  return items.slice(0, 5);
 }
 function vcard(v) {
   const why = reasons(v).join(' · ');

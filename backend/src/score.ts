@@ -35,6 +35,9 @@ export function score(v: RawVacancy): Scored {
   if (badLevel.length) { s -= 25; reasons.push(`рівень: ${badLevel[0].trim()}`); }
   else if (has(title, profile.levels.good).length) { s += 10; reasons.push('рівень підходить'); }
 
+  // Email/CRM-only roles are channel work, not PMM/Growth: keep them, but below.
+  if (/\bcrm\b|e-?mail|розсил|direct-марк/i.test(v.title)) { s -= 20; reasons.push('CRM / email, не PMM'); }
+
   const loc = has(`${v.location ?? ''} ${v.remote ? 'remote' : ''}`.toLowerCase(), profile.locations);
   if (loc.length) { s += 15; reasons.push(`локація: ${loc[0]}`); }
 
@@ -75,4 +78,11 @@ export function yearsRequired(text: string): number | null {
     best = best === null ? n : Math.max(best, n);
   }
   return best;
+}
+
+/** "Retention Manager at BET Family" -> "BET Family". */
+export function companyFromTitle(t: string): string | null {
+  const s = t.replace(/&amp;/g, '&').replace(/&#39;|&#x27;/g, "'").replace(/\s*[–-]\s*Djinni\s*$/i, '');
+  const i = s.lastIndexOf(' at ');
+  return i > 0 ? s.slice(i + 4).trim() || null : null;
 }

@@ -1,6 +1,6 @@
 import type { Env } from './types.ts';
 import { sources } from './sources/index.ts';
-import { score, agencyFlag, isoDate } from './score.ts';
+import { score, agencyFlag, isoDate, companyFromTitle } from './score.ts';
 import { sendTelegram, digest } from './telegram.ts';
 import { isAuthed, login, logout } from './auth.ts';
 import { handleApi, tailorDrafts } from './api.ts';
@@ -49,7 +49,43 @@ async function collect(env: Env) {
       await env.DB.prepare('INSERT INTO runs (source, error) VALUES (?, ?)').bind(name, String(e)).run();
     }
   }
+  await rescore(env).catch(() => undefined);
+  await fillCompanies(env).catch(() => undefined);
   return added;
+}
+
+/** Apply the current rules to vacancies she has not touched yet: hide what is now excluded, refresh score and tier. */
+async function rescore(env: Env) {
+  const { results } = await env.DB.prepare(
+    `SELECT id, source, url, title, company, location, remote, salary, description FROM vacancies WHERE status = 'new'`,
+  ).all<{ id: string; source: string; url: string; title: string; company: string | null; location: string | null; remote: number; salary: string | null; description: string | null }>();
+  const stmts = [];
+  for (const r of results) {
+    const s = score({ source: r.source, externalId: r.id, url: r.url, title: r.title, company: r.company ?? undefined,
+      location: r.location ?? undefined, remote: !!r.remote, salary: r.salary ?? undefined, description: r.description ?? undefined });
+    if (s.excluded || !s.tier) {
+      stmts.push(env.DB.prepare(`UPDATE vacancies SET status = 'hidden', reasons = ? WHERE id = ?`)
+        .bind(JSON.stringify([`приховано: ${s.excluded ?? 'низький збіг'}`]), r.id));
+    } else {
+      stmts.push(env.DB.prepare('UPDATE vacancies SET score = ?, tier = ?, reasons = ? WHERE id = ?')
+        .bind(s.score, s.tier, JSON.stringify(s.reasons), r.id));
+    }
+  }
+  if (stmts.length) await env.DB.batch(stmts);
+}
+
+/** Djinni RSS has no company: read it from the job page title ("Role at Company – Djinni"). A few per run. */
+async function fillCompanies(env: Env) {
+  const { results } = await env.DB.prepare(
+    `SELECT id, url FROM vacancies WHERE company IS NULL AND source = 'djinni' AND status != 'hidden' ORDER BY published_at DESC LIMIT 15`,
+  ).all<{ id: string; url: string }>();
+  for (const r of results) {
+    const res = await fetch(r.url, { headers: { 'user-agent': 'Mozilla/5.0 (offer-bot)' } });
+    if (!res.ok) continue;
+    const m = (await res.text()).match(/<meta[^>]+property="og:title"[^>]+content="([^"]+)"/i);
+    const company = m ? companyFromTitle(m[1]) : null;
+    if (company) await env.DB.prepare('UPDATE vacancies SET company = ? WHERE id = ?').bind(company, r.id).run();
+  }
 }
 
 async function morningDigest(env: Env) {
