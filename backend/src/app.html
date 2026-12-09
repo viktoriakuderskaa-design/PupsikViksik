@@ -301,7 +301,7 @@ function hypothesisFor(v) {
   ], 'end the first session with a quick win: pre-fill the user\'s own content before asking for anything');
   return `Looking at ${name}, my first hypothesis: ${idea}.`;
 }
-// Her template (2026-12-09). Agreed: no agency mentions, no "moving from agency work".
+// Her final template (2026-12-09, word for word).
 const FOCUS = [[/onboarding|онбординг/, 'onboarding'], [/activation|активац/, 'activation'], [/retention|churn|ретеншн|утриман/, 'retention'], [/paywall|пейвол/, 'paywall'], [/subscription|підписк/, 'subscriptions'], [/web2app|web-to-app|funnel|воронк/, 'web funnels'], [/positioning|go-to-market|gtm|позиціон/, 'positioning and launches'], [/crm|lifecycle|email|push/, 'CRM and lifecycle']];
 function focusOf(v) {
   const t = vtext(v);
@@ -310,7 +310,7 @@ function focusOf(v) {
 }
 function letterFor(v) {
   const hi = v.company ? `Hi ${v.company} team,` : 'Hi there,';
-  return `${hi}\n\nI'm applying for the ${v.title} role. Over the last 4 years I've launched brands and worked on app funnels. Most recently, I raised activation in an AI English-learning app from 30% to 36% by fixing an empty first session, and built a partner channel that now brings 70% of revenue.\n\nYour focus on ${focusOf(v)} is exactly where I've had results, and I'd be glad to share how I'd approach it in ${v.company || 'your product'}.\n\nHere are my case studies: https://claude.ai/artifact/UnFJ5b9XmehRoTdD6xc6Ss. Happy to talk through any of them.\n\nViktoria`;
+  return `${hi}\n\nI'm applying for the ${v.title} role. Over the last 4 years I've launched brands and worked on app funnels. Most recently, I raised activation in an AI English-learning app from 30% to 36% by fixing an empty first session, and at a marketing agency I built a partner channel that now brings 70% of revenue.\n\nYour focus on ${focusOf(v)} is exactly where I've had results, and I'd be glad to share how I'd approach it in ${v.company || 'your product'}.\n\nI'm moving from agency work into product because I want to see the whole funnel, not just the first click. Here are my case studies: https://claude.ai/artifact/UnFJ5b9XmehRoTdD6xc6Ss. Happy to talk through any of them.\n\nViktoria`;
 }
 
 function detailScreen() {

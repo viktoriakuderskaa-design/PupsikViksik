@@ -24,15 +24,15 @@ Works fully in the cloud through the Cloudflare D1 query tool (database `4ae0244
      - Use the vacancy's wording only where it is true for her.
      - Keep it to one page.
    - `cv_pl`: the same CV in natural Polish.
-   - `cover_letter`: English, her template (2026-12-09), no placeholders left:
+   - `cover_letter`: English, her final template (2026-12-09), word for word, no placeholders left:
      ```
      Hi <first name>, | Hi <Company> team, | Hi there,
 
-     I'm applying for the <role> role. Over the last 4 years I've launched brands and worked on app funnels. Most recently, I raised activation in an AI English-learning app from 30% to 36% by fixing an empty first session, and built a partner channel that now brings 70% of revenue.
+     I'm applying for the <role> role. Over the last 4 years I've launched brands and worked on app funnels. Most recently, I raised activation in an AI English-learning app from 30% to 36% by fixing an empty first session, and at a marketing agency I built a partner channel that now brings 70% of revenue.
 
      Your focus on <1-2 areas from the posting: onboarding / retention / paywall / activation …> is exactly where I've had results, and I'd be glad to share how I'd approach it in <product name>.
 
-     Here are my case studies: https://claude.ai/artifact/UnFJ5b9XmehRoTdD6xc6Ss. Happy to talk through any of them.
+     I'm moving from agency work into product because I want to see the whole funnel, not just the first click. Here are my case studies: https://claude.ai/artifact/UnFJ5b9XmehRoTdD6xc6Ss. Happy to talk through any of them.
 
      Viktoria
      ```
@@ -42,7 +42,7 @@ Works fully in the cloud through the Cloudflare D1 query tool (database `4ae0244
        Looking at <product>, my first hypothesis: <one concrete idea for onboarding / paywall / activation / retention>
        [/hypothesis]
        ```
-     - Never mention her agency, and no "moving from agency work" line (agreed with her).
+     - Keep her wording exactly: "at a marketing agency" (never "my agency") and the "moving from agency work" sentence are hers.
    - **Hard rules**:
      - Only true facts from her CV. Never invent employers, dates, numbers, tools or results.
      - No CRO, no conversion-rate optimisation and no A/B-test percentages.
