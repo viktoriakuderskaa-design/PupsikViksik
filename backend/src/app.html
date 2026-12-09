@@ -241,9 +241,10 @@ function vacScreen() {
         ${stk('#E9E8FD', '#2E2BE0', `${follow} ${plural(follow, 'фоллоуап', 'фоллоуапи', 'фоллоуапів')}`).replace('style="', 'style="font-size:16px;')}
       </div>
     </div>
-    ${plan.length ? `<div class="card col" style="padding:24px 28px;gap:14px">
-      <div class="row" style="justify-content:space-between"><div class="h" style="font-size:24px">План на сьогодні</div><span style="font-size:14px;font-weight:600">${plan.filter((p) => S.done[p.id]).length} / ${plan.length}</span></div>
-      <div class="plan">${plan.map((p, i) => `<button class="pitem ${S.done[p.id] ? 'done' : ''}" data-plan="${esc(p.id)}"><span class="num" style="font-size:20px">0${i + 1}.</span><span class="pbox">${S.done[p.id] ? '✓' : ''}</span><span style="line-height:1.35">${esc(p.text)}</span></button>`).join('')}</div>
+    ${true ? `<div class="card col" style="padding:24px 28px;gap:14px">
+      <div class="row" style="justify-content:space-between"><div class="h" style="font-size:24px">План на сьогодні</div><span style="font-size:14px;font-weight:600">${plan.filter(isDone).length} / ${plan.length}</span></div>
+      <div class="plan">${plan.map((p, i) => `<button class="pitem ${isDone(p) ? 'done' : ''}" data-plan="${esc(p.id)}"><span class="num" style="font-size:20px">${String(i + 1).padStart(2, '0')}.</span><span class="pbox">${isDone(p) ? '✓' : ''}</span><span style="line-height:1.35">${esc(p.text)}</span></button>`).join('')}</div>
+      <form class="row" id="fTask" style="gap:8px"><input class="inp" name="text" required maxlength="140" placeholder="Свій пункт на сьогодні" style="flex:1 1 240px"><button class="btn pri" type="submit">+ Додати</button></form>
     </div>` : ''}
     <div class="row">
       ${[['all', 'Усі'], ['A', 'Tier A'], ['B', 'Tier B']].map(([id, l]) => `<button class="chip ${S.tier === id ? 'on' : ''}" data-tier="${id}">${l}</button>`).join('')}
@@ -265,7 +266,10 @@ const hhmm = (iso) => new Date(iso).toLocaleTimeString('uk-UA', { hour: '2-digit
 const vname = (v) => v.company ? `${v.title} · ${v.company}` : v.title;
 function planItems() {
   const today = new Date().toDateString(), day = new Date().toISOString().slice(0, 10);
-  const items = [];
+  // Her own tasks (settings 'tasks'): today's, plus unfinished ones from earlier days.
+  const items = (S.tasks || []).filter((t) => t.date === ymd(new Date()) || (t.date < ymd(new Date()) && !t.done))
+    .map((t) => ({ id: 'task:' + t.id, text: t.text, own: true }));
+  const auto = items.length;
   (S.events || []).filter((e) => evDay(e) === today)
     .forEach((e) => items.push({ id: 'ev:' + e.id, text: `${hhmm(e.start)} ${e.title}` }));
   S.vacs.filter((v) => v.next_step && ['applied', 'recruiter', 'tech'].includes(v.status)).slice(0, 2)
@@ -285,7 +289,7 @@ function planItems() {
     if (p) items.push({ id: 'li:' + day, text: `LinkedIn: написати ${p.name}${p.role || p.company ? ` (${[p.role, p.company].filter(Boolean).join(', ')})` : ''}` });
     else if (co) items.push({ id: 'li:' + day, text: `LinkedIn: знайти PMM або Growth у ${co} і написати` });
   }
-  return items.slice(0, 5);
+  return items.slice(0, auto + 4);
 }
 function vcard(v) {
   const why = reasons(v).join(' · ');
@@ -677,7 +681,13 @@ function bind() {
   main.querySelectorAll('[data-open]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); openVac(el.dataset.open); }));
   main.querySelectorAll('[data-tier]').forEach((b) => (b.onclick = () => { S.tier = b.dataset.tier; render(); }));
   main.querySelectorAll('[data-loc]').forEach((b) => (b.onclick = () => { S.off[b.dataset.loc] = !S.off[b.dataset.loc]; render(); }));
-  main.querySelectorAll('[data-plan]').forEach((b) => (b.onclick = () => { S.done[b.dataset.plan] = !S.done[b.dataset.plan]; localStorage.setItem('plan_done', JSON.stringify(S.done)); render(); }));
+  main.querySelectorAll('[data-plan]').forEach((b) => (b.onclick = () => {
+    const id = b.dataset.plan;
+    if (id.startsWith('task:')) return saveTasks((S.tasks || []).map((t) => 'task:' + t.id === id ? { ...t, done: !t.done } : t));
+    S.done[id] = !S.done[id]; localStorage.setItem('plan_done', JSON.stringify(S.done)); render();
+  }));
+  const ft = document.getElementById('fTask');
+  if (ft) ft.onsubmit = (e) => { e.preventDefault(); const text = new FormData(ft).get('text').trim(); if (text) saveTasks([...(S.tasks || []), { id: Date.now().toString(36), text, date: ymd(new Date()), done: false }]); };
   main.querySelectorAll('[data-doc]').forEach((b) => (b.onclick = () => { S.doc = b.dataset.doc; render(); if (S.doc === 'cv_en' || S.doc === 'cv_pl') tailorCur(false); }));
   main.querySelectorAll('[data-net]').forEach((b) => (b.onclick = () => { S.netTab = b.dataset.net; render(); }));
   const bAddEv = $('#bAddEv'); if (bAddEv) bAddEv.onclick = () => { S.evForm = !S.evForm; render(); };
@@ -769,6 +779,14 @@ $('#fPerson').onsubmit = async (e) => {
   catch (err) { toast(String(err.message)); }
 };
 
+const isDone = (p) => p.own ? !!(S.tasks || []).find((t) => 'task:' + t.id === p.id)?.done : !!S.done[p.id];
+async function saveTasks(list) {
+  // Keep two weeks of history at most.
+  const cutoff = ymd(new Date(Date.now() - 14 * 864e5));
+  list = list.filter((t) => t.date >= cutoff || !t.done);
+  const prev = S.tasks; S.tasks = list; render();
+  try { await put('/settings/tasks', { value: JSON.stringify(list) }); } catch { S.tasks = prev; render(); toast('Не вдалося зберегти'); }
+}
 async function saveEvents(list) {
   const prev = S.events; S.events = list; render();
   try { await put('/settings/events', { value: JSON.stringify(list) }); toast('Збережено'); } catch { S.events = prev; render(); toast('Не вдалося зберегти'); }
@@ -777,8 +795,9 @@ async function loadVacs() { S.vacs = await api('/vacancies'); }
 async function loadNet() { S.net = await api('/networking'); }
 (async () => {
   render();
-  const [, , prof, fa, ev, gb] = await Promise.all([loadVacs(), loadNet().catch(() => {}), api('/settings/profile').catch(() => ({})), api('/settings/form_answers').catch(() => ({})), api('/settings/events').catch(() => ({})), api('/settings/gcal_busy').catch(() => ({}))]);
+  const [, , prof, fa, ev, gb, tk] = await Promise.all([loadVacs(), loadNet().catch(() => {}), api('/settings/profile').catch(() => ({})), api('/settings/form_answers').catch(() => ({})), api('/settings/events').catch(() => ({})), api('/settings/gcal_busy').catch(() => ({})), api('/settings/tasks').catch(() => ({}))]);
   try { S.events = ev.value ? JSON.parse(ev.value) : []; } catch { S.events = []; }
+  try { S.tasks = tk.value ? JSON.parse(tk.value) : []; } catch { S.tasks = []; }
   try { S.busy = gb.value ? JSON.parse(gb.value) : null; } catch { S.busy = null; }
   try { S.profile = prof.value ? JSON.parse(prof.value) : null; } catch { S.profile = null; }
   S.formAnswers = fa.value || '';
