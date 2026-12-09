@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Оффер — кабінет</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+a{color:#000}a:hover{opacity:.75}
+button{font-family:inherit;cursor:pointer}
+.card{background:#fff;color:#000;border:1px solid #EAEAEA;border-radius:24px;padding:28px;box-sizing:border-box}
+.dark{background:#E7E4FB;color:#000;border-color:#E7E4FB}
+.mint{background:#E2F4DD;border-color:#E2F4DD}
+.stk{display:inline-flex;align-items:stretch;gap:10px;padding:8px 14px 8px 8px;border-radius:8px;font-weight:700;color:#000;box-shadow:0 1px 2px rgba(0,0,0,.08),0 6px 16px rgba(0,0,0,.08);white-space:nowrap}
+.bar{width:4px;border-radius:2px;flex:none}
+.caps{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.pill{display:inline-block;background:#E7E4FB;color:#2E2BE0;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.chip{border:1.5px solid #DADAE6;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:600;min-height:44px;background:transparent;color:#000}
+.h{font-weight:700;letter-spacing:-0.04em;margin:0;line-height:1}
+.num{color:#2E2BE0;font-weight:500}
+.oval{display:inline-block;border:2.5px solid #2E2BE0;border-radius:50%;padding:.08em .32em .12em;margin:0 .02em;transform:rotate(-3deg)}
+.mut{opacity:.7}
+.tag{display:inline-block;border:1.5px solid currentColor;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+.inp{width:100%;box-sizing:border-box;border:1.5px solid #DADAE6;border-radius:16px;padding:12px 14px;font:inherit;font-size:15px;background:transparent;color:#000}
+.lbl{font-size:13px;font-weight:700;display:block;margin-bottom:6px}
+.ico{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex:none}
+.btn{border:0;border-radius:999px;padding:10px 18px;font-weight:600;font-size:14px;min-height:42px;box-sizing:border-box;text-decoration:none;display:inline-flex;align-items:center}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; box-sizing: border-box; font-family: 'Inter Tight', sans-serif; color: #000; background: #fff; --a: {{ ac.a }}; --on: {{ ac.on }}; --soft: {{ ac.soft }}">
+
+<nav aria-label="Головне меню" style="background: #F6F6F4; color: #000; flex: 1 1 240px; max-width: 100%; border-radius: 24px; padding: 28px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; align-items: center; gap: 12px; padding: 0 8px">
+<div class="ico" style="width: 40px; height: 40px; border-radius: 12px; background: #E7E4FB; color: #2E2BE0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12l5 5L19 7"></path></svg></div>
+<span class="h" style="font-size: 26px">оффер</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
+<button onClick="{{ n.go }}" style="{{ n.style }}"><span>{{ n.label }}</span><sc-if value="{{ n.hasCount }}" hint-placeholder-val="{{ true }}"><span style="{{ n.badge }}">{{ n.count }}</span></sc-if></button>
+</sc-for>
+</div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px">
+<div style="background: #fff; border-radius: 16px; padding: 16px">
+<div class="caps">Нагадування</div>
+<div style="font-size: 14px; margin-top: 8px; line-height: 1.4">Lumio: фоллоуап сьогодні</div>
+<div style="font-size: 14px; margin-top: 4px; line-height: 1.4; opacity: .7">Calmly: тех. етап, чт 14:00</div>
+</div>
+<div class="stk" style="background: #E2F4DD; white-space: normal"><span class="bar" style="background: #4FB34F"></span><span><span style="display: block; font-size: 14px">Telegram-бот</span><span style="display: block; font-size: 13px; font-weight: 500; margin-top: 2px">Дайджест о 09:00</span></span></div>
+</div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+
+<sc-if value="{{ isVac }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div style="padding: 20px 8px 8px; display: flex; flex-direction: column; gap: 22px">
+<span class="caps" style="opacity: .55">Середа, 9 грудня</span>
+<h1 class="h" style="font-size: 72px; line-height: 0.95; max-width: 760px">Привіт! <span class="oval">12 нових</span> вакансій</h1>
+<div style="display: flex; gap: 16px; flex-wrap: wrap">
+<span class="stk" style="background: #FFF1C2; font-size: 16px"><span class="bar" style="background: #E0A800"></span>3 топ-збіги</span>
+<span class="stk" style="background: #E2F4DD; font-size: 16px"><span class="bar" style="background: #4FB34F"></span>9 листів готові</span>
+<span class="stk" style="background: #E9E8FD; font-size: 16px"><span class="bar" style="background: #2E2BE0"></span>1 фоллоуап</span>
+</div>
+</div>
+<div class="card" style="padding: 24px 28px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px"><div class="h" style="font-size: 24px">План на сьогодні</div><span style="font-size: 14px; font-weight: 600">{{ planDone }} / 4</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px">
+<sc-for list="{{ plan }}" as="p" hint-placeholder-count="4">
+<button onClick="{{ p.toggle }}" style="{{ p.style }}"><span class="num" style="font-size: 20px">{{ p.num }}</span><span style="{{ p.box }}">{{ p.mark }}</span><span style="text-align: left; line-height: 1.35">{{ p.text }}</span></button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<sc-for list="{{ tiers }}" as="t" hint-placeholder-count="3">
+<button onClick="{{ t.pick }}" class="chip" style="{{ t.style }}">{{ t.label }}</button>
+</sc-for>
+<span aria-hidden="true" style="width: 1.5px; height: 28px; background: #DADAE6; margin: 0 4px"></span>
+<sc-for list="{{ chips }}" as="c" hint-placeholder-count="6">
+<button onClick="{{ c.toggle }}" class="chip" style="{{ c.style }}">{{ c.label }}</button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 20px">
+<sc-for list="{{ vacs }}" as="v" hint-placeholder-count="6">
+<a href="#" onClick="{{ v.open }}" style="{{ v.cardStyle }}">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+<div style="{{ v.ring }}"><div style="{{ v.ringIn }}">{{ v.score }}</div></div>
+<span class="stk" style="{{ v.stk }}"><span class="bar" style="{{ v.bar }}"></span>{{ v.tierLabel }}</span>
+</div>
+<div>
+<div class="h" style="font-size: 28px; line-height: 1.02">{{ v.role }}</div>
+<div style="font-size: 16px; font-weight: 600; margin-top: 8px; opacity: .75">{{ v.company }} · {{ v.niche }}</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="tag">{{ v.loc }}</span><span class="tag">{{ v.salary }}</span><span class="tag">{{ v.contract }}</span><span class="stk" style="{{ v.sideStk }}"><span class="bar" style="{{ v.sideBar }}"></span>{{ v.sideLabel }}</span></div>
+<div style="font-size: 15px; line-height: 1.4; font-weight: 500">{{ v.why }}</div>
+<div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-top: auto"><span style="opacity: .7">{{ v.src }} · {{ v.date }}</span><span>Відкрити →</span></div>
+</a>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<button onClick="{{ back }}" class="chip" style="align-self: flex-start">← Усі вакансії</button>
+<div style="padding: 12px 8px; display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: flex-end">
+<div style="min-width: 0; flex: 1 1 360px">
+<span class="stk" style="{{ cur.stk }}"><span class="bar" style="{{ cur.bar }}"></span>{{ cur.tierLabel }} · {{ cur.score }}%</span>
+<h1 class="h" style="font-size: 60px; margin-top: 20px">{{ cur.role }}</h1>
+<div style="font-size: 16px; font-weight: 600; margin-top: 10px; opacity: .7">{{ cur.company }} · {{ cur.niche }} · {{ cur.loc }} · {{ cur.salary }}</div>
+</div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<a href="#" class="btn" style="border: 1px solid currentColor; color: inherit">Оригінал на {{ cur.src }}</a>
+<button onClick="{{ markSent }}" class="btn" style="background: var(--a); color: var(--on)">{{ sentLabel }}</button>
+</div>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap" role="tablist" aria-label="Матеріали для відгуку">
+<sc-for list="{{ docs }}" as="d" hint-placeholder-count="5">
+<button role="tab" onClick="{{ d.pick }}" class="chip" style="{{ d.style }}">{{ d.label }}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{ docCover }}" hint-placeholder-val="{{ true }}">
+<div class="card" style="padding: 36px; display: flex; flex-direction: column; gap: 16px; font-size: 17px; line-height: 1.55; max-width: 880px; font-weight: 500">
+<div style="font-size: 13px; font-weight: 700; opacity: .7">Супровідний лист · EN</div>
+<p style="margin: 0">Hi {{ cur.company }} team,</p>
+<p style="margin: 0">I’m a product &amp; growth marketer with ~4 years in EdTech, FMCG and agency work. I built a partner channel that brings 70% of revenue, and [ще один результат з цифрою].</p>
+<sc-if value="{{ cur.isA }}" hint-placeholder-val="{{ true }}">
+<div class="dark" style="border-radius: 24px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px">
+<label for="hyp" style="font-size: 15px; font-weight: 700">Твоя гіпотеза про продукт</label>
+<textarea id="hyp" rows="3" class="inp" style="border-color: currentColor; color: inherit; background: rgba(255,255,255,.25)" placeholder="My hypothesis for your onboarding: …"></textarea>
+<a href="#" style="font-weight: 700; font-size: 14px; color: inherit">Відкрити застосунок {{ cur.company }} →</a>
+</div>
+</sc-if>
+<p style="margin: 0">Why {{ cur.company }}: {{ cur.whyProduct }}</p>
+<p style="margin: 0">I’d love to talk about how I can help you grow. Available to start right away.<br>Best,<br>Viktoria</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ docCv }}" hint-placeholder-val="{{ false }}">
+<div class="card" style="padding: 36px; display: flex; flex-direction: column; gap: 16px; max-width: 880px">
+<div style="font-size: 13px; font-weight: 700; opacity: .7">{{ cvTitle }}</div>
+<div style="font-size: 17px; line-height: 1.55; font-weight: 500"><b>Summary.</b> {{ cvSummary }}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="tag">B2C subscription</span><span class="tag">web2app</span><span class="tag">onboarding</span><span class="tag">retention</span></div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px">
+<button class="btn" style="background: var(--a); color: var(--on)">Завантажити PDF</button>
+<button class="btn" style="background: transparent; border: 1px solid #2E2BE0; color: #2E2BE0">Редагувати</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ docPrep }}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; max-width: 1100px">
+<div class="card dark" style="display: flex; flex-direction: column; gap: 12px">
+<div class="h" style="font-size: 24px">Про компанію</div>
+<div style="font-size: 15px; line-height: 1.5">{{ cur.company }}: {{ cur.niche }}. Підписка, веб-воронка, потім застосунок. З’ясувати: де найбільша втрата в онбордингу, хто відповідає за пейвол.</div>
+</div>
+<div class="card" style="display: flex; flex-direction: column; gap: 12px">
+<div class="h" style="font-size: 24px">Ймовірні питання</div>
+<ol style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.55; font-weight: 500"><li>Розкажи про канал, який ти побудувала з нуля.</li><li>Як би ти покращила наш онбординг?</li><li>Як ти пріоритезуєш гіпотези?</li><li>Чому з агенції в продукт?</li></ol>
+</div>
+<div class="card" style="display: flex; flex-direction: column; gap: 12px">
+<div class="h" style="font-size: 24px">Твої історії</div>
+<div style="font-size: 15px; line-height: 1.5; font-weight: 500"><b>Партнерський канал:</b> задача, що зробила, результат: 70% виручки.</div>
+<div style="font-size: 15px; line-height: 1.5; font-weight: 500"><b>[Друга історія]</b></div>
+</div>
+<div class="card mint" style="display: flex; flex-direction: column; gap: 12px">
+<div class="h" style="font-size: 24px">Що спитати в них</div>
+<ul style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.55"><li>Ключова метрика ролі на 90 днів?</li><li>Хто веде growth-експерименти?</li><li>Чи ок невеликий власний проєкт увечері?</li></ul>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ docForm }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px; max-width: 880px">
+<sc-for list="{{ answers }}" as="q" hint-placeholder-count="5">
+<div class="card" style="padding: 20px 24px; border-radius: 28px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap">
+<div style="flex: 1 1 360px; min-width: 0"><div style="font-size: 13px; font-weight: 700; opacity: .7">{{ q.q }}</div><div style="font-size: 16px; margin-top: 4px; line-height: 1.45; font-weight: 500">{{ q.a }}</div></div>
+<button onClick="{{ q.copy }}" style="{{ q.btnStyle }}">{{ q.btn }}</button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isCal }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px">
+<div><h1 class="h" style="font-size: 60px">Календар</h1><div style="font-size: 15px; font-weight: 600; margin-top: 10px; opacity: .7">7–13 грудня · Google Calendar</div></div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<button onClick="{{ copySlots }}" style="{{ slotsStyle }}">{{ slotsLabel }}</button>
+<a href="#" class="btn" style="border: 1px solid #2E2BE0; color: #2E2BE0">Відкрити в Google Calendar</a>
+</div>
+</div>
+<div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; font-weight: 600">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 5px; background: #2E2BE0"></span>Співбесіда</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 5px; border: 1.5px solid #000; box-sizing: border-box"></span>Фоллоуап</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 5px; border: 1.5px dashed #000; box-sizing: border-box"></span>Дедлайн / вільний слот</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 5px; background: #000; opacity: .15"></span>Зайнято</span>
+</div>
+<div style="overflow-x: auto; padding-bottom: 8px">
+<div style="display: grid; grid-template-columns: repeat(7, minmax(150px, 1fr)); gap: 10px; min-width: 1100px">
+<sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+<div style="{{ d.style }}">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 2px 4px"><span style="font-weight: 700; font-size: 14px">{{ d.name }}</span><span class="h" style="font-size: 26px">{{ d.num }}</span></div>
+<sc-for list="{{ d.events }}" as="e" hint-placeholder-count="2">
+<div style="{{ e.style }}"><div style="font-size: 12px; font-weight: 700">{{ e.time }}</div><div style="font-size: 13px; line-height: 1.3; margin-top: 2px; font-weight: 500">{{ e.title }}</div></div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isNet }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<h1 class="h" style="font-size: 60px">Нетворкінг</h1>
+<div style="display: flex; gap: 8px; flex-wrap: wrap" role="tablist" aria-label="Нетворкінг">
+<sc-for list="{{ netTabs }}" as="t" hint-placeholder-count="2">
+<button role="tab" onClick="{{ t.pick }}" class="chip" style="{{ t.style }}">{{ t.label }}</button>
+</sc-for>
+</div>
+<sc-if value="{{ netLi }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center">
+<span class="stk" style="background: #E7E4FB; font-size: 15px"><span class="bar" style="background: #2E2BE0"></span>Сьогодні {{ netSent }} / 15</span>
+<span class="stk" style="background: #EDEDED; font-size: 15px"><span class="bar" style="background: #111"></span>Ліміт LinkedIn: до 15 на день</span>
+</div>
+<div style="background: #F6F6F4; border-radius: 999px; height: 12px; overflow: hidden; max-width: 640px"><div style="{{ netBar }}"></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px; max-width: 980px">
+<sc-for list="{{ people }}" as="p" hint-placeholder-count="5">
+<div class="card" style="padding: 18px 22px; border-radius: 20px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap">
+<div style="flex: 1 1 320px; min-width: 0"><div style="font-size: 17px; font-weight: 700">{{ p.name }}</div><div style="font-size: 14px; font-weight: 500; opacity: .7; margin-top: 2px">{{ p.role }} · {{ p.company }}</div></div>
+<span class="tag" style="border-color: #DADAE6">{{ p.why }}</span>
+<div style="display: flex; gap: 8px">
+<a href="#" class="btn" style="border: 1px solid #DADAE6; color: #000; min-height: 44px; padding: 10px 16px; font-size: 14px">LinkedIn ↗</a>
+<button onClick="{{ p.mark }}" style="{{ p.btnStyle }}">{{ p.btn }}</button>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ netLuma }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<span class="stk" style="background: #EDEDED; font-size: 16px; align-self: flex-start"><span class="bar" style="background: #111"></span>Варшава й онлайн · product, growth, EdTech</span>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; max-width: 980px">
+<sc-for list="{{ events }}" as="ev" hint-placeholder-count="4">
+<div class="card" style="padding: 20px 22px; border-radius: 20px; display: flex; flex-direction: column; gap: 10px">
+<div class="num" style="font-size: 16px">{{ ev.date }}</div>
+<div style="font-size: 18px; font-weight: 700; line-height: 1.25">{{ ev.title }}</div>
+<div style="font-size: 14px; font-weight: 500; opacity: .7">{{ ev.place }}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="tag" style="border-color: #DADAE6">{{ ev.topic }}</span><span class="tag" style="border-color: #DADAE6">{{ ev.price }}</span></div>
+<div style="display: flex; gap: 8px; margin-top: auto">
+<a href="#" class="btn" style="border: 1px solid #DADAE6; color: #000">На Luma</a>
+<button onClick="{{ ev.go }}" style="{{ ev.btnStyle }}">{{ ev.btn }}</button>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isCalc }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<h1 class="h" style="font-size: 60px">Калькулятор офера</h1>
+<div class="card" style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end; max-width: 980px">
+<div style="flex: 1 1 260px"><label class="lbl" for="gross">Сума в офері, PLN на місяць</label><input id="gross" type="number" class="inp" value="{{ gross }}" onChange="{{ setGross }}" style="font-size: 22px; font-weight: 700"></div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{ presets }}" as="g" hint-placeholder-count="3">
+<button onClick="{{ g.pick }}" class="chip" style="{{ g.style }}">{{ g.label }}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; max-width: 980px">
+<sc-for list="{{ netto }}" as="n" hint-placeholder-count="3">
+<div class="card" style="display: flex; flex-direction: column; gap: 10px">
+<span class="stk" style="{{ n.stk }}"><span class="bar" style="{{ n.bar }}"></span>{{ n.name }}</span>
+<div class="h" style="font-size: 48px; margin-top: 8px">{{ n.value }}</div>
+<div style="font-size: 14px; font-weight: 600; opacity: .7">netto PLN / міс · ≈ {{ n.usd }}</div>
+<div style="font-size: 14px; line-height: 1.45; font-weight: 500">{{ n.note }}</div>
+</div>
+</sc-for>
+</div>
+<div style="font-size: 13px; opacity: .6; max-width: 980px">Орієнтовно. Точні ставки 2026 року підставлю, коли будуватиму калькулятор.</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isBoard }}" hint-placeholder-val="{{ false }}">
+
+<div style="display: flex; flex-direction: column; gap: 20px">
+<h1 class="h" style="font-size: 60px">Мої заявки</h1>
+<div class="stk" style="background: #E7E4FB; font-size: 16px; align-self: flex-start; white-space: normal"><span class="bar" style="background: #2E2BE0"></span><span>Gmail: 2 нові листи від рекрутерів. Nuvo Learn → «Рекрутер», Orbi → «Відмова»</span></div>
+<div style="overflow-x: auto; padding-bottom: 8px">
+<div style="display: grid; grid-template-columns: repeat(6, minmax(220px, 1fr)); gap: 12px; min-width: 1360px">
+<sc-for list="{{ cols }}" as="col" hint-placeholder-count="6">
+<div style="{{ col.style }}">
+<div style="display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 16px; padding: 4px 6px"><span>{{ col.name }}</span><span>{{ col.n }}</span></div>
+<sc-for list="{{ col.cards }}" as="k" hint-placeholder-count="2">
+<div style="{{ col.cardStyle }}">
+<div style="font-weight: 700; font-size: 16px; line-height: 1.2">{{ k.role }}</div>
+<div style="font-size: 13px; font-weight: 600; opacity: .7">{{ k.company }} · {{ k.date }}</div>
+<div style="font-size: 13px; line-height: 1.35; font-weight: 500; border-top: 1px solid rgba(0,0,0,.08); padding-top: 8px; margin-top: 2px"><span style="display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #2E2BE0">{{ k.noteLabel }}</span>{{ k.note }}</div>
+<sc-if value="{{ k.mail }}" hint-placeholder-val="{{ false }}"><span style="align-self: flex-start; font-size: 12px; font-weight: 700; color: #2E2BE0; background: #E9E8FD; border-radius: 6px; padding: 3px 8px">з Gmail</span></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isStats }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<h1 class="h" style="font-size: 60px">Статистика</h1>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px">
+<sc-for list="{{ kpis }}" as="m" hint-placeholder-count="4">
+<div style="{{ m.style }}"><div style="font-size: 15px; font-weight: 600">{{ m.label }}</div><div class="h" style="font-size: 56px; margin-top: 14px">{{ m.value }}</div><div style="font-size: 13px; margin-top: 8px; opacity: .7">{{ m.sub }}</div></div>
+</sc-for>
+</div>
+<div class="card" style="padding: 32px; display: flex; flex-direction: column; gap: 14px">
+<div class="h" style="font-size: 26px">Воронка</div>
+<sc-for list="{{ funnel }}" as="f" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: 130px 1fr 40px; gap: 14px; align-items: center; font-size: 15px; font-weight: 600">
+<span>{{ f.stage }}</span>
+<div style="background: rgba(0,0,0,.1); border-radius: 999px; height: 28px; overflow: hidden"><div style="{{ f.bar }}"></div></div>
+<span style="text-align: right">{{ f.n }}</span>
+</div>
+</sc-for>
+</div>
+<div class="card" style="padding: 32px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px"><div class="h" style="font-size: 26px">Тиждень 30.11–6.12</div><span class="stk" style="background: #E2F4DD; font-size: 14px"><span class="bar" style="background: #4FB34F"></span>Telegram щонеділі, 18:00</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px">
+<div style="background: #F6F6F4; border-radius: 16px; padding: 16px"><div class="num" style="font-size: 18px">01.</div><div style="font-size: 15px; font-weight: 600; margin-top: 6px; line-height: 1.4">7 відгуків, 3 відповіді</div></div>
+<div style="background: #F6F6F4; border-radius: 16px; padding: 16px"><div class="num" style="font-size: 18px">02.</div><div style="font-size: 15px; font-weight: 600; margin-top: 6px; line-height: 1.4">Листи з гіпотезою: 2 з 3 відповіли</div></div>
+<div style="background: #F6F6F4; border-radius: 16px; padding: 16px"><div class="num" style="font-size: 18px">03.</div><div style="font-size: 15px; font-weight: 600; margin-top: 6px; line-height: 1.4">Нетворкінг: 41 запит, 12 прийняли</div></div>
+<div style="background: #F6F6F4; border-radius: 16px; padding: 16px"><div class="num" style="font-size: 18px">04.</div><div style="font-size: 15px; font-weight: 600; margin-top: 6px; line-height: 1.4">Фокус на тиждень: EdTech у Варшаві</div></div>
+</div>
+</div>
+</div>
+
+</sc-if>
+
+<sc-if value="{{ isProfile }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<h1 class="h" style="font-size: 60px">Профіль</h1>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px">
+<div class="card" style="display: flex; flex-direction: column; gap: 14px">
+<div class="h" style="font-size: 24px">Що шукаю</div>
+<div><label class="lbl" for="p1">Ролі</label><input id="p1" class="inp" defaultValue="PMM, Growth (Marketing) Manager, Product Marketing Specialist, Onboarding/CRO Manager, PM Retention &amp; Growth"></div>
+<div><label class="lbl" for="p2">Рівень</label><input id="p2" class="inp" defaultValue="Junior / Middle"></div>
+<div><label class="lbl" for="p3">Ніші</label><input id="p3" class="inp" defaultValue="B2C subscription, web2app, EdTech, wellness, health, iGaming, gamedev"></div>
+<div><label class="lbl" for="p4">Виключити</label><input id="p4" class="inp" defaultValue="B2B SaaS, Creative, холодні дзвінки, скам"></div>
+</div>
+<div class="card" style="display: flex; flex-direction: column; gap: 14px">
+<div class="h" style="font-size: 24px">Умови</div>
+<div><label class="lbl" for="p5">Локація</label><input id="p5" class="inp" defaultValue="Варшава гібрид (до 1 год від Воли), Remote Europe/Ukraine, Барселона"></div>
+<div><label class="lbl" for="p6">Зарплата у формах</label><input id="p6" class="inp" defaultValue="від $2200"></div>
+<div><label class="lbl" for="p7">Договір</label><input id="p7" class="inp" defaultValue="UoP / umowa zlecenie пріоритет, інші ок"></div>
+<div><label class="lbl" for="p8">Старт</label><input id="p8" class="inp" defaultValue="Одразу"></div>
+</div>
+<div class="card dark" style="display: flex; flex-direction: column; gap: 14px">
+<div class="h" style="font-size: 24px">Сповіщення</div>
+<div><label class="lbl" for="p9">Дайджест у Telegram</label><input id="p9" class="inp" style="border-color: currentColor; color: inherit" defaultValue="09:00"></div>
+<div><label class="lbl" for="p10">Миттєво надсилати збіги від</label><input id="p10" class="inp" style="border-color: currentColor; color: inherit" defaultValue="80%"></div>
+<div class="lbl" style="margin: 0">Джерела</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="tag">LinkedIn</span><span class="tag">Djinni</span><span class="tag">DOU</span><span class="tag">Pracuj</span><span class="tag">JustJoin</span><span class="tag">NoFluff</span><span class="tag">Indeed</span><span class="tag">Glassdoor</span><span class="tag">Wellfound</span><span class="tag">Кар’єрні сторінки</span><span class="tag">Telegram</span></div>
+</div>
+</div>
+</div>
+</sc-if>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { done: {}, slots: false, screen: 'vac', tier: 'all', sel: 'lumio', doc: 'cover', copied: '', sent: {}, off: {} }; }
+  renderVals() {
+    const s = this.state;
+    const set = (o) => this.setState(o);
+    const K = '#000', L = 'var(--a)', ON = 'var(--on)', S = 'var(--soft)';
+    const PAL = { orange: { a: '#FF5A1F', on: '#000', soft: '#FFF2EC', label: 'Оранжевий' }, green: { a: '#00B86B', on: '#000', soft: '#EAF8F1', label: 'Зелений' }, blue: { a: '#2B5BFF', on: '#fff', soft: '#EEF2FF', label: 'Синій' } };
+    const acKey = 'orange';
+    const ac = { a: '#E9E8FD', on: '#2E2BE0', soft: '#F6F6F4' };
+    const swatches = Object.keys(PAL).map((k) => ({ label: PAL[k].label, pick: () => set({ accent: k }), style: 'width:44px;height:44px;border-radius:14px;cursor:pointer;background:' + PAL[k].a + ';border:' + (k === acKey ? '3px solid #000' : '3px solid transparent') }));
+    const navDefs = [['vac', 'Вакансії', '12'], ['board', 'Мої заявки', '9'], ['cal', 'Календар', '3'], ['net', 'Нетворкінг', '7/15'], ['calc', 'Калькулятор офера', ''], ['stats', 'Статистика', ''], ['profile', 'Профіль', '']];
+    const active = s.screen === 'detail' ? 'vac' : s.screen;
+    const nav = navDefs.map(([id, label, count]) => ({
+      label, count, hasCount: !!count, go: () => set({ screen: id }),
+      style: 'display:flex;justify-content:space-between;align-items:center;min-height:50px;padding:0 16px;border:0;border-radius:8px;font-size:16px;font-weight:' + (active === id ? '700' : '500') + ';text-align:left;color:#000;' + (active === id ? 'background:#fff;box-shadow:inset 4px 0 0 #2E2BE0,0 1px 2px rgba(0,0,0,.06),0 6px 16px rgba(0,0,0,.07)' : 'background:transparent'),
+      badge: 'border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;' + 'background:#EDEDED;color:#000'
+    }));
+    const all = [
+      { id: 'lumio', side: 'ok', company: 'Lumio', niche: 'EdTech, підписка', role: 'Product Marketing Manager', loc: 'Варшава, гібрид · 25 хв', salary: '16–18K PLN gross', contract: 'UoP', src: 'JustJoin', date: 'сьогодні, 07:12', score: 92, tier: 'A', why: 'B2C підписка, EdTech, польська, онбординг і пейвол.', whyProduct: 'I’ve worked in EdTech and know how hard it is to turn a free learner into a paying one. Your web2app funnel is exactly where I want to grow.' },
+      { id: 'calmly', side: 'ok', company: 'Calmly', niche: 'wellness, web2app', role: 'Growth Marketing Manager', loc: 'Remote, Europe', salary: '$2.5–3K', contract: 'B2B / zlecenie', src: 'Djinni', date: 'сьогодні, 06:40', score: 88, tier: 'A', why: 'web2app воронка, ретеншн, партнерський канал.', whyProduct: 'I use wellness apps myself and see room to make the first week feel more personal.' },
+      { id: 'fitora', side: '?', company: 'Fitora', niche: 'health-трекер', role: 'Onboarding & CRO Manager', loc: 'Remote, Ukraine', salary: '$2.2–2.8K', contract: 'ФОП', src: 'TG · Product&Growth', date: 'вчора, 21:05', score: 81, tier: 'B', why: 'Онбординг і монетизація, Junior/Middle.', whyProduct: 'Health is a category where a good onboarding changes habits, not only metrics.' },
+      { id: 'spin', side: 'ok', company: 'Spinwave', niche: 'gamedev, F2P', role: 'Product Marketing Manager', loc: 'Барселона / remote', salary: '€2.8K', contract: 'Контракт', src: 'LinkedIn', date: 'вчора, 18:30', score: 77, tier: 'B', why: 'PMM у B2C, запуски фіч, англійська.', whyProduct: 'Games live on launches and community, which is where my agency experience fits.' },
+      { id: 'nuvo', side: 'no', company: 'Nuvo Learn', niche: 'EdTech, мови', role: 'Monetization Manager', loc: 'Варшава, гібрид · 40 хв', salary: '14–16K PLN', contract: 'zlecenie', src: 'Pracuj', date: 'вчора, 12:02', score: 71, tier: 'B', why: 'Монетизація підписки, EdTech, польська.', whyProduct: 'Language learning is a product I believe in, and pricing is where I want to dig deeper.' },
+      { id: 'petly', side: '?', company: 'Petly', niche: 'pet-care, підписка', role: 'PM Specialist, Retention & Growth', loc: 'Remote, EU / UA', salary: 'від $2.2K', contract: 'ФОП', src: 'DOU', date: '2 дні тому', score: 64, tier: 'B', why: 'Ретеншн у B2C, але більше аналітики.', whyProduct: 'Pet owners are loyal, and retention work here can compound fast.' }
+    ].map((v) => {
+      const a = v.tier === 'A';
+      return {
+        ...v, isA: a, tierLabel: a ? 'Tier A' : 'Tier B',
+        sideLabel: { ok: 'Агенція: ок', '?': 'Агенція: уточнити', no: 'Агенція: проти' }[v.side],
+        sideStk: 'font-size:13px;padding:5px 10px 5px 6px;box-shadow:none;background:' + { ok: '#E2F4DD', '?': '#EDEDED', no: '#FBE4E4' }[v.side],
+        sideBar: 'background:' + { ok: '#4FB34F', '?': '#8A8A8A', no: '#D64545' }[v.side],
+        stk: 'font-size:14px;background:' + (a ? '#FFF1C2' : '#E2F4DD'), bar: 'background:' + (a ? '#E0A800' : '#4FB34F'),
+        cardStyle: 'text-decoration:none;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:16px;min-height:360px;box-sizing:border-box;' + 'background:#fff;color:#000;border:1px solid #EAEAEA',
+        ring: 'flex:none;width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:conic-gradient(#2E2BE0 ' + v.score + '%, #EDEDED 0)',
+        ringIn: 'width:52px;height:52px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;' + 'background:#fff;color:#2E2BE0',
+        open: (e) => { if (e && e.preventDefault) e.preventDefault(); set({ screen: 'detail', sel: v.id, doc: 'cover', copied: '' }); }
+      };
+    });
+    const vacs = all.filter((v) => s.tier === 'all' || v.tier === s.tier);
+    const on = 'background:' + L + ';color:' + ON + ';border-color:' + L;
+    const tiers = [['all', 'Усі'], ['A', 'Tier A'], ['B', 'Tier B']].map(([id, label]) => ({ label, pick: () => set({ tier: id }), style: s.tier === id ? on : '' }));
+    const chips = ['Варшава ≤1 год', 'Remote EU/UA', 'Барселона', 'від $2200', 'B2C підписка', 'UoP / zlecenie'].map((label) => ({
+      label, style: s.off[label] ? 'opacity:.45' : '', toggle: () => set({ off: { ...s.off, [label]: !s.off[label] } })
+    }));
+    const planDefs = [['p1', 'Гіпотеза для Lumio'], ['p2', 'Потестувати Calmly'], ['p3', 'Фоллоуап Fitora'], ['p4', 'Переглянути 9 листів']];
+    const plan = planDefs.map(([id, text], i) => ({
+      num: '0' + (i + 1) + '.',
+      text, mark: s.done[id] ? '✓' : '',
+      toggle: () => set({ done: { ...s.done, [id]: !s.done[id] } }),
+      style: 'display:flex;gap:12px;align-items:center;min-height:54px;padding:12px 16px;border-radius:20px;border:0;font-size:15px;font-weight:600;' + (s.done[id] ? 'background:#E7E4FB;color:#000;text-decoration:line-through' : 'background:#fff;color:' + K),
+      box: 'flex:none;width:24px;height:24px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;' + (s.done[id] ? 'background:#2E2BE0;color:#fff' : 'border:1.5px solid #DADAE6')
+    }));
+    const planDone = Object.values(s.done).filter(Boolean).length;
+    const E = (kind, time, title) => ({ time, title, kind });
+    const evStyle = (kind, dark) => {
+      const fg = 'currentColor';
+      const base = 'border-radius:14px;padding:8px 10px;';
+      if (kind === 'int') return base + 'background:#2E2BE0;color:#fff';
+      if (kind === 'fu') return base + 'border:1.5px solid ' + fg;
+      if (kind === 'busy') return base + 'background:' + 'rgba(0,0,0,.08)' + ';opacity:.8';
+      return base + 'border:1.5px dashed ' + fg;
+    };
+    const dayDefs = [
+      ['Пн', '7', [E('fu', '10:00', 'Фоллоуап: Spinwave'), E('busy', '19:00–21:00', 'Агенція')]],
+      ['Вт', '8', [E('free', '10:00–13:00', 'Вільно')]],
+      ['Ср', '9', [E('fu', '11:00', 'Фоллоуап: Lumio'), E('free', '14:00–17:00', 'Вільно')], true],
+      ['Чт', '10', [E('int', '14:00–15:00', 'Тех. етап: Calmly'), E('busy', '19:00–21:00', 'Агенція')]],
+      ['Пт', '11', [E('int', '11:00–11:30', 'Рекрутер: Nuvo Learn'), E('dl', '23:59', 'Тестове: Mindra')]],
+      ['Сб', '12', [E('fu', '10:00', 'Фоллоуап: Fitora')]],
+      ['Нд', '13', []]
+    ];
+    const days = dayDefs.map(([name, num, evs, today]) => ({
+      name, num, events: evs.map((e) => ({ ...e, style: evStyle(e.kind, !!today) })),
+      style: 'border-radius:28px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:300px;' + (today ? 'background:#E7E4FB;color:#000;box-shadow:inset 0 0 0 2px #4B47D6' : 'background:#F6F6F4;color:#000')
+    }));
+    const slotsText = 'I am available today, Wed 9 Dec, 14:00–17:00, or Mon 14 Dec 10:00–13:00 (CET). Happy to adjust.';
+    const cur = all.find((v) => v.id === s.sel) || all[0];
+    const docs = [['cover', 'Супровідний лист'], ['en', 'CV · EN'], ['pl', 'CV · PL'], ['form', 'Відповіді для форм'], ['prep', 'Підготовка']].map(([id, label]) => ({
+      label, pick: () => set({ doc: id, copied: '' }), style: s.doc === id ? on : ''
+    }));
+    const ans = [
+      ['sal', 'Salary expectations', 'From $2,200 net per month (or 15–17K PLN gross on UoP).'],
+      ['start', 'When can you start?', 'Immediately.'],
+      ['loc', 'Location / relocation', 'Based in Warsaw (Wola). Open to hybrid in Warsaw or fully remote.'],
+      ['why', 'Why do you want to join ' + cur.company + '?', cur.whyProduct],
+      ['lang', 'Languages', 'Ukrainian: native. English: B2+. Polish: B2+.']
+    ];
+    const answers = ans.map(([id, q, a]) => ({
+      q, a, btn: s.copied === id ? 'Скопійовано ✓' : 'Копіювати',
+      btnStyle: 'border:0;border-radius:999px;padding:12px 20px;font-weight:700;font-size:14px;min-height:44px;background:' + (s.copied === id ? '#E2F4DD' : L) + ';color:' + (s.copied === id ? '#000' : ON),
+      copy: () => { try { navigator.clipboard.writeText(a); } catch (e) {} set({ copied: id }); }
+    }));
+    const pl = s.doc === 'pl';
+    const cvSummary = pl
+      ? 'Marketerka produktowa i growth z ~4-letnim doświadczeniem w EdTech, FMCG i agencji. Zbudowałam kanał partnerski, który przynosi 70% przychodu. Szukam roli PMM / Growth w produkcie B2C z subskrypcją.'
+      : 'Product & growth marketer with ~4 years in EdTech, FMCG and agency. Built a partner channel that brings 70% of revenue. Looking for a PMM / Growth role in a B2C subscription product like ' + cur.company + '.';
+    const ppl = [['Анна К.', 'Head of Growth', 'Lumio', 'цільова компанія'], ['Марек В.', 'Senior PMM', 'Calmly', 'команда з вакансії'], ['Олена Д.', 'Recruiter', 'Nuvo Learn', 'веде твою заявку'], ['Томаш Л.', 'Product Lead', 'Spinwave', 'спільний знайомий'], ['Ірина С.', 'Growth Manager', 'Fitora', 'теж з EdTech']];
+    const netSent = 7 + Object.values(s.net || {}).filter(Boolean).length;
+    const people = ppl.map(([name, role, company, why], i) => {
+      const done = (s.net || {})[i];
+      return { name, role, company, why, btn: done ? 'Надіслала ✓' : 'Надіслала',
+        btnStyle: 'border:0;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;min-height:44px;cursor:pointer;' + (done ? 'background:#E2F4DD;color:#000' : 'background:#E9E8FD;color:#2E2BE0'),
+        mark: () => set({ net: { ...(s.net || {}), [i]: !done } }) };
+    });
+    const netBar = 'height:100%;border-radius:999px;background:#2E2BE0;width:' + Math.min(100, Math.round(netSent / 15 * 100)) + '%';
+    const evDefs = [['чт, 10 груд · 18:30', 'Product & Growth Meetup', 'Варшава, Mokotów', 'growth', 'безкоштовно'], ['вт, 15 груд · 19:00', 'Web2App Funnels: розбір кейсів', 'Онлайн', 'web2app', 'безкоштовно'], ['ср, 16 груд · 18:00', 'PMM Coffee Warsaw', 'Варшава, Wola · 15 хв', 'PMM', 'безкоштовно'], ['пт, 8 січ · 17:00', 'EdTech Founders & Marketers', 'Варшава, Śródmieście', 'EdTech', '40 PLN']];
+    const events = evDefs.map(([date, title, place, topic, price], i) => {
+      const on = (s.ev || {})[i];
+      return { date, title, place, topic, price, btn: on ? 'Іду ✓ · у календарі' : 'Іду',
+        btnStyle: 'border:0;border-radius:999px;padding:10px 18px;font-weight:600;font-size:14px;min-height:42px;cursor:pointer;' + (on ? 'background:#E2F4DD;color:#000' : 'background:#E9E8FD;color:#2E2BE0'),
+        go: () => set({ ev: { ...(s.ev || {}), [i]: !on } }) };
+    });
+    const gross = s.gross || 16000;
+    const fmt = (n) => Math.round(n).toLocaleString('uk-UA');
+    const nets = [
+      ['UoP', gross * 0.71, 'Оплачувана відпустка й лікарняний', '#E7E4FB', '#4B47D6'],
+      ['Umowa zlecenie', gross * 0.73, 'Гнучкіше, без оплачуваної відпустки', '#E2F4DD', '#4FB34F'],
+      ['B2B, ryczałt 12%', gross * 0.88 - 1900, 'Мінус податок і ZUS, відпустка за свій рахунок', '#EDEDED', '#111']
+    ];
+    const netto = nets.map(([name, v, note, bg, bar]) => ({ name, note, value: fmt(v), usd: '$' + fmt(v / 3.65), stk: 'font-size:15px;background:' + bg, bar: 'background:' + bar }));
+    const presets = [[15000, '15 000'], [16000, '16 000'], [17000, '17 000']].map(([v, label]) => ({ label, pick: () => set({ gross: v }), style: gross === v ? 'background:#E9E8FD;color:#2E2BE0;border-color:#E9E8FD' : '' }));
+    const C = (role, company, date, note, mail) => ({ role, company, date, note, mail: !!mail });
+    const colDefs = [
+      ['Нова', 'n', [C('Product Marketing Manager', 'Lumio', '09.12', 'Дописати гіпотезу'), C('Growth Marketing Manager', 'Calmly', '09.12', 'Потестувати застосунок')]],
+      ['Подала', 'n', [C('Onboarding & CRO Manager', 'Fitora', '05.12', 'Фоллоуап 12.12'), C('PMM', 'Spinwave', '04.12', 'Через LinkedIn')]],
+      ['Рекрутер', 'n', [C('Monetization Manager', 'Nuvo Learn', '02.12', 'Дзвінок у пт 11:00', 1)]],
+      ['Тех. етап', 'n', [C('Growth Manager', 'Mindra', '28.11', 'Тестове до 11.12')]],
+      ['Офер', 'o', [C('PMM', 'Brightly', '25.11', 'Чекаю цифру')]],
+      ['Відмова', 'x', [C('PMM Specialist', 'Holo', '20.11', 'Хотіли B2B SaaS'), C('Growth Lead', 'Orbi', '18.11', 'Senior рівень', 1)]]
+    ];
+    const cols = colDefs.map(([name, kind, cards]) => ({
+      name, n: cards.length, cards: cards.map((c) => ({ ...c, noteLabel: kind === 'x' ? 'Причина відмови' : 'Наступний крок' })),
+      style: 'border-radius:28px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:280px;' + (kind === 'o' ? 'background:#E2F4DD;color:#000' : 'background:#F6F6F4;color:#000') + (kind === 'x' ? ';opacity:.55' : ''),
+      cardStyle: 'border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:6px;background:#fff;color:' + K
+    }));
+    const kpis = [['Надіслано', '18', 'за 3 тижні', 0], ['Відповіді', '28%', '5 із 18', 1], ['Співбесіди', '3', '1 тех. етап', 0], ['Офери', '1', 'чекаю цифру', 1]].map(([label, value, sub, d], i) => ({
+      label, value, sub, style: 'border-radius:24px;padding:28px;' + ['background:#F6F6F4', 'background:#E7E4FB', 'background:#E2F4DD', 'background:#EDEDED'][i]
+    }));
+    const fdefs = [['Подала', 18], ['Рекрутер', 5], ['Тех. етап', 3], ['Фінал', 2], ['Офер', 1]];
+    const funnel = fdefs.map(([stage, n]) => ({ stage, n, bar: 'height:100%;border-radius:999px;background:' + L + ';width:' + Math.max(6, Math.round(n / 18 * 100)) + '%' }));
+    return {
+      netTabs: [['li', 'LinkedIn'], ['luma', 'Luma']].map(([id, label]) => ({ label, pick: () => set({ netTab: id }), style: (s.netTab || 'li') === id ? 'background:#E9E8FD;color:#2E2BE0;border-color:#E9E8FD' : '' })),
+      netLi: (s.netTab || 'li') === 'li', netLuma: s.netTab === 'luma',
+      events, people, netSent, netBar, gross, netto, presets, setGross: (e) => set({ gross: Number(e.target.value) || 0 }),
+      isNet: s.screen === 'net', isCalc: s.screen === 'calc',
+      ac, swatches, nav, tiers, chips, vacs, plan, planDone, days, cur, docs, answers, cols, kpis, funnel, cvSummary,
+      cvTitle: pl ? 'CV · polski · ' + cur.company : 'CV · English · ' + cur.company,
+      slotsLabel: s.slots ? 'Слоти скопійовано ✓' : 'Скопіювати вільні слоти',
+      slotsStyle: 'border:0;border-radius:999px;padding:10px 18px;font-weight:600;font-size:14px;min-height:42px;background:' + (s.slots ? '#E2F4DD' : L) + ';color:' + (s.slots ? '#000' : ON),
+      copySlots: () => { try { navigator.clipboard.writeText(slotsText); } catch (e) {} set({ slots: true }); },
+      isVac: s.screen === 'vac', isDetail: s.screen === 'detail', isBoard: s.screen === 'board', isStats: s.screen === 'stats', isProfile: s.screen === 'profile', isCal: s.screen === 'cal',
+      docCover: s.doc === 'cover', docCv: s.doc === 'en' || pl, docForm: s.doc === 'form', docPrep: s.doc === 'prep',
+      back: () => set({ screen: 'vac' }),
+      sentLabel: s.sent[cur.id] ? 'У канбані ✓' : 'Я відправила',
+      markSent: () => set({ sent: { ...s.sent, [cur.id]: true } })
+    };
+  }
+}
+</script>
+</body>
+</html>
