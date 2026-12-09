@@ -14,7 +14,7 @@ Talk to Viktoria in Ukrainian, plain words, short UI copy. Code, commits and fil
   - Serves the cabinet (`backend/src/app.html`), login (`login.html`, secret `BOARD_PASSWORD`) and JSON API (`api.ts`, `/api/*` needs the session cookie).
 - **D1 database `offer`**, id `4ae0244c-01ab-4652-af5d-a0093cbd4dce`. Tables: vacancies, applications, drafts (kinds cv_en, cv_pl, cover_letter, form_answers, interview_prep), networking, runs, settings (base_cv_en, base_cv_pl, form_answers, profile).
 - **Collectors** `backend/src/sources/`: DOU, Djinni (RSS), JustJoin, NoFluff, Pracuj. A failure is logged in `runs`, never crashes the run.
-- **Scoring** `profile.ts` + `score.ts`: keywords + her stack (profile.stack, +5 per group, max 25), Tier A ≥75, Tier B ≥50; board sorts fresh first (≤3 days, ≤7, rest), hides >21 days; excludes by title sales, BDR/SDR, Account, VIP, support, HR; by text B2B SaaS, Creative, cold calls; penalises Senior/Lead.
+- **Scoring** `profile.ts` + `score.ts`: keywords + her stack (profile.stack, +5 per group, max 25), Tier A ≥75, Tier B ≥50; board sorts fresh first (≤3 days, ≤7, rest), hides >21 days; excludes by title sales, BDR/SDR, Account, VIP, support, HR; by text B2B SaaS, Creative, cold calls; excludes Senior/Lead/Head titles (unless Middle) and 5+ years of experience (yearsRequired, EN/UA/PL); 4 years −5, up to 3 years +5, the requirement is shown on the card.
 - **CV tailoring**:
   - Rule-based `tailor.ts`: reorders base-CV lines by fit to the vacancy and drops CRO and A/B %. It runs on collect and from the «Підлаштувати під вакансію» button.
   - Every morning at 7:07 Warsaw, the project's scheduled task rewrites the CVs and letters with Claude (skill `offer-daily-cv`). No paid API key: she refused one.

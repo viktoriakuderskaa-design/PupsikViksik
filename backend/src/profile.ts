@@ -35,6 +35,7 @@ export const profile = {
   excludeTitle: [
     { re: /\bsales\b|telesales|sprzeda|handlow|продаж|business development|\b(bdr|sdr)\b|account (executive|manager)|key account|lead gen/i, why: 'продажі' },
     { re: /\bvip\b|customer support|call cent|\bhr\b|recruit/i, why: 'не маркетинг (VIP, підтримка, HR)' },
+    { re: /^(?!.*\b(middle|mid)\b).*\b(senior|lead|head|chief|director|principal|vp|starszy|starsza|kierownik|dyrektor)\b/i, why: 'рівень Senior / Lead' },
   ],
   agencyAgainst: /no side (projects|business)|exclusive(ly)? (employment|commitment)|zakaz dzia[łl]alno[śs]ci konkurencyjnej/i,
 };

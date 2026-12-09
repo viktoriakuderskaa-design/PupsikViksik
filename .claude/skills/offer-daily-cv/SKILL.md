@@ -26,9 +26,9 @@ Works fully in the cloud through the Cloudflare D1 query tool (database `4ae0244
    - `cv_pl`: the same CV in natural Polish.
    - `cover_letter`: English, at most 170 words, her agreed template:
      ```
-     Hi <Company> team,
+     Hi <Company> team,   (or "Hi <first name>," if the hiring manager is named; "Hi there," if the company is unknown)
 
-     I'm a product marketing manager with 4 years of launching brands and working on app funnels. In an AI EdTech app I raised activation from 30% to 36%, and at my agency I built a partner channel that brings 70% of revenue.
+     I'm a product marketing manager with 4 years of launching brands and working on app funnels. In an AI EdTech app I raised activation from 30% to 36%, and I built a partner channel that brings 70% of revenue.
 
      <Tier B only: one paragraph with the CV fact closest to this vacancy>
 
@@ -44,7 +44,8 @@ Works fully in the cloud through the Cloudflare D1 query tool (database `4ae0244
        Looking at <product>, my first hypothesis: <one concrete idea for onboarding / paywall / activation / retention>
        [/hypothesis]
        ```
-     - Do not write "moving from agency work" or similar career-change lines.
+     - Never mention her agency anywhere, and no "moving from agency work" or other career-change lines.
+     - Never leave a placeholder: every paragraph is real text. If there is nothing true and personal to say about the product, leave that line out.
    - **Hard rules**:
      - Only true facts from her CV. Never invent employers, dates, numbers, tools or results.
      - No CRO, no conversion-rate optimisation and no A/B-test percentages.

@@ -10,8 +10,16 @@ export function score(v: RawVacancy): Scored {
   for (const ex of profile.excludeTitle) if (ex.re.test(v.title)) return { score: 0, tier: null, reasons: [], excluded: ex.why };
   for (const ex of profile.exclude) if (ex.re.test(text)) return { score: 0, tier: null, reasons: [], excluded: ex.why };
 
+  // She has 4 years in marketing overall: 5+ is out, 4 is a stretch, up to 3 fits.
+  const years = yearsRequired(`${v.title} ${v.description ?? ''}`);
+  if (years !== null && years >= 5) return { score: 0, tier: null, reasons: [], excluded: `досвід ${years}+ років` };
+
   const reasons: string[] = [];
   let s = 0;
+  if (years !== null) {
+    reasons.push(`досвід: ${years}+ ${years === 1 ? 'рік' : years < 5 && Number.isInteger(years) ? 'роки' : 'років'}`);
+    s += years >= 4 ? -5 : 5;
+  }
 
   const roles = has(title, profile.roles);
   if (roles.length) { s += 40; reasons.push(`роль: ${roles[0]}`); }
@@ -47,4 +55,24 @@ export function isoDate(d?: string | null): string | null {
   if (!d) return null;
   const t = Date.parse(d);
   return Number.isNaN(t) ? null : new Date(t).toISOString();
+}
+
+// "5+ years of experience", "від 3 років досвіду", "min. 5 lat doświadczenia", "1.5–3 years in CRM".
+// Returns the lowest number of each requirement, the highest across requirements, or null.
+const YEARS = /(\d{1,2}(?:[.,]\d)?)\s*(?:\+|[-–]\s*\d{1,2}(?:[.,]\d)?\+?)?\s*(?:-?х\s*)?(years?|yrs|років|роки|року|рік|lat|lata|roku)(?!\p{L})/giu;
+const AFTER = /^[\s\S]{0,3}(of|in|on|with|or more|experience|hands|practical|в|у|досвіду|досвід|роботи|на позиції|практичн|doświadcz|w |na stanowisk)/iu;
+const BEFORE = /(від|at least|minimum|min\.?|не менше|щонайменше|minimum|co najmniej|experience:?|досвід[^.]{0,25}|requirements:?[^.]{0,10}|вимоги:?[^.]{0,10})\s*$/iu;
+export function yearsRequired(text: string): number | null {
+  const t = text.replace(/&nbsp;/g, ' ');
+  let best: number | null = null;
+  for (const m of t.matchAll(YEARS)) {
+    const n = Number(m[1].replace(',', '.'));
+    if (!(n > 0 && n <= 15)) continue;
+    const after = t.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 30);
+    const before = t.slice(Math.max(0, (m.index ?? 0) - 40), m.index);
+    if (/^\s*(на ринку|on the market|ми |we |in business)/iu.test(after)) continue;
+    if (!AFTER.test(after) && !BEFORE.test(before)) continue;
+    best = best === null ? n : Math.max(best, n);
+  }
+  return best;
 }

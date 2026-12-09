@@ -289,6 +289,42 @@ function vcard(v) {
   </a>`;
 }
 
+
+// ---------- default letter (her agreed template; only true facts from her CV) ----------
+const vtext = (v) => `${v.title} ${v.description || ''}`.toLowerCase();
+const pick = (t, table, fallback) => (table.find(([re]) => re.test(t)) || [null, fallback])[1];
+function closestFact(v) {
+  return pick(vtext(v), [
+    [/retention|churn|crm|lifecycle|ретеншн|утриман/, 'In the same app I raised D7 retention from 12% to 15% by comparing retained and churned cohorts.'],
+    [/quiz|web2app|web-to-app|funnel|воронк|квіз/, 'I build quiz-style onboarding funnels, most recently for Stillplace, an ambient sound app for relax, focus and sleep.'],
+    [/launch|go-to-market|gtm|positioning|brand|позиціон|запуск/, 'I launched a new consumer brand that reached #3 in its category on Google Maps within 3 months and $200K a month in revenue.'],
+    [/partner|influencer|ugc|community|social|ambassador|партнер/, 'I built 5+ co-marketing partnerships and a 30-person ambassador program with 3M organic reach.'],
+    [/research|interview|jtbd|custdev|досліджен|інтерв/, 'I base positioning on research: 15+ customer interviews shaped the partner channel I scaled.'],
+    [/mobile app|ordering|delivery|застосунк/, 'I led the marketing launch of a mobile ordering app that reached 350–900 orders a day.'],
+  ], 'In the same app I raised D7 retention from 12% to 15% by comparing retained and churned cohorts.');
+}
+function personalLine(v) {
+  return pick(vtext(v), [
+    [/igaming|betting|casino|gambl|sportsbook/, ''],
+    [/edtech|education|learning|language|освіт|навчан/, 'Learning products are close to me: I worked on an AI app for learning English vocabulary.'],
+    [/wellness|health|fitness|meditation|sleep|mental|здоров/, "Wellness is close to me: I'm launching Stillplace, an ambient sound app for relax, focus and sleep."],
+    [/game|gaming|ігр/, "Games are close to me: I'm working on Around Warsaw, a pre-launch mobile game about the city."],
+  ], 'I like subscription apps where the first session decides whether a user stays, and that is where I do my best work.');
+}
+function hypothesisFor(v) {
+  const name = v.company || 'your product';
+  const idea = pick(vtext(v), [
+    [/paywall|subscription|підписк|monetiz/, 'show a paywall that names the goal the user picked in onboarding, so the offer feels personal'],
+    [/retention|churn|crm|lifecycle/, 'build a first-week habit loop: reminders tied to the goal the user set, not generic pushes'],
+  ], 'end the first session with a quick win: pre-fill the user\'s own content before asking for anything');
+  return `Looking at ${name}, my first hypothesis: ${idea}.`;
+}
+function letterFor(v) {
+  const hi = v.company ? `Hi ${v.company} team,` : 'Hi there,';
+  const middle = [v.tier === 'A' ? '' : closestFact(v), personalLine(v)].filter(Boolean).join('\n\n');
+  return `${hi}\n\nI'm a product marketing manager with 4 years of launching brands and working on app funnels. In an AI EdTech app I raised activation from 30% to 36%, and I built a partner channel that brings 70% of revenue.\n\n${middle}${middle ? '\n\n' : ''}Case studies: https://claude.ai/artifact/UnFJ5b9XmehRoTdD6xc6Ss\nHappy to talk.\nViktoria`;
+}
+
 function detailScreen() {
   const v = S.cur;
   if (!v) return '<div class="empty">Завантажую…</div>';
@@ -318,13 +354,13 @@ function docBody(v) {
   const dm = v.draftMap;
   const company = v.company || 'team';
   if (S.doc === 'cover') {
-    const text = dm.cover_letter ?? `Hi ${company} team,\n\nI'm a product marketing manager with 4 years of launching brands and working on app funnels. In an AI EdTech app I raised activation from 30% to 36%, and at my agency I built a partner channel that brings 70% of revenue.\n\n${v.tier === 'A' ? '' : '[найближчий до вакансії факт з CV]\n\n'}[чому ваш продукт мені особисто близький]\n\nCase studies: https://claude.ai/artifact/UnFJ5b9XmehRoTdD6xc6Ss\nHappy to talk.\nViktoria`;
+    const text = dm.cover_letter ?? letterFor(v);
     return `<div class="card col" style="padding:36px;gap:16px;max-width:880px">
       <div style="font-size:13px;font-weight:700;opacity:.7">Супровідний лист · EN</div>
       <textarea class="inp" id="tCover" rows="12" style="font-size:16px;font-weight:500">${esc(text)}</textarea>
       ${v.tier === 'A' ? `<div class="dark col" style="border-radius:24px;padding:20px 22px;gap:10px">
         <label for="tHyp" style="font-size:15px;font-weight:700">Твоя гіпотеза про продукт</label>
-        <textarea id="tHyp" rows="3" class="inp" style="border-color:currentColor;background:rgba(255,255,255,.35)" placeholder="My hypothesis for your onboarding: …">${esc(dm.hypothesis || '')}</textarea>
+        <textarea id="tHyp" rows="3" class="inp" style="border-color:currentColor;background:rgba(255,255,255,.35)" placeholder="My hypothesis for your onboarding: …">${esc(dm.hypothesis || hypothesisFor(v))}</textarea>
         <span style="font-size:13px;font-weight:600;opacity:.7">Вставиться в лист після першого абзацу при копіюванні</span>
       </div>` : ''}
       <div class="row"><button class="btn pri" id="bSaveCover">Зберегти</button><button class="btn out" id="bCopyCover">Копіювати</button></div>

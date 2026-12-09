@@ -33,3 +33,25 @@ test('her stack adds points and names it', () => {
   assert.ok(stack.score > plain.score);
   assert.ok(stack.reasons.some((r) => r.startsWith('стек:')));
 });
+
+test('years of experience: parsed from EN, UA and PL', async () => {
+  const { yearsRequired } = await import('../src/score.ts');
+  assert.equal(yearsRequired('Requirements 5+ years of experience in growth'), 5);
+  assert.equal(yearsRequired('Що важливо: Від 3-х років досвіду в Product'), 3);
+  assert.equal(yearsRequired('Experience: 1.5–3 years in CRM / Retention'), 1.5);
+  assert.equal(yearsRequired('min. 5 lat doświadczenia'), 5);
+  assert.equal(yearsRequired('IT-компанія. З 2016 року ми запускаємо'), null);
+  assert.equal(yearsRequired('4 роки на ринку — стабільність'), null);
+  assert.equal(yearsRequired('Вже 12 років ми допомагаємо брендам'), null);
+});
+
+test('5+ years and Senior/Lead are excluded, up to 3 years is preferred', () => {
+  assert.ok(score(v('Growth Marketing Manager', 'B2C app. Must-have: 5+ years of experience', 'Remote')).excluded);
+  assert.ok(score(v('Senior Product Marketing Manager', 'B2C app', 'Remote')).excluded);
+  assert.ok(score(v('Retention Team Lead', 'B2C app', 'Remote')).excluded);
+  assert.ok(!score(v('Strong Middle / Senior Product Marketing Analyst', 'B2C', 'Remote')).excluded);
+  const junior = score(v('Growth Marketing Manager', 'B2C subscription app. 2+ years of experience', 'Remote'));
+  const four = score(v('Growth Marketing Manager', 'B2C subscription app. 4+ years of hands-on experience', 'Remote'));
+  assert.ok(junior.score > four.score);
+  assert.ok(junior.reasons.includes('досвід: 2+ роки'));
+});
