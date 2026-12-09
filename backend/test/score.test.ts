@@ -56,8 +56,9 @@ test('5+ years and Senior/Lead are excluded, up to 3 years is preferred', () => 
   assert.ok(junior.reasons.includes('досвід: 2+ роки'));
 });
 
-test('iGaming, other-market GEO and other required languages are excluded', () => {
-  assert.equal(score(v('Retention Manager', 'Turn a new user into a loyal player. iGaming product.', 'Remote')).excluded, 'iGaming');
+test('iGaming CRM retention, other-market GEO and other required languages are excluded', () => {
+  assert.equal(score(v('Retention Manager', 'Turn a new user into a loyal player. iGaming product.', 'Remote')).excluded, 'CRM-ретеншн в iGaming');
+  assert.ok(!score(v('Product Marketing Manager', 'iGaming product, B2C', 'Remote')).excluded);
   assert.ok(score(v('Retention Manager (Italy GEO)', 'B2C app', 'Remote')).excluded);
   assert.ok(score(v('Retention Manager (Spanish-speaking)', 'B2C app', 'Remote')).excluded);
   assert.equal(score(v('Growth Manager', 'B2C app. Іспанська: усна B2+/C1', 'Remote')).excluded, 'потрібна інша мова');

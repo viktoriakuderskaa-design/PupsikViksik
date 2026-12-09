@@ -1,6 +1,7 @@
 import { profile } from './profile.ts';
 import type { RawVacancy, Scored } from './types.ts';
 
+const IGAMING = /igaming|i-gaming|gambl|casino|казино|sportsbook|\bbetting\b|беттінг|букмекер|sweepstake|\bplayers?'? lifecycle|гравц|депозит/i;
 const has = (text: string, words: string[]) => words.filter((w) => text.includes(w));
 
 export function score(v: RawVacancy): Scored {
@@ -9,6 +10,10 @@ export function score(v: RawVacancy): Scored {
 
   for (const ex of profile.excludeTitle) if (ex.re.test(v.title)) return { score: 0, tier: null, reasons: [], excluded: ex.why };
   for (const ex of profile.exclude) if (ex.re.test(text)) return { score: 0, tier: null, reasons: [], excluded: ex.why };
+
+  // iGaming is fine for PMM/Growth; its CRM/retention/VIP jobs (player bonuses, deposits) are not her profile.
+  if (IGAMING.test(text) && /retention|crm|vip|email|lifecycle|ретеншн|утриман/i.test(v.title))
+    return { score: 0, tier: null, reasons: [], excluded: 'CRM-ретеншн в iGaming' };
 
   // She has 4 years in marketing overall: 5+ is out, 4 is a stretch, up to 3 fits.
   const years = yearsRequired(`${v.title} ${v.description ?? ''}`);

@@ -32,8 +32,6 @@ export const profile = {
     { re: /\bcreative (strategist|producer|designer|lead)\b|\bcopywriter\b/i, why: 'Creative' },
     { re: /cold call|telemarketing|zimne telefony/i, why: 'холодні дзвінки' },
     { re: /\b(sales|account) (executive|manager)\b/i, why: 'продажі' },
-    // iGaming CRM retention is player bonuses and deposits, not PMM/Growth.
-    { re: /igaming|i-gaming|gambl|casino|казино|sportsbook|\bbetting\b|беттінг|букмекер|sweepstake|\bplayers?'? lifecycle|гравц|депозит/i, why: 'iGaming' },
     // She speaks EN, PL, UA (and RU): any other required language is out.
     { re: new RegExp(`(native|fluent|fluency|proficien\\w*|c1|c2|b2\\+?|speaking)[^.;\\n]{0,20}(?<!\\p{L})(${OTHER_LANGS})(?!\\p{L})|(?<!\\p{L})(${OTHER_LANGS})(?!\\p{L})[^.;\\n]{0,15}(native|fluent|c1|c2|b2|speaking|required|must)`, 'iu'), why: 'потрібна інша мова' },
   ],
