@@ -392,7 +392,7 @@ function formAnswers(v) {
     : [
       ['Salary expectations', 'From $2,200 net per month (or 15–17K PLN gross on UoP).'],
       ['When can you start?', 'Immediately.'],
-      ['Location / relocation', 'Based in Warsaw (Wola). Open to hybrid in Warsaw or fully remote.'],
+      ['Location / relocation', 'Based in Warsaw. Open to hybrid in Warsaw or fully remote.'],
       ['Languages', 'Ukrainian: native. English: B2+. Polish: B2+.'],
     ];
   const why = (v.draftMap.cover_letter || '').match(/Why [^:]+:\s*(.+)/);
@@ -702,7 +702,7 @@ async function loadBase(k) {
   if (!S.baseText && k === 'form_answers') S.baseText = formAnswersDefaultText();
   render();
 }
-const formAnswersDefaultText = () => 'Salary expectations: From $2,200 net per month (or 15–17K PLN gross on UoP).\nWhen can you start?: Immediately.\nLocation / relocation: Based in Warsaw (Wola). Open to hybrid in Warsaw or fully remote.\nLanguages: Ukrainian: native. English: B2+. Polish: B2+.';
+const formAnswersDefaultText = () => 'Salary expectations: From $2,200 net per month (or 15–17K PLN gross on UoP).\nWhen can you start?: Immediately.\nLocation / relocation: Based in Warsaw. Open to hybrid in Warsaw or fully remote.\nLanguages: Ukrainian: native. English: B2+. Polish: B2+.';
 
 $('#fAdd').onsubmit = async (e) => {
   e.preventDefault();

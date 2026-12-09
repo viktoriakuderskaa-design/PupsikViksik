@@ -42,6 +42,7 @@ Works fully in the cloud through the Cloudflare D1 query tool (database `4ae0244
        Looking at <product>, my first hypothesis: <one concrete idea for onboarding / paywall / activation / retention>
        [/hypothesis]
        ```
+     - Never name her district in any text (CV, letter, answers): just "Warsaw".
      - Keep her wording exactly: "at a marketing agency" (never "my agency") and the "moving from agency work" sentence are hers.
    - **Hard rules**:
      - Only true facts from her CV. Never invent employers, dates, numbers, tools or results.

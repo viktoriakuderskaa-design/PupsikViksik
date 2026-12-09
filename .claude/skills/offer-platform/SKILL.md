@@ -24,7 +24,7 @@ Talk to Viktoria in Ukrainian, plain words, short UI copy. Code, commits and fil
 ## Rules
 - After every system change update `docs/SYSTEM.md` in the same commit AND the Claude Doc above, in plain non-technical Ukrainian. Strengths/risks and next steps are plain lists, no charts.
 - Design: white background, electric blue #2E2BE0 used sparingly, light sticker labels with a coloured left bar, Inter Tight. No pastel, orange, black fills, loud colours, condensed fonts, explanatory paragraphs in UI.
-- Her profile: PMM / Growth, B2C (subscription, web2app, EdTech…), Warsaw (Wola, ≤1h commute) or remote, UoP or zlecenie, from $2200. Has her own agency (evenings), so flag companies that forbid side business.
+- Her profile: PMM / Growth, B2C (subscription, web2app, EdTech…), Warsaw (≤1h commute; her district is for the internal commute filter only, never in outward texts) or remote, UoP or zlecenie, from $2200. Has her own agency (evenings), so flag companies that forbid side business.
 - CV rule: true facts only, no CRO, no A/B percentages. Never put her phone or email in the repo.
 - Never send anything on her behalf (applications, emails, LinkedIn). LinkedIn: no automation.
 - Secrets only as Worker secrets or GitHub secrets, never in chat or git.
