@@ -315,9 +315,9 @@ function docBody(v) {
     const pl = S.doc === 'cv_pl';
     return `<div class="card col" style="padding:36px;gap:16px;max-width:880px">
       <div style="font-size:13px;font-weight:700;opacity:.7">${pl ? 'CV · polski' : 'CV · English'} · ${esc(company)}</div>
-      <textarea class="inp" id="tCv" rows="18" style="font-size:15px;font-weight:500" placeholder="${pl ? 'Порожньо. «Взяти базове» і адаптуй під вакансію.' : 'Порожньо. «Взяти базове» і адаптуй під вакансію. Без CRO і відсотків A/B.'}">${esc(dm[S.doc] || '')}</textarea>
-      <div class="row" style="gap:6px">${reasons(v).map((r) => `<span class="tag l">${esc(r)}</span>`).join('')}</div>
-      <div class="row"><button class="btn pri" id="bSaveCv">Зберегти</button><button class="btn blue" id="bBaseCv">Взяти базове</button><button class="btn out" id="bCopyCv">Копіювати</button></div>
+      <textarea class="inp" id="tCv" rows="18" style="font-size:15px;font-weight:500" placeholder="Додай базове CV у Профілі, і тут з’явиться версія під цю вакансію.">${esc(dm[S.doc] || '')}</textarea>
+      ${S.cur.matched?.length ? `<div class="row" style="gap:6px"><span style="font-size:13px;font-weight:700;opacity:.7">Збіги з вакансією</span>${S.cur.matched.map((r) => `<span class="tag l">${esc(r)}</span>`).join('')}</div>` : ''}
+      <div class="row"><button class="btn pri" id="bSaveCv">Зберегти</button><button class="btn blue" id="bBaseCv">Підлаштувати під вакансію</button><button class="btn out" id="bCopyCv">Копіювати</button></div>
     </div>`;
   }
   if (S.doc === 'form') {
@@ -541,6 +541,17 @@ async function saveDraft(kind, body) {
   if (v && !drafts(v).includes(kind)) v.draft_kinds = [v.draft_kinds, kind].filter(Boolean).join(',');
   toast('Збережено');
 }
+async function tailorCur(force) {
+  const v = S.cur; if (!v) return;
+  if (!force && (v.draftMap.cv_en || v.draftMap.cv_pl || v.tailorTried)) return;
+  v.tailorTried = true;
+  try {
+    const r = await api(`/vacancies/${vid(v.id)}/tailor`, { method: 'POST' });
+    Object.assign(v.draftMap, r.cv); v.matched = r.matched;
+    if (S.cur === v) render();
+    if (force) toast('Готово: CV під цю вакансію');
+  } catch { if (force) toast('Спершу додай базове CV у Профілі'); }
+}
 const copy = async (t) => { await navigator.clipboard.writeText(t); toast('Скопійовано ✓'); };
 
 function bind() {
@@ -549,7 +560,7 @@ function bind() {
   main.querySelectorAll('[data-tier]').forEach((b) => (b.onclick = () => { S.tier = b.dataset.tier; render(); }));
   main.querySelectorAll('[data-loc]').forEach((b) => (b.onclick = () => { S.off[b.dataset.loc] = !S.off[b.dataset.loc]; render(); }));
   main.querySelectorAll('[data-plan]').forEach((b) => (b.onclick = () => { S.done[b.dataset.plan] = !S.done[b.dataset.plan]; localStorage.setItem('plan_done', JSON.stringify(S.done)); render(); }));
-  main.querySelectorAll('[data-doc]').forEach((b) => (b.onclick = () => { S.doc = b.dataset.doc; render(); }));
+  main.querySelectorAll('[data-doc]').forEach((b) => (b.onclick = () => { S.doc = b.dataset.doc; render(); if (S.doc === 'cv_en' || S.doc === 'cv_pl') tailorCur(false); }));
   main.querySelectorAll('[data-net]').forEach((b) => (b.onclick = () => { S.netTab = b.dataset.net; render(); }));
   main.querySelectorAll('[data-gross]').forEach((b) => (b.onclick = () => { S.gross = Number(b.dataset.gross); render(); }));
   main.querySelectorAll('[data-base]').forEach((b) => (b.onclick = () => loadBase(b.dataset.base)));
@@ -574,7 +585,7 @@ function bind() {
   });
   on('bSaveCv', () => { S.cur.draftMap[S.doc] = $('#tCv').value; saveDraft(S.doc, $('#tCv').value); });
   on('bCopyCv', () => copy($('#tCv').value));
-  on('bBaseCv', async () => { const b = (await api('/settings/base_' + S.doc)).value; if (!b) return toast('Спершу додай базове CV у Профілі'); $('#tCv').value = b; });
+  on('bBaseCv', () => tailorCur(true));
   on('bSavePrep', () => { S.cur.draftMap.interview_prep = $('#tPrep').value; saveDraft('interview_prep', $('#tPrep').value); });
   on('bSlots', () => copy(S.slotsText));
   const g = $('#gross'); if (g) g.onchange = () => { S.gross = Number(g.value) || 0; render(); };

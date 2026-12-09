@@ -3,7 +3,7 @@ import { sources } from './sources/index.ts';
 import { score, agencyFlag } from './score.ts';
 import { sendTelegram, digest } from './telegram.ts';
 import { isAuthed, login, logout } from './auth.ts';
-import { handleApi } from './api.ts';
+import { handleApi, tailorDrafts } from './api.ts';
 import appHtml from './app.html';
 import loginHtml from './login.html';
 
@@ -31,7 +31,12 @@ async function collect(env: Env) {
         ).bind(`${v.source}:${v.externalId}`, v.source, v.url, v.title, v.company ?? null, v.location ?? null,
           v.remote ? 1 : 0, v.salary ?? null, v.description ?? null, v.publishedAt ?? null,
           s.score, s.tier, JSON.stringify(s.reasons), agencyFlag(v)).run();
-        n += r.meta.changes ?? 0;
+        if (r.meta.changes) {
+          n += 1;
+          // New vacancy: prepare CVs tailored to it right away (keeps nothing she edited).
+          await tailorDrafts(env, `${v.source}:${v.externalId}`, { title: v.title, description: v.description ?? null }, false)
+            .catch(() => undefined);
+        }
       }
       added += n;
       await env.DB.prepare('INSERT INTO runs (source, found, added) VALUES (?, ?, ?)').bind(name, found.length, n).run();

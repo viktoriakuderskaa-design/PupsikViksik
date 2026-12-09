@@ -1,5 +1,6 @@
 import type { Env } from './types.ts';
 import { score, agencyFlag } from './score.ts';
+import { tailorCv } from './tailor.ts';
 
 export const STATUSES = ['new', 'applied', 'recruiter', 'tech', 'offer', 'rejected', 'hidden'] as const;
 export const DRAFT_KINDS = ['cv_en', 'cv_pl', 'cover_letter', 'form_answers', 'interview_prep'] as const;
@@ -122,6 +123,15 @@ export async function handleApi(req: Request, env: Env, path: string, collect: (
     return Response.json({ ok: true });
   }
 
+  // POST /api/vacancies/:id/tailor  -> rebuilds cv_en / cv_pl from base CVs for this vacancy
+  if (parts.length === 3 && parts[2] === 'tailor' && req.method === 'POST') {
+    const v = await env.DB.prepare('SELECT title, description FROM vacancies WHERE id = ?').bind(id).first<{ title: string; description: string | null }>();
+    if (!v) return bad('not found', 404);
+    const res = await tailorDrafts(env, id, v, true);
+    if (!Object.keys(res.cv).length) return bad('no base cv');
+    return Response.json(res);
+  }
+
   // PUT /api/vacancies/:id/drafts/:kind  {body}
   if (parts.length === 4 && parts[2] === 'drafts' && req.method === 'PUT') {
     if (!(DRAFT_KINDS as readonly string[]).includes(parts[3])) return bad('bad kind');
@@ -134,4 +144,24 @@ export async function handleApi(req: Request, env: Env, path: string, collect: (
   }
 
   return bad('not found', 404);
+}
+
+/** Writes tailored cv_en/cv_pl drafts. overwrite=false keeps drafts she already edited. */
+export async function tailorDrafts(env: Env, id: string, v: { title: string; description: string | null }, overwrite: boolean) {
+  const cv: Record<string, string> = {};
+  const matched = new Set<string>();
+  for (const lang of ['en', 'pl']) {
+    const base = await env.DB.prepare('SELECT value FROM settings WHERE key = ?').bind(`base_cv_${lang}`).first<{ value: string }>();
+    if (!base?.value?.trim()) continue;
+    const t = tailorCv(base.value, v);
+    t.matched.forEach((m) => matched.add(m));
+    cv[`cv_${lang}`] = t.text;
+    await env.DB.prepare(
+      overwrite
+        ? `INSERT INTO drafts (vacancy_id, kind, body) VALUES (?1, ?2, ?3)
+           ON CONFLICT(vacancy_id, kind) DO UPDATE SET body = excluded.body, created_at = datetime('now')`
+        : `INSERT OR IGNORE INTO drafts (vacancy_id, kind, body) VALUES (?1, ?2, ?3)`,
+    ).bind(id, `cv_${lang}`, t.text).run();
+  }
+  return { cv, matched: [...matched] };
 }
