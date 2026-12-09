@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Оффер — кабінет</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--a:#E9E8FD;--on:#2E2BE0;--soft:#F6F6F4}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font-family:'Inter Tight',system-ui,sans-serif}
+a{color:#000}a:hover{opacity:.75}
+button,input,textarea,select{font-family:inherit;color:inherit}
+button{cursor:pointer}
+.card{background:#fff;color:#000;border:1px solid #EAEAEA;border-radius:24px;padding:28px}
+.dark{background:#E7E4FB;border-color:#E7E4FB}
+.mint{background:#E2F4DD;border-color:#E2F4DD}
+.stk{display:inline-flex;align-items:stretch;gap:10px;padding:8px 14px 8px 8px;border-radius:8px;font-weight:700;color:#000;box-shadow:0 1px 2px rgba(0,0,0,.08),0 6px 16px rgba(0,0,0,.08);white-space:nowrap}
+.stk.flat{box-shadow:none}
+.bar{width:4px;border-radius:2px;flex:none}
+.caps{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.chip{border:1.5px solid #DADAE6;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:600;min-height:44px;background:transparent;color:#000}
+.chip.on{background:var(--a);color:var(--on);border-color:var(--a)}
+.chip.off{opacity:.45}
+.h{font-weight:700;letter-spacing:-0.04em;margin:0;line-height:1}
+.num{color:var(--on);font-weight:500}
+.oval{display:inline-block;border:2.5px solid var(--on);border-radius:50%;padding:.08em .32em .12em;margin:0 .02em;transform:rotate(-3deg)}
+.mut{opacity:.7}
+.tag{display:inline-block;border:1.5px solid currentColor;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+.tag.l{border-color:#DADAE6}
+.inp{width:100%;border:1.5px solid #DADAE6;border-radius:16px;padding:12px 14px;font:inherit;font-size:15px;background:transparent;color:#000;outline:none}
+.inp:focus{border-color:var(--on)}
+textarea.inp{line-height:1.55;resize:vertical}
+.lbl{font-size:13px;font-weight:700;display:block;margin-bottom:6px}
+.btn{border:0;border-radius:999px;padding:10px 18px;font-weight:600;font-size:14px;min-height:42px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.pri{background:var(--a);color:var(--on)}
+.btn.out{background:transparent;border:1px solid #DADAE6;color:#000}
+.btn.blue{background:transparent;border:1px solid var(--on);color:var(--on)}
+.btn.done{background:#E2F4DD;color:#000}
+.btn:disabled{opacity:.5;cursor:default}
+h1.h{font-size:60px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.col{display:flex;flex-direction:column}
+.empty{padding:28px;border-radius:24px;background:var(--soft);font-weight:600;font-size:15px}
+
+.shell{min-height:100vh;display:flex;flex-wrap:wrap;gap:24px;padding:24px}
+nav.side{background:var(--soft);flex:1 1 240px;max-width:100%;border-radius:24px;padding:28px 18px;display:flex;flex-direction:column;gap:28px;align-self:stretch}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px}
+.ico{width:40px;height:40px;border-radius:12px;background:#E7E4FB;color:var(--on);display:flex;align-items:center;justify-content:center;flex:none}
+.navl{display:flex;flex-direction:column;gap:6px}
+.nav{display:flex;justify-content:space-between;align-items:center;min-height:50px;padding:0 16px;border:0;border-radius:8px;font-size:16px;font-weight:500;text-align:left;background:transparent}
+.nav.on{font-weight:700;background:#fff;box-shadow:inset 4px 0 0 var(--on),0 1px 2px rgba(0,0,0,.06),0 6px 16px rgba(0,0,0,.07)}
+.badge{border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;background:#EDEDED}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:24px}
+
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px}
+.vcard{text-decoration:none;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:16px;min-height:320px;background:#fff;color:#000;border:1px solid #EAEAEA;cursor:pointer}
+.vcard:hover{opacity:1;border-color:#CFCFE0}
+.ring{flex:none;width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center}
+.ring>div{width:52px;height:52px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;background:#fff;color:var(--on)}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.pitem{display:flex;gap:12px;align-items:center;min-height:54px;padding:12px 16px;border-radius:20px;border:0;font-size:15px;font-weight:600;background:#fff;text-align:left}
+.pitem.done{background:#E7E4FB;text-decoration:line-through}
+.pbox{flex:none;width:24px;height:24px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;border:1.5px solid #DADAE6}
+.pitem.done .pbox{background:var(--on);color:#fff;border:0}
+
+.kwrap{overflow-x:auto;padding-bottom:8px}
+.kgrid{display:grid;grid-template-columns:repeat(6,minmax(220px,1fr));gap:12px;min-width:1360px}
+.kcol{border-radius:28px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:280px;background:var(--soft);outline:2px dashed transparent;outline-offset:-2px}
+.kcol.o{background:#E2F4DD}
+.kcol.x{opacity:.55}
+.kcol.over{outline-color:var(--on);opacity:1}
+.kcard{border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:6px;background:#fff;cursor:grab}
+.kcard.drag{opacity:.4}
+.knote{font-size:13px;line-height:1.35;font-weight:500;border-top:1px solid rgba(0,0,0,.08);padding-top:8px;margin-top:2px}
+.knote span{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--on)}
+
+.cal{display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));gap:10px;min-width:1100px}
+.day{border-radius:28px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:300px;background:var(--soft)}
+.day.today{background:#E7E4FB;box-shadow:inset 0 0 0 2px #4B47D6}
+.ev{border-radius:14px;padding:8px 10px}
+.ev.int{background:var(--on);color:#fff}
+.ev.fu{border:1.5px solid currentColor}
+.ev.busy{background:rgba(0,0,0,.08);opacity:.8}
+.ev.free{border:1.5px dashed currentColor}
+
+.tile{background:var(--soft);border-radius:16px;padding:16px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(90px);background:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.12);transition:transform .2s;z-index:20;font-weight:600}
+.toast.on{transform:translateX(-50%)}
+dialog{border:none;border-radius:24px;padding:28px;width:min(560px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.15)}
+dialog::backdrop{background:rgba(17,17,17,.18)}
+
+@media (max-width:820px){
+  .shell{padding:12px;gap:16px}
+  nav.side{padding:14px;gap:12px;flex-basis:100%}
+  .navl{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .nav{min-height:42px;white-space:nowrap;gap:8px;flex:none}
+  .side-foot{display:none}
+  h1.h{font-size:40px}
+  .hello{font-size:44px!important}
+  .card{padding:20px}
+  .vcard{padding:22px;min-height:0}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="side" aria-label="Головне меню">
+    <div class="brand">
+      <div class="ico"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12l5 5L19 7"></path></svg></div>
+      <span class="h" style="font-size:26px">оффер</span>
+    </div>
+    <div class="navl" id="nav"></div>
+    <div class="side-foot">
+      <div style="background:#fff;border-radius:16px;padding:16px" id="remind"></div>
+      <div class="stk flat" style="background:#E2F4DD;white-space:normal"><span class="bar" style="background:#4FB34F"></span><span><span style="display:block;font-size:14px">Telegram-бот</span><span style="display:block;font-size:13px;font-weight:500;margin-top:2px">Скоро</span></span></div>
+      <form method="post" action="/logout" style="margin:0"><button class="btn out" style="width:100%;justify-content:center">Вийти</button></form>
+    </div>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<dialog id="dAdd">
+  <h2 class="h" style="font-size:28px;margin-bottom:16px">Додати вакансію</h2>
+  <form id="fAdd" class="col" style="gap:10px">
+    <input class="inp" name="url" placeholder="Посилання" type="url" required>
+    <input class="inp" name="title" placeholder="Роль" required>
+    <div class="row" style="flex-wrap:nowrap"><input class="inp" name="company" placeholder="Компанія"><input class="inp" name="location" placeholder="Локація"></div>
+    <textarea class="inp" name="description" placeholder="Опис" rows="5"></textarea>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn out" data-close>Скасувати</button><button class="btn pri">Додати</button></div>
+  </form>
+</dialog>
+
+<dialog id="dPerson">
+  <h2 class="h" style="font-size:28px;margin-bottom:16px">Додати людину</h2>
+  <form id="fPerson" class="col" style="gap:10px">
+    <input class="inp" name="name" placeholder="Імʼя" required>
+    <div class="row" style="flex-wrap:nowrap"><input class="inp" name="role" placeholder="Роль"><input class="inp" name="company" placeholder="Компанія"></div>
+    <input class="inp" name="profile_url" placeholder="Посилання на LinkedIn" type="url">
+    <input class="inp" name="why" placeholder="Чому: цільова компанія, рекрутерка…">
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn out" data-close>Скасувати</button><button class="btn pri">Додати</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- state ----------
+const S = {
+  screen: 'vac', tier: 'all', off: {}, sel: null, doc: 'cover', netTab: 'li', gross: 16000,
+  vacs: [], cur: null, net: { people: [], today: 0 }, profile: null,
+  done: JSON.parse(localStorage.getItem('plan_done') || '{}'),
+};
+const COLS = [['new', 'Нова', ''], ['applied', 'Подала', ''], ['recruiter', 'Рекрутер', ''], ['tech', 'Тех. етап', ''], ['offer', 'Офер', 'o'], ['rejected', 'Відмова', 'x']];
+const NET_LIMIT = 15;
+const DEFAULT_PROFILE = {
+  roles: 'PMM, Growth (Marketing) Manager, Product Marketing Specialist, Onboarding/CRO Manager, PM Retention & Growth',
+  level: 'Junior / Middle',
+  niches: 'B2C subscription, web2app, EdTech, wellness, health, iGaming, gamedev',
+  exclude: 'B2B SaaS, Creative, холодні дзвінки, скам',
+  location: 'Варшава гібрид (до 1 год від Воли), Remote Europe/Ukraine, Барселона',
+  salary: 'від $2200', contract: 'UoP / umowa zlecenie пріоритет, інші ок', start: 'Одразу',
+  digest: '09:00', instant: '80%',
+};
+
+// ---------- helpers ----------
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = (u) => (/^https?:\/\//i.test(u || '') ? u : '#');
+const fmt = (n) => Math.round(n).toLocaleString('uk-UA');
+const ddmm = (s) => (s ? `${s.slice(8, 10)}.${s.slice(5, 7)}` : '');
+async function api(path, opts = {}) {
+  const res = await fetch('/api' + path, { headers: { 'content-type': 'application/json' }, ...opts });
+  if (res.status === 401) { location.reload(); throw new Error('auth'); }
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.status);
+  return res.json();
+}
+const put = (path, body) => api(path, { method: 'PUT', body: JSON.stringify(body) });
+const patch = (path, body) => api(path, { method: 'PATCH', body: JSON.stringify(body) });
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1800); }
+const stk = (bg, bar, text, extra = '') => `<span class="stk ${extra}" style="background:${bg}"><span class="bar" style="background:${bar}"></span>${text}</span>`;
+const tierStk = (t, size = 14) => t === 'A' ? stk('#FFF1C2', '#E0A800', 'Tier A').replace('style="', `style="font-size:${size}px;`) : stk('#E2F4DD', '#4FB34F', 'Tier B').replace('style="', `style="font-size:${size}px;`);
+const agencyStk = (f) => {
+  const m = { ok: ['#E2F4DD', '#4FB34F', 'Агенція: ок'], against: ['#FBE4E4', '#D64545', 'Агенція: проти'] }[f] || ['#EDEDED', '#8A8A8A', 'Агенція: уточнити'];
+  return `<span class="stk flat" style="font-size:13px;padding:5px 10px 5px 6px;background:${m[0]}"><span class="bar" style="background:${m[1]}"></span>${m[2]}</span>`;
+};
+const ring = (score) => `<div class="ring" style="background:conic-gradient(var(--on) ${score || 0}%, #EDEDED 0)"><div>${score || '—'}</div></div>`;
+const vid = (id) => encodeURIComponent(id);
+const drafts = (v) => (v.draft_kinds || '').split(',').filter(Boolean);
+let reasons = (v) => { try { return JSON.parse(v.reasons || '[]'); } catch { return []; } };
+
+// ---------- navigation ----------
+function go(screen, extra = {}) { Object.assign(S, { screen }, extra); render(); window.scrollTo(0, 0); }
+function renderNav() {
+  const cnt = (st) => S.vacs.filter((v) => v.status === st).length;
+  const inWork = S.vacs.filter((v) => ['applied', 'recruiter', 'tech', 'offer'].includes(v.status)).length;
+  const items = [['vac', 'Вакансії', cnt('new') || ''], ['board', 'Мої заявки', inWork || ''], ['cal', 'Календар', ''], ['net', 'Нетворкінг', `${S.net.today}/${NET_LIMIT}`], ['calc', 'Калькулятор офера', ''], ['stats', 'Статистика', ''], ['profile', 'Профіль', '']];
+  const active = S.screen === 'detail' ? 'vac' : S.screen;
+  $('#nav').innerHTML = items.map(([id, l, c]) => `<button class="nav ${active === id ? 'on' : ''}" data-go="${id}"><span>${l}</span>${c !== '' ? `<span class="badge">${c}</span>` : ''}</button>`).join('');
+  const next = S.vacs.filter((v) => v.next_step && !['rejected', 'new'].includes(v.status)).slice(0, 2);
+  $('#remind').innerHTML = `<div class="caps">Нагадування</div>` + (next.length
+    ? next.map((v, i) => `<div style="font-size:14px;margin-top:${i ? 4 : 8}px;line-height:1.4;${i ? 'opacity:.7' : ''}">${esc(v.company || v.title)}: ${esc(v.next_step)}</div>`).join('')
+    : '<div style="font-size:14px;margin-top:8px;opacity:.7">Поки нічого</div>');
+}
+document.addEventListener('click', (e) => {
+  const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go); }
+  const c = e.target.closest('[data-close]'); if (c) c.closest('dialog').close();
+});
+
+// ---------- screens ----------
+function vacScreen() {
+  const fresh = S.vacs.filter((v) => v.status === 'new');
+  const top = fresh.filter((v) => v.tier === 'A').length;
+  const letters = fresh.filter((v) => drafts(v).includes('cover_letter')).length;
+  const follow = S.vacs.filter((v) => v.next_step && ['applied', 'recruiter', 'tech'].includes(v.status)).length;
+  const plan = planItems();
+  const locChips = ['Варшава', 'Remote', 'Барселона'];
+  const list = fresh.filter((v) => (S.tier === 'all' || v.tier === S.tier) && locChips.every((c) => !S.off[c] || !matchLoc(v, c)));
+  const d = new Date().toLocaleDateString('uk-UA', { weekday: 'long', day: 'numeric', month: 'long' });
+  return `
+  <div class="col" style="gap:24px">
+    <div class="col" style="padding:20px 8px 8px;gap:22px">
+      <div class="row" style="justify-content:space-between"><span class="caps" style="opacity:.55">${esc(d)}</span>
+        <div class="row"><button class="btn pri" id="bAdd">+ Додати</button><button class="btn out" id="bCollect">Оновити</button></div></div>
+      <h1 class="h hello" style="font-size:72px;line-height:.95;max-width:760px">Привіт! ${fresh.length ? `<span class="oval">${fresh.length} ${plural(fresh.length, 'нова', 'нові', 'нових')}</span> ${plural(fresh.length, 'вакансія', 'вакансії', 'вакансій')}` : 'Нових вакансій поки немає'}</h1>
+      <div class="row" style="gap:16px">
+        ${stk('#FFF1C2', '#E0A800', `${top} ${plural(top, 'топ-збіг', 'топ-збіги', 'топ-збігів')}`).replace('style="', 'style="font-size:16px;')}
+        ${stk('#E2F4DD', '#4FB34F', `${letters} ${plural(letters, 'лист готовий', 'листи готові', 'листів готові')}`).replace('style="', 'style="font-size:16px;')}
+        ${stk('#E9E8FD', '#2E2BE0', `${follow} ${plural(follow, 'фоллоуап', 'фоллоуапи', 'фоллоуапів')}`).replace('style="', 'style="font-size:16px;')}
+      </div>
+    </div>
+    ${plan.length ? `<div class="card col" style="padding:24px 28px;gap:14px">
+      <div class="row" style="justify-content:space-between"><div class="h" style="font-size:24px">План на сьогодні</div><span style="font-size:14px;font-weight:600">${plan.filter((p) => S.done[p.id]).length} / ${plan.length}</span></div>
+      <div class="plan">${plan.map((p, i) => `<button class="pitem ${S.done[p.id] ? 'done' : ''}" data-plan="${esc(p.id)}"><span class="num" style="font-size:20px">0${i + 1}.</span><span class="pbox">${S.done[p.id] ? '✓' : ''}</span><span style="line-height:1.35">${esc(p.text)}</span></button>`).join('')}</div>
+    </div>` : ''}
+    <div class="row">
+      ${[['all', 'Усі'], ['A', 'Tier A'], ['B', 'Tier B']].map(([id, l]) => `<button class="chip ${S.tier === id ? 'on' : ''}" data-tier="${id}">${l}</button>`).join('')}
+      <span aria-hidden="true" style="width:1.5px;height:28px;background:#DADAE6;margin:0 4px"></span>
+      ${locChips.map((c) => `<button class="chip ${S.off[c] ? 'off' : ''}" data-loc="${c}">${c}</button>`).join('')}
+    </div>
+    ${list.length ? `<div class="vgrid">${list.map(vcard).join('')}</div>` : `<div class="empty">Тут зʼявляться нові вакансії після ранкового збору. Можна натиснути «Оновити».</div>`}
+  </div>`;
+}
+const plural = (n, one, few, many) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many; };
+function matchLoc(v, c) {
+  const t = `${v.location || ''} ${v.remote ? 'remote' : ''}`.toLowerCase();
+  return { 'Варшава': /warsz|warsaw|варшав/, 'Remote': /remote|віддал|zdaln/, 'Барселона': /barcelon|барселон/ }[c].test(t);
+}
+function planItems() {
+  const items = [];
+  S.vacs.filter((v) => v.status === 'new' && v.tier === 'A' && !drafts(v).includes('cover_letter')).slice(0, 2)
+    .forEach((v) => items.push({ id: 'hyp:' + v.id, text: `Гіпотеза для ${v.company || v.title}` }));
+  S.vacs.filter((v) => v.next_step && ['applied', 'recruiter', 'tech'].includes(v.status)).slice(0, 1)
+    .forEach((v) => items.push({ id: 'fu:' + v.id, text: `${v.company || v.title}: ${v.next_step}` }));
+  const n = S.vacs.filter((v) => v.status === 'new' && v.tier === 'B').length;
+  if (n) items.push({ id: 'b:' + new Date().toISOString().slice(0, 10), text: `Переглянути ${n} Tier B` });
+  return items.slice(0, 4);
+}
+function vcard(v) {
+  const why = reasons(v).join(' · ');
+  return `<a class="vcard" href="#" data-open="${esc(v.id)}">
+    <div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px">${ring(v.score)}${tierStk(v.tier)}</div>
+    <div><div class="h" style="font-size:28px;line-height:1.02">${esc(v.title)}</div>
+      <div style="font-size:16px;font-weight:600;margin-top:8px;opacity:.75">${esc(v.company || '—')}</div></div>
+    <div class="row" style="gap:6px">${v.location ? `<span class="tag">${esc(v.location)}</span>` : ''}${v.salary ? `<span class="tag">${esc(v.salary)}</span>` : ''}${agencyStk(v.agency_flag)}</div>
+    ${why ? `<div style="font-size:15px;line-height:1.4;font-weight:500">${esc(why)}</div>` : ''}
+    <div class="row" style="justify-content:space-between;font-size:13px;font-weight:600;margin-top:auto"><span style="opacity:.7">${esc(v.source)} · ${ddmm(v.collected_at)}</span><span>Відкрити →</span></div>
+  </a>`;
+}
+
+function detailScreen() {
+  const v = S.cur;
+  if (!v) return '<div class="empty">Завантажую…</div>';
+  const sent = v.status !== 'new';
+  const docs = [['cover', 'Супровідний лист'], ['cv_en', 'CV · EN'], ['cv_pl', 'CV · PL'], ['form', 'Відповіді для форм'], ['prep', 'Підготовка']];
+  return `
+  <div class="col" style="gap:20px">
+    <button class="chip" data-go="vac" style="align-self:flex-start">← Усі вакансії</button>
+    <div class="row" style="padding:12px 8px;gap:24px;justify-content:space-between;align-items:flex-end">
+      <div style="min-width:0;flex:1 1 360px">
+        ${stk(v.tier === 'A' ? '#FFF1C2' : '#E2F4DD', v.tier === 'A' ? '#E0A800' : '#4FB34F', `Tier ${esc(v.tier || 'B')} · ${v.score}%`).replace('style="', 'style="font-size:14px;')}
+        <h1 class="h" style="margin-top:20px">${esc(v.title)}</h1>
+        <div style="font-size:16px;font-weight:600;margin-top:10px;opacity:.7">${[v.company, v.location, v.salary].filter(Boolean).map(esc).join(' · ')}</div>
+        <div class="row" style="margin-top:14px">${agencyStk(v.agency_flag)}</div>
+      </div>
+      <div class="row">
+        <a class="btn out" href="${esc(safeUrl(v.url))}" target="_blank" rel="noopener noreferrer">Оригінал на ${esc(v.source)} ↗</a>
+        <select class="inp" id="dStatus" style="width:auto;border-radius:999px;padding:9px 14px;font-weight:600;font-size:14px">${[...COLS.map(([k, l]) => [k, l]), ['hidden', 'Архів']].map(([k, l]) => `<option value="${k}" ${v.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <button class="btn ${sent ? 'done' : 'pri'}" id="bSent">${sent ? 'У канбані ✓' : 'Я відправила'}</button>
+      </div>
+    </div>
+    <div class="row" style="gap:8px" role="tablist">${docs.map(([id, l]) => `<button role="tab" class="chip ${S.doc === id ? 'on' : ''}" data-doc="${id}">${l}</button>`).join('')}</div>
+    ${docBody(v)}
+  </div>`;
+}
+function docBody(v) {
+  const dm = v.draftMap;
+  const company = v.company || 'team';
+  if (S.doc === 'cover') {
+    const text = dm.cover_letter ?? `Hi ${company} team,\n\nI'm a product & growth marketer with ~4 years in EdTech, FMCG and agency work. I built a partner channel that brings 70% of revenue, and [ще один результат з цифрою].\n\nWhy ${company}: [чому цей продукт]\n\nI'd love to talk about how I can help you grow. Available to start right away.\nBest,\nViktoria`;
+    return `<div class="card col" style="padding:36px;gap:16px;max-width:880px">
+      <div style="font-size:13px;font-weight:700;opacity:.7">Супровідний лист · EN</div>
+      <textarea class="inp" id="tCover" rows="12" style="font-size:16px;font-weight:500">${esc(text)}</textarea>
+      ${v.tier === 'A' ? `<div class="dark col" style="border-radius:24px;padding:20px 22px;gap:10px">
+        <label for="tHyp" style="font-size:15px;font-weight:700">Твоя гіпотеза про продукт</label>
+        <textarea id="tHyp" rows="3" class="inp" style="border-color:currentColor;background:rgba(255,255,255,.35)" placeholder="My hypothesis for your onboarding: …">${esc(dm.hypothesis || '')}</textarea>
+        <span style="font-size:13px;font-weight:600;opacity:.7">Вставиться в лист після першого абзацу при копіюванні</span>
+      </div>` : ''}
+      <div class="row"><button class="btn pri" id="bSaveCover">Зберегти</button><button class="btn out" id="bCopyCover">Копіювати</button></div>
+    </div>`;
+  }
+  if (S.doc === 'cv_en' || S.doc === 'cv_pl') {
+    const pl = S.doc === 'cv_pl';
+    return `<div class="card col" style="padding:36px;gap:16px;max-width:880px">
+      <div style="font-size:13px;font-weight:700;opacity:.7">${pl ? 'CV · polski' : 'CV · English'} · ${esc(company)}</div>
+      <textarea class="inp" id="tCv" rows="18" style="font-size:15px;font-weight:500" placeholder="${pl ? 'Порожньо. «Взяти базове» і адаптуй під вакансію.' : 'Порожньо. «Взяти базове» і адаптуй під вакансію. Без CRO і відсотків A/B.'}">${esc(dm[S.doc] || '')}</textarea>
+      <div class="row" style="gap:6px">${reasons(v).map((r) => `<span class="tag l">${esc(r)}</span>`).join('')}</div>
+      <div class="row"><button class="btn pri" id="bSaveCv">Зберегти</button><button class="btn blue" id="bBaseCv">Взяти базове</button><button class="btn out" id="bCopyCv">Копіювати</button></div>
+    </div>`;
+  }
+  if (S.doc === 'form') {
+    return `<div class="col" style="gap:10px;max-width:880px">${formAnswers(v).map(([q, a], i) => `
+      <div class="card row" style="padding:20px 24px;border-radius:28px;gap:16px;justify-content:space-between">
+        <div style="flex:1 1 360px;min-width:0"><div style="font-size:13px;font-weight:700;opacity:.7">${esc(q)}</div><div style="font-size:16px;margin-top:4px;line-height:1.45;font-weight:500">${esc(a)}</div></div>
+        <button class="btn pri" data-copy="${i}">Копіювати</button>
+      </div>`).join('')}</div>`;
+  }
+  // prep
+  return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;max-width:1100px">
+    <div class="card dark col" style="gap:12px"><div class="h" style="font-size:24px">Про компанію</div>
+      <div style="font-size:15px;line-height:1.5">${esc(company)}. З’ясувати: продукт і модель монетизації, де найбільша втрата в онбордингу, хто відповідає за пейвол.</div></div>
+    <div class="card col" style="gap:12px"><div class="h" style="font-size:24px">Ймовірні питання</div>
+      <ol style="margin:0;padding-left:20px;font-size:15px;line-height:1.55;font-weight:500"><li>Розкажи про канал, який ти побудувала з нуля.</li><li>Як би ти покращила наш онбординг?</li><li>Як ти пріоритезуєш гіпотези?</li><li>Чому продукт, а не агенція?</li></ol></div>
+    <div class="card col" style="gap:12px"><div class="h" style="font-size:24px">Твої історії</div>
+      <div style="font-size:15px;line-height:1.5;font-weight:500"><b>Партнерський канал:</b> задача, що зробила, результат: 70% виручки.</div>
+      <textarea class="inp" id="tPrep" rows="5" placeholder="Нотатки до співбесіди">${esc(dm.interview_prep || '')}</textarea>
+      <button class="btn pri" id="bSavePrep" style="align-self:flex-start">Зберегти</button></div>
+    <div class="card mint col" style="gap:12px"><div class="h" style="font-size:24px">Що спитати в них</div>
+      <ul style="margin:0;padding-left:20px;font-size:15px;line-height:1.55"><li>Ключова метрика ролі на 90 днів?</li><li>Хто веде growth-експерименти?</li><li>Чи ок невеликий власний проєкт увечері?</li></ul></div>
+  </div>`;
+}
+function formAnswers(v) {
+  const p = S.profile || DEFAULT_PROFILE;
+  const custom = (S.formAnswers || '').trim();
+  const base = custom
+    ? custom.split('\n').filter(Boolean).map((l) => { const i = l.indexOf(':'); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : ['', l]; })
+    : [
+      ['Salary expectations', 'From $2,200 net per month (or 15–17K PLN gross on UoP).'],
+      ['When can you start?', 'Immediately.'],
+      ['Location / relocation', 'Based in Warsaw (Wola). Open to hybrid in Warsaw or fully remote.'],
+      ['Languages', 'Ukrainian: native. English: B2+. Polish: B2+.'],
+    ];
+  const why = (v.draftMap.cover_letter || '').match(/Why [^:]+:\s*(.+)/);
+  return [...base, [`Why do you want to join ${v.company || 'us'}?`, why ? why[1] : '[чому цей продукт — з листа]']];
+}
+
+function boardScreen() {
+  return `<div class="col" style="gap:20px">
+    <h1 class="h">Мої заявки</h1>
+    <div class="kwrap"><div class="kgrid" id="kgrid">${COLS.map(([st, name, kind]) => {
+      const cards = S.vacs.filter((v) => v.status === st);
+      return `<div class="kcol ${kind}" data-status="${st}">
+        <div class="row" style="justify-content:space-between;font-weight:700;font-size:16px;padding:4px 6px"><span>${name}</span><span>${cards.length}</span></div>
+        ${cards.map((k) => `<div class="kcard" draggable="true" data-open="${esc(k.id)}">
+          <div style="font-weight:700;font-size:16px;line-height:1.2">${esc(k.title)}</div>
+          <div style="font-size:13px;font-weight:600;opacity:.7">${esc(k.company || k.source)} · ${ddmm(k.applied_at || k.collected_at)}</div>
+          ${k.next_step || k.note ? `<div class="knote"><span>${kind === 'x' ? 'Причина відмови' : 'Наступний крок'}</span>${esc(k.next_step || k.note)}</div>` : ''}
+        </div>`).join('')}
+      </div>`;
+    }).join('')}</div></div>
+  </div>`;
+}
+
+function calScreen() {
+  const now = new Date();
+  const monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  const names = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+  const days = names.map((n, i) => { const d = new Date(monday); d.setDate(monday.getDate() + i); return { n, d }; });
+  const end = days[6].d;
+  const mon = (d) => d.toLocaleDateString('uk-UA', { month: 'long', day: 'numeric' });
+  const agencyDays = [0, 3]; // Mon, Thu evenings
+  const slots = days.filter((x, i) => i < 5 && x.d >= new Date(now.toDateString())).slice(0, 2)
+    .map((x) => `${x.d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} 10:00–13:00`).join(', or ');
+  S.slotsText = `I am available ${slots || 'next week'} (CET). Happy to adjust.`;
+  return `<div class="col" style="gap:20px">
+    <div class="row" style="justify-content:space-between;align-items:flex-end;gap:14px">
+      <div><h1 class="h">Календар</h1><div style="font-size:15px;font-weight:600;margin-top:10px;opacity:.7">${monday.getDate()}–${mon(end)}</div></div>
+      <div class="row"><button class="btn pri" id="bSlots">Скопіювати вільні слоти</button>
+        <a class="btn blue" href="https://calendar.google.com/calendar/u/0/r/week" target="_blank" rel="noopener noreferrer">Відкрити в Google Calendar</a></div>
+    </div>
+    ${stk('#EDEDED', '#111', 'Синхронізація з Google Calendar — наступний крок').replace('style="', 'style="font-size:14px;align-self:flex-start;')}
+    <div class="row" style="gap:16px;font-size:13px;font-weight:600">
+      <span class="row" style="gap:6px"><span style="width:14px;height:14px;border-radius:5px;background:var(--on)"></span>Співбесіда</span>
+      <span class="row" style="gap:6px"><span style="width:14px;height:14px;border-radius:5px;border:1.5px solid #000"></span>Фоллоуап</span>
+      <span class="row" style="gap:6px"><span style="width:14px;height:14px;border-radius:5px;border:1.5px dashed #000"></span>Вільний слот</span>
+      <span class="row" style="gap:6px"><span style="width:14px;height:14px;border-radius:5px;background:#000;opacity:.15"></span>Зайнято</span>
+    </div>
+    <div class="kwrap"><div class="cal">${days.map(({ n, d }, i) => {
+      const today = d.toDateString() === now.toDateString();
+      const evs = [];
+      if (i < 5) evs.push(['free', '10:00–13:00', 'Вільно']);
+      if (agencyDays.includes(i)) evs.push(['busy', '19:00–21:00', 'Агенція']);
+      return `<div class="day ${today ? 'today' : ''}">
+        <div class="row" style="justify-content:space-between;align-items:baseline;padding:2px 4px"><span style="font-weight:700;font-size:14px">${n}</span><span class="h" style="font-size:26px">${d.getDate()}</span></div>
+        ${evs.map(([k, t, l]) => `<div class="ev ${k}"><div style="font-size:12px;font-weight:700">${t}</div><div style="font-size:13px;line-height:1.3;margin-top:2px;font-weight:500">${l}</div></div>`).join('')}
+      </div>`;
+    }).join('')}</div></div>
+  </div>`;
+}
+
+function netScreen() {
+  const tabs = `<div class="row" style="gap:8px" role="tablist">${[['li', 'LinkedIn'], ['luma', 'Luma']].map(([id, l]) => `<button class="chip ${S.netTab === id ? 'on' : ''}" data-net="${id}">${l}</button>`).join('')}</div>`;
+  if (S.netTab === 'luma') {
+    return `<div class="col" style="gap:20px"><h1 class="h">Нетворкінг</h1>${tabs}
+      ${stk('#EDEDED', '#111', 'Варшава й онлайн · product, growth, EdTech').replace('style="', 'style="font-size:16px;align-self:flex-start;')}
+      <div class="row"><a class="btn pri" href="https://lu.ma/warsaw" target="_blank" rel="noopener noreferrer">Івенти у Варшаві на Luma ↗</a>
+        <a class="btn out" href="https://lu.ma/discover" target="_blank" rel="noopener noreferrer">Онлайн ↗</a></div>
+      <div class="empty">Автопідбір івентів з Luma — наступний крок.</div></div>`;
+  }
+  const pct = Math.min(100, Math.round((S.net.today / NET_LIMIT) * 100));
+  return `<div class="col" style="gap:20px"><h1 class="h">Нетворкінг</h1>${tabs}
+    <div class="row" style="gap:16px">
+      ${stk('#E7E4FB', '#2E2BE0', `Сьогодні ${S.net.today} / ${NET_LIMIT}`).replace('style="', 'style="font-size:15px;')}
+      ${stk('#EDEDED', '#111', `Ліміт LinkedIn: до ${NET_LIMIT} на день`).replace('style="', 'style="font-size:15px;')}
+      <button class="btn pri" id="bPerson">+ Людина</button>
+    </div>
+    <div style="background:var(--soft);border-radius:999px;height:12px;overflow:hidden;max-width:640px"><div style="height:100%;border-radius:999px;background:var(--on);width:${pct}%"></div></div>
+    <div class="col" style="gap:10px;max-width:980px">${S.net.people.length ? S.net.people.map((p) => {
+      const done = p.sent_on;
+      return `<div class="card row" style="padding:18px 22px;border-radius:20px;gap:16px;justify-content:space-between">
+        <div style="flex:1 1 320px;min-width:0"><div style="font-size:17px;font-weight:700">${esc(p.name)}</div><div style="font-size:14px;font-weight:500;opacity:.7;margin-top:2px">${[p.role, p.company].filter(Boolean).map(esc).join(' · ')}</div></div>
+        ${p.why ? `<span class="tag l">${esc(p.why)}</span>` : ''}
+        <div class="row" style="gap:8px">
+          ${p.profile_url ? `<a class="btn out" href="${esc(safeUrl(p.profile_url))}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>` : ''}
+          <button class="btn ${done ? 'done' : 'pri'}" data-sent="${p.id}" data-v="${done ? 0 : 1}">${done ? 'Надіслала ✓' : 'Надіслала'}</button>
+        </div></div>`;
+    }).join('') : '<div class="empty">Додай людей з цільових компаній: рекрутерів, PMM, growth-лідів.</div>'}</div>
+  </div>`;
+}
+
+function calcScreen() {
+  const g = S.gross;
+  const rows = [
+    ['UoP', g * 0.71, 'Оплачувана відпустка й лікарняний', '#E7E4FB', '#4B47D6'],
+    ['Umowa zlecenie', g * 0.73, 'Гнучкіше, без оплачуваної відпустки', '#E2F4DD', '#4FB34F'],
+    ['B2B, ryczałt 12%', g * 0.88 - 1900, 'Мінус податок і ZUS, відпустка за свій рахунок', '#EDEDED', '#111'],
+  ];
+  return `<div class="col" style="gap:20px"><h1 class="h">Калькулятор офера</h1>
+    <div class="card row" style="gap:20px;align-items:flex-end;max-width:980px">
+      <div style="flex:1 1 260px"><label class="lbl" for="gross">Сума в офері, PLN на місяць</label><input id="gross" type="number" class="inp" value="${g}" style="font-size:22px;font-weight:700"></div>
+      <div class="row" style="gap:8px">${[15000, 16000, 17000].map((p) => `<button class="chip ${g === p ? 'on' : ''}" data-gross="${p}">${fmt(p)}</button>`).join('')}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;max-width:980px">${rows.map(([n, v, note, bg, bar]) => `
+      <div class="card col" style="gap:10px">${stk(bg, bar, n).replace('style="', 'style="font-size:15px;align-self:flex-start;')}
+        <div class="h" style="font-size:48px;margin-top:8px">${fmt(v)}</div>
+        <div style="font-size:14px;font-weight:600;opacity:.7">netto PLN / міс · ≈ $${fmt(v / 3.65)}</div>
+        <div style="font-size:14px;line-height:1.45;font-weight:500">${note}</div></div>`).join('')}</div>
+    <div style="font-size:13px;opacity:.6;max-width:980px">Орієнтовно. Курс 1 USD = 3.65 PLN.</div>
+  </div>`;
+}
+
+function statsScreen() {
+  const V = S.vacs;
+  const sent = V.filter((v) => ['applied', 'recruiter', 'tech', 'offer', 'rejected'].includes(v.status) && v.applied_at).length || V.filter((v) => v.status !== 'new').length;
+  const rec = V.filter((v) => ['recruiter', 'tech', 'offer'].includes(v.status)).length;
+  const tech = V.filter((v) => ['tech', 'offer'].includes(v.status)).length;
+  const offer = V.filter((v) => v.status === 'offer').length;
+  const resp = sent ? Math.round((rec / sent) * 100) : 0;
+  const kpis = [['Надіслано', sent, 'усього', 'var(--soft)'], ['Відповіді', resp + '%', `${rec} із ${sent}`, '#E7E4FB'], ['Співбесіди', rec, `${tech} тех. етап`, '#E2F4DD'], ['Офери', offer, '', '#EDEDED']];
+  const funnel = [['Подала', sent], ['Рекрутер', rec], ['Тех. етап', tech], ['Офер', offer]];
+  const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  const wFound = V.filter((v) => (v.collected_at || '') >= weekAgo).length;
+  const wSent = V.filter((v) => (v.applied_at || '') >= weekAgo).length;
+  return `<div class="col" style="gap:20px"><h1 class="h">Статистика</h1>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px">${kpis.map(([l, v, sub, bg]) => `
+      <div style="border-radius:24px;padding:28px;background:${bg}"><div style="font-size:15px;font-weight:600">${l}</div><div class="h" style="font-size:56px;margin-top:14px">${v}</div><div style="font-size:13px;margin-top:8px;opacity:.7">${sub}</div></div>`).join('')}</div>
+    <div class="card col" style="padding:32px;gap:14px"><div class="h" style="font-size:26px">Воронка</div>${funnel.map(([st, n]) => `
+      <div style="display:grid;grid-template-columns:130px 1fr 40px;gap:14px;align-items:center;font-size:15px;font-weight:600"><span>${st}</span>
+        <div style="background:rgba(0,0,0,.1);border-radius:999px;height:28px;overflow:hidden"><div style="height:100%;border-radius:999px;background:var(--a);width:${Math.max(6, sent ? Math.round((n / sent) * 100) : 0)}%"></div></div>
+        <span style="text-align:right">${n}</span></div>`).join('')}</div>
+    <div class="card col" style="padding:32px;gap:14px">
+      <div class="row" style="justify-content:space-between"><div class="h" style="font-size:26px">Цей тиждень</div>${stk('#E2F4DD', '#4FB34F', 'Telegram щонеділі').replace('style="', 'style="font-size:14px;')}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px">
+        <div class="tile"><div class="num" style="font-size:18px">01.</div><div style="font-size:15px;font-weight:600;margin-top:6px">Знайдено: ${wFound}</div></div>
+        <div class="tile"><div class="num" style="font-size:18px">02.</div><div style="font-size:15px;font-weight:600;margin-top:6px">Відгуків: ${wSent}</div></div>
+        <div class="tile"><div class="num" style="font-size:18px">03.</div><div style="font-size:15px;font-weight:600;margin-top:6px">Нетворкінг сьогодні: ${S.net.today}</div></div>
+        <div class="tile"><div class="num" style="font-size:18px">04.</div><div style="font-size:15px;font-weight:600;margin-top:6px">В процесі: ${rec}</div></div>
+      </div></div>
+  </div>`;
+}
+
+function profileScreen() {
+  const p = S.profile || DEFAULT_PROFILE;
+  const f = (id, l) => `<div><label class="lbl" for="p_${id}">${l}</label><input id="p_${id}" class="inp" data-p="${id}" value="${esc(p[id] ?? DEFAULT_PROFILE[id])}"></div>`;
+  return `<div class="col" style="gap:20px">
+    <div class="row" style="justify-content:space-between"><h1 class="h">Профіль</h1><div class="row"><button class="btn pri" id="bSaveProfile">Зберегти</button><form method="post" action="/logout" style="margin:0"><button class="btn out">Вийти</button></form></div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px">
+      <div class="card col" style="gap:14px"><div class="h" style="font-size:24px">Що шукаю</div>${f('roles', 'Ролі')}${f('level', 'Рівень')}${f('niches', 'Ніші')}${f('exclude', 'Виключити')}</div>
+      <div class="card col" style="gap:14px"><div class="h" style="font-size:24px">Умови</div>${f('location', 'Локація')}${f('salary', 'Зарплата у формах')}${f('contract', 'Договір')}${f('start', 'Старт')}</div>
+      <div class="card dark col" style="gap:14px"><div class="h" style="font-size:24px">Сповіщення</div>${f('digest', 'Дайджест у Telegram')}${f('instant', 'Миттєво надсилати збіги від')}
+        <div class="lbl" style="margin:0">Джерела</div>
+        <div class="row" style="gap:6px">${['LinkedIn', 'Djinni', 'DOU', 'Pracuj', 'JustJoin', 'NoFluff', 'Indeed', 'Glassdoor', 'Wellfound', 'Кар’єрні сторінки', 'Telegram'].map((s) => `<span class="tag">${s}</span>`).join('')}</div></div>
+    </div>
+    <div class="card col" style="gap:14px">
+      <div class="row" style="justify-content:space-between"><div class="h" style="font-size:24px">Базове CV і відповіді</div>
+        <div class="row" style="gap:8px">${[['base_cv_en', 'CV · EN'], ['base_cv_pl', 'CV · PL'], ['form_answers', 'Відповіді для форм']].map(([k, l]) => `<button class="chip ${S.baseKey === k ? 'on' : ''}" data-base="${k}">${l}</button>`).join('')}</div></div>
+      <textarea class="inp" id="tBase" rows="14" placeholder="${S.baseKey === 'form_answers' ? 'Питання: відповідь — по одному на рядок' : 'Встав сюди текст свого CV'}">${esc(S.baseText || '')}</textarea>
+      <button class="btn pri" id="bSaveBase" style="align-self:flex-start">Зберегти</button>
+    </div>
+  </div>`;
+}
+
+// ---------- render & events ----------
+function render() {
+  renderNav();
+  const m = { vac: vacScreen, detail: detailScreen, board: boardScreen, cal: calScreen, net: netScreen, calc: calcScreen, stats: statsScreen, profile: profileScreen }[S.screen];
+  $('#main').innerHTML = m();
+  bind();
+}
+
+async function openVac(id) {
+  S.screen = 'detail'; S.doc = 'cover'; S.cur = null; render();
+  const v = await api('/vacancies/' + vid(id));
+  v.draftMap = Object.fromEntries((v.drafts || []).map((d) => [d.kind, d.body]));
+  const h = (v.draftMap.cover_letter || '').match(/\n?\[hypothesis\]\n([\s\S]*?)\n\[\/hypothesis\]/);
+  if (h) { v.draftMap.hypothesis = h[1]; v.draftMap.cover_letter = v.draftMap.cover_letter.replace(h[0], ''); }
+  S.cur = v; render(); window.scrollTo(0, 0);
+}
+async function setStatus(id, status) {
+  const v = S.vacs.find((x) => x.id === id); if (!v || v.status === status) return;
+  const prev = v.status; v.status = status;
+  if (status === 'applied' && !v.applied_at) v.applied_at = new Date().toISOString().replace('T', ' ').slice(0, 19);
+  render();
+  try { await patch('/vacancies/' + vid(id), { status }); toast('Збережено'); } catch { v.status = prev; render(); toast('Не вдалося зберегти'); }
+}
+async function saveDraft(kind, body) {
+  await put(`/vacancies/${vid(S.cur.id)}/drafts/${kind}`, { body });
+  const v = S.vacs.find((x) => x.id === S.cur.id);
+  if (v && !drafts(v).includes(kind)) v.draft_kinds = [v.draft_kinds, kind].filter(Boolean).join(',');
+  toast('Збережено');
+}
+const copy = async (t) => { await navigator.clipboard.writeText(t); toast('Скопійовано ✓'); };
+
+function bind() {
+  const main = $('#main');
+  main.querySelectorAll('[data-open]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); openVac(el.dataset.open); }));
+  main.querySelectorAll('[data-tier]').forEach((b) => (b.onclick = () => { S.tier = b.dataset.tier; render(); }));
+  main.querySelectorAll('[data-loc]').forEach((b) => (b.onclick = () => { S.off[b.dataset.loc] = !S.off[b.dataset.loc]; render(); }));
+  main.querySelectorAll('[data-plan]').forEach((b) => (b.onclick = () => { S.done[b.dataset.plan] = !S.done[b.dataset.plan]; localStorage.setItem('plan_done', JSON.stringify(S.done)); render(); }));
+  main.querySelectorAll('[data-doc]').forEach((b) => (b.onclick = () => { S.doc = b.dataset.doc; render(); }));
+  main.querySelectorAll('[data-net]').forEach((b) => (b.onclick = () => { S.netTab = b.dataset.net; render(); }));
+  main.querySelectorAll('[data-gross]').forEach((b) => (b.onclick = () => { S.gross = Number(b.dataset.gross); render(); }));
+  main.querySelectorAll('[data-base]').forEach((b) => (b.onclick = () => loadBase(b.dataset.base)));
+  main.querySelectorAll('[data-copy]').forEach((b) => (b.onclick = () => copy(formAnswers(S.cur)[Number(b.dataset.copy)][1])));
+  main.querySelectorAll('[data-sent]').forEach((b) => (b.onclick = async () => { await patch('/networking/' + b.dataset.sent, { sent: b.dataset.v === '1' }); await loadNet(); render(); }));
+
+  const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
+  on('bAdd', () => $('#dAdd').showModal());
+  on('bPerson', () => $('#dPerson').showModal());
+  on('bCollect', async (e) => { const b = e.target; b.disabled = true; b.textContent = 'Шукаю…'; try { const r = await api('/collect', { method: 'POST' }); await loadVacs(); render(); toast(r.added ? `+${r.added} нових` : 'Нових немає'); } catch { toast('Не вдалося оновити'); b.disabled = false; b.textContent = 'Оновити'; } });
+  on('bSent', () => { setStatus(S.cur.id, 'applied'); S.cur.status = 'applied'; render(); });
+  const st = $('#dStatus'); if (st) st.onchange = () => { setStatus(S.cur.id, st.value); S.cur.status = st.value; };
+  on('bSaveCover', () => {
+    const hyp = $('#tHyp')?.value.trim();
+    S.cur.draftMap.cover_letter = $('#tCover').value; S.cur.draftMap.hypothesis = hyp || '';
+    saveDraft('cover_letter', $('#tCover').value + (hyp ? `\n[hypothesis]\n${hyp}\n[/hypothesis]` : ''));
+  });
+  on('bCopyCover', () => {
+    const parts = $('#tCover').value.split('\n\n'); const hyp = $('#tHyp')?.value.trim();
+    if (hyp) parts.splice(2, 0, hyp);
+    copy(parts.join('\n\n'));
+  });
+  on('bSaveCv', () => { S.cur.draftMap[S.doc] = $('#tCv').value; saveDraft(S.doc, $('#tCv').value); });
+  on('bCopyCv', () => copy($('#tCv').value));
+  on('bBaseCv', async () => { const b = (await api('/settings/base_' + S.doc)).value; if (!b) return toast('Спершу додай базове CV у Профілі'); $('#tCv').value = b; });
+  on('bSavePrep', () => { S.cur.draftMap.interview_prep = $('#tPrep').value; saveDraft('interview_prep', $('#tPrep').value); });
+  on('bSlots', () => copy(S.slotsText));
+  const g = $('#gross'); if (g) g.onchange = () => { S.gross = Number(g.value) || 0; render(); };
+  on('bSaveProfile', async () => {
+    const p = {}; main.querySelectorAll('[data-p]').forEach((i) => (p[i.dataset.p] = i.value));
+    S.profile = p; await put('/settings/profile', { value: JSON.stringify(p) }); toast('Збережено');
+  });
+  on('bSaveBase', async () => {
+    S.baseText = $('#tBase').value; await put('/settings/' + S.baseKey, { value: S.baseText });
+    if (S.baseKey === 'form_answers') S.formAnswers = S.baseText;
+    toast('Збережено');
+  });
+
+  const kg = $('#kgrid');
+  if (kg) {
+    kg.addEventListener('dragstart', (e) => { const c = e.target.closest('.kcard'); if (!c) return; e.dataTransfer.setData('text/plain', c.dataset.open); c.classList.add('drag'); });
+    kg.addEventListener('dragend', (e) => e.target.closest('.kcard')?.classList.remove('drag'));
+    kg.addEventListener('dragover', (e) => { const col = e.target.closest('.kcol'); if (!col) return; e.preventDefault(); kg.querySelectorAll('.over').forEach((c) => c !== col && c.classList.remove('over')); col.classList.add('over'); });
+    kg.addEventListener('drop', (e) => { const col = e.target.closest('.kcol'); if (!col) return; e.preventDefault(); col.classList.remove('over'); setStatus(e.dataTransfer.getData('text/plain'), col.dataset.status); });
+  }
+}
+
+async function loadBase(k) {
+  S.baseKey = k; S.baseText = (await api('/settings/' + k)).value;
+  if (!S.baseText && k === 'form_answers') S.baseText = formAnswersDefaultText();
+  render();
+}
+const formAnswersDefaultText = () => 'Salary expectations: From $2,200 net per month (or 15–17K PLN gross on UoP).\nWhen can you start?: Immediately.\nLocation / relocation: Based in Warsaw (Wola). Open to hybrid in Warsaw or fully remote.\nLanguages: Ukrainian: native. English: B2+. Polish: B2+.';
+
+$('#fAdd').onsubmit = async (e) => {
+  e.preventDefault();
+  try { await api('/vacancies', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(e.target))) }); e.target.reset(); $('#dAdd').close(); await loadVacs(); render(); toast('Додано'); }
+  catch (err) { toast(String(err.message)); }
+};
+$('#fPerson').onsubmit = async (e) => {
+  e.preventDefault();
+  try { await api('/networking', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(e.target))) }); e.target.reset(); $('#dPerson').close(); await loadNet(); render(); toast('Додано'); }
+  catch (err) { toast(String(err.message)); }
+};
+
+async function loadVacs() { S.vacs = await api('/vacancies'); }
+async function loadNet() { S.net = await api('/networking'); }
+(async () => {
+  render();
+  const [, , prof, fa] = await Promise.all([loadVacs(), loadNet().catch(() => {}), api('/settings/profile').catch(() => ({})), api('/settings/form_answers').catch(() => ({}))]);
+  try { S.profile = prof.value ? JSON.parse(prof.value) : null; } catch { S.profile = null; }
+  S.formAnswers = fa.value || '';
+  S.baseKey = 'base_cv_en'; S.baseText = (await api('/settings/base_cv_en').catch(() => ({}))).value || '';
+  render();
+})().catch(() => toast('Не вдалося завантажити'));
+</script>
+</body>
+</html>

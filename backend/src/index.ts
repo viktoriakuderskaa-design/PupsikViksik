@@ -4,7 +4,7 @@ import { score, agencyFlag } from './score.ts';
 import { sendTelegram, digest } from './telegram.ts';
 import { isAuthed, login, logout } from './auth.ts';
 import { handleApi } from './api.ts';
-import boardHtml from './board.html';
+import appHtml from './app.html';
 import loginHtml from './login.html';
 
 const html = (body: string) => new Response(body, {
@@ -86,7 +86,7 @@ export default {
       if (!authed) return Response.json({ error: 'unauthorized' }, { status: 401 });
       return handleApi(req, env, url.pathname, () => collect(env));
     }
-    if (url.pathname === '/') return html(authed ? boardHtml : loginHtml);
+    if (url.pathname === '/') return html(authed ? appHtml : loginHtml);
     return new Response('not found', { status: 404 });
   },
 };

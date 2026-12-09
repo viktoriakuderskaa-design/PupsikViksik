@@ -4,7 +4,7 @@ import { score, agencyFlag } from './score.ts';
 export const STATUSES = ['new', 'applied', 'recruiter', 'tech', 'offer', 'rejected', 'hidden'] as const;
 export const DRAFT_KINDS = ['cv_en', 'cv_pl', 'cover_letter', 'form_answers', 'interview_prep'] as const;
 
-const SETTING_KEYS = ['base_cv_en', 'base_cv_pl', 'form_answers'];
+const SETTING_KEYS = ['base_cv_en', 'base_cv_pl', 'form_answers', 'profile'];
 
 const bad = (msg: string, status = 400) => Response.json({ error: msg }, { status });
 
@@ -50,6 +50,35 @@ export async function handleApi(req: Request, env: Env, path: string, collect: (
       await env.DB.prepare(
         `INSERT INTO settings (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')`,
       ).bind(parts[1], b.value ?? '').run();
+      return Response.json({ ok: true });
+    }
+  }
+
+  // Networking tracker (manual; LinkedIn actions are never automated)
+  if (parts[0] === 'networking') {
+    if (parts.length === 1 && req.method === 'GET') {
+      const { results } = await env.DB.prepare(
+        `SELECT id, name, company, role, why, profile_url, sent_on, status FROM networking ORDER BY (sent_on IS NOT NULL), id DESC LIMIT 300`,
+      ).all();
+      const today = await env.DB.prepare(`SELECT count(*) AS n FROM networking WHERE sent_on = date('now')`).first<{ n: number }>();
+      return Response.json({ people: results, today: today?.n ?? 0 });
+    }
+    if (parts.length === 1 && req.method === 'POST') {
+      const b = await req.json<{ name?: string; company?: string; role?: string; why?: string; profile_url?: string }>();
+      if (!b.name) return bad('name обовʼязкове');
+      const r = await env.DB.prepare(
+        `INSERT INTO networking (name, company, role, why, profile_url, created_at) VALUES (?, ?, ?, ?, ?, datetime('now'))`,
+      ).bind(b.name, b.company ?? null, b.role ?? null, b.why ?? null, b.profile_url ?? null).run();
+      return Response.json({ id: r.meta.last_row_id });
+    }
+    if (parts.length === 2 && req.method === 'PATCH') {
+      const b = await req.json<{ sent?: boolean }>();
+      await env.DB.prepare(`UPDATE networking SET sent_on = CASE WHEN ?1 THEN date('now') END, status = CASE WHEN ?1 THEN 'sent' ELSE 'todo' END WHERE id = ?2`)
+        .bind(b.sent ? 1 : 0, Number(parts[1])).run();
+      return Response.json({ ok: true });
+    }
+    if (parts.length === 2 && req.method === 'DELETE') {
+      await env.DB.prepare('DELETE FROM networking WHERE id = ?').bind(Number(parts[1])).run();
       return Response.json({ ok: true });
     }
   }
