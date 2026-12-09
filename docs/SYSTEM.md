@@ -28,13 +28,13 @@ flowchart LR
 ```
 Пунктир: ще не підключено. Без пароля ніхто не побачить твоїх даних.
 
-Технічно: Worker `offer` (backend/src/index.ts), cron `0 5 * * *` (збір + дайджест) і `0 17 * * SUN` (тиждень), база D1 `offer`, кабінет `backend/src/app.html`, підбір CV `backend/src/tailor.ts` (при зборі і кнопкою «Підлаштувати під вакансію», `POST /api/vacancies/:id/tailor`); щоранку 7:07 Варшава задача за розкладом у проєкті Claude переписує cv_en/cv_pl і пише cover_letter прямо в D1 (без API-ключа), вхід через секрет `BOARD_PASSWORD`. Калькулятор: `backend/src/netto.ts` (правила 2026, тести), сторінка отримує ту саму функцію. Івенти зберігаються в settings 'events' (JSON). «План на сьогодні»: івенти дня, фоллоуапи, «Подати: …» для Tier A, залишок запитів LinkedIn. Деплой: GitHub Actions `.github/workflows/deploy.yml` на кожен push у main (секрети репо CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID); Mac лише запасний шлях (`backend/README.md`). Скіли для помічників: `.claude/skills/` (offer-platform, offer-daily-cv, offer-deploy).
+Технічно: Worker `offer` (backend/src/index.ts), cron `0 5 * * *` (збір + дайджест) і `0 17 * * SUN` (тиждень), база D1 `offer`, кабінет `backend/src/app.html`, підбір CV `backend/src/tailor.ts` (при зборі і кнопкою «Підлаштувати під вакансію», `POST /api/vacancies/:id/tailor`); щоранку 7:07 Варшава задача за розкладом у проєкті Claude переписує cv_en/cv_pl і пише cover_letter прямо в D1 (без API-ключа), вхід через секрет `BOARD_PASSWORD`. Оцінка додає бали за твій стек (Amplitude, когорти, онбординг і квізи, web2app, пейвол, підписки, GTM, дослідження, AI-інструменти); кабінет показує свіжі вакансії першими, вік вакансії на картці, старші за 21 день сховані. Калькулятор: `backend/src/netto.ts` (правила 2026, тести), сторінка отримує ту саму функцію. Івенти зберігаються в settings 'events' (JSON). «План на сьогодні»: івенти дня, фоллоуапи, «Подати: …» для Tier A, залишок запитів LinkedIn. Деплой: GitHub Actions `.github/workflows/deploy.yml` на кожен push у main (секрети репо CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID); Mac лише запасний шлях (`backend/README.md`). Скіли для помічників: `.claude/skills/` (offer-platform, offer-daily-cv, offer-deploy).
 
 ## Твій день з системою
 ```mermaid
 flowchart TB
   A["1. 6:00 робот знаходить нові вакансії на 5 сайтах<br/>(LinkedIn додаєш кнопкою «+ Додати»)"]:::robot --> B["2. Ставить оцінку 0–100<br/>відсіює продажі, B2B SaaS, Creative, Senior; Tier A / Tier B<br/>і одразу збирає CV EN/PL під кожну вакансію<br/>о 7:07 Claude переписує CV і пише лист"]:::robot
-  B --> C["3. Вранці відкриваєш «Вакансії»<br/>нові, топ-збіги, «План на сьогодні»"]
+  B --> C["3. Вранці відкриваєш «Вакансії»<br/>свіжі за 3 дні першими, топ-збіги, «План на сьогодні»"]
   C --> D["4. Готуєш відгук<br/>CV вже підлаштоване, перевіряєш і правиш<br/>Tier A: ще ідея для продукту і лист"]
   D --> E["5. Подаєшся сама і тиснеш «Я відправила»"]
   E --> F["6. Ведеш заявку дошкою<br/>Подала → Рекрутер → Тех. етап → Офер / Відмова"]

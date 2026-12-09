@@ -20,6 +20,9 @@ export function score(v: RawVacancy): Scored {
   const niches = has(text, profile.niches);
   if (niches.length) { s += Math.min(25, niches.length * 10); reasons.push(`ніша: ${niches.slice(0, 3).join(', ')}`); }
 
+  const stack = profile.stack.filter((g) => g.words.some((w) => text.includes(w))).map((g) => g.name);
+  if (stack.length) { s += Math.min(25, stack.length * 5); reasons.push(`стек: ${stack.slice(0, 4).join(', ')}`); }
+
   const badLevel = has(title, profile.levels.bad);
   if (badLevel.length) { s -= 25; reasons.push(`рівень: ${badLevel[0].trim()}`); }
   else if (has(title, profile.levels.good).length) { s += 10; reasons.push('рівень підходить'); }
@@ -37,4 +40,11 @@ export function score(v: RawVacancy): Scored {
 
 export function agencyFlag(v: RawVacancy): 'against' | 'unknown' {
   return profile.agencyAgainst.test(v.description ?? '') ? 'against' : 'unknown';
+}
+
+/** Posting date as ISO (sources give RFC 822 or ISO), or null. */
+export function isoDate(d?: string | null): string | null {
+  if (!d) return null;
+  const t = Date.parse(d);
+  return Number.isNaN(t) ? null : new Date(t).toISOString();
 }

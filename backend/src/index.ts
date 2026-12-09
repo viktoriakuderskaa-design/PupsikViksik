@@ -1,6 +1,6 @@
 import type { Env } from './types.ts';
 import { sources } from './sources/index.ts';
-import { score, agencyFlag } from './score.ts';
+import { score, agencyFlag, isoDate } from './score.ts';
 import { sendTelegram, digest } from './telegram.ts';
 import { isAuthed, login, logout } from './auth.ts';
 import { handleApi, tailorDrafts } from './api.ts';
@@ -34,7 +34,7 @@ async function collect(env: Env) {
           `INSERT OR IGNORE INTO vacancies (id, source, url, title, company, location, remote, salary, description, published_at, score, tier, reasons, agency_flag)
            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)`,
         ).bind(`${v.source}:${v.externalId}`, v.source, v.url, v.title, v.company ?? null, v.location ?? null,
-          v.remote ? 1 : 0, v.salary ?? null, v.description ?? null, v.publishedAt ?? null,
+          v.remote ? 1 : 0, v.salary ?? null, v.description ?? null, isoDate(v.publishedAt),
           s.score, s.tier, JSON.stringify(s.reasons), agencyFlag(v)).run();
         if (r.meta.changes) {
           n += 1;

@@ -26,3 +26,10 @@ test('Sales, BDR, VIP and support roles are excluded by title', () => {
     assert.ok(score(v(t, 'B2C subscription app', 'Warsaw')).excluded, t);
   assert.ok(!score(v('CRM Retention Manager', 'B2C subscription app; no sales targets', 'Remote')).excluded);
 });
+
+test('her stack adds points and names it', () => {
+  const plain = score(v('Growth Marketing Manager', 'B2C app', 'Remote'));
+  const stack = score(v('Growth Marketing Manager', 'B2C app; Amplitude, cohort analysis, onboarding quiz, paywall', 'Remote'));
+  assert.ok(stack.score > plain.score);
+  assert.ok(stack.reasons.some((r) => r.startsWith('стек:')));
+});

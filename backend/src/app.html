@@ -172,6 +172,13 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeUrl = (u) => (/^https?:\/\//i.test(u || '') ? u : '#');
 const fmt = (n) => Math.round(n).toLocaleString('uk-UA');
+// Freshness: days since the vacancy was posted (falls back to when we collected it).
+const ageDays = (v) => { const t = Date.parse(v.published_at || (v.collected_at || '').replace(' ', 'T') + 'Z'); return Number.isNaN(t) ? 99 : Math.max(0, Math.floor((Date.now() - t) / 864e5)); };
+const ageLabel = (d) => (d === 0 ? 'сьогодні' : d === 1 ? 'вчора' : d < 99 ? `${d} ${plural(d, 'день', 'дні', 'днів')} тому` : '');
+const OLD_DAYS = 21;
+// Fresh first (0-3 days), then the past week, then the rest; inside a bucket by score.
+const freshRank = (v) => { const d = ageDays(v); return (d <= 3 ? 2 : d <= 7 ? 1 : 0) * 1000 + (v.score || 0); };
+const byFresh = (a, b) => freshRank(b) - freshRank(a);
 const ddmm = (s) => (s ? `${s.slice(8, 10)}.${s.slice(5, 7)}` : '');
 async function api(path, opts = {}) {
   const res = await fetch('/api' + path, { headers: { 'content-type': 'application/json' }, ...opts });
@@ -213,13 +220,14 @@ document.addEventListener('click', (e) => {
 
 // ---------- screens ----------
 function vacScreen() {
-  const fresh = S.vacs.filter((v) => v.status === 'new');
+  const fresh = S.vacs.filter((v) => v.status === 'new' && ageDays(v) <= OLD_DAYS).sort(byFresh);
+  const old = S.vacs.filter((v) => v.status === 'new' && ageDays(v) > OLD_DAYS).sort(byFresh);
   const top = fresh.filter((v) => v.tier === 'A').length;
   const letters = fresh.filter((v) => drafts(v).includes('cover_letter')).length;
   const follow = S.vacs.filter((v) => v.next_step && ['applied', 'recruiter', 'tech'].includes(v.status)).length;
   const plan = planItems();
   const locChips = ['Варшава', 'Remote', 'Барселона'];
-  const list = fresh.filter((v) => (S.tier === 'all' || v.tier === S.tier) && locChips.every((c) => !S.off[c] || !matchLoc(v, c)));
+  const list = (S.showOld ? fresh.concat(old) : fresh).filter((v) => (S.tier === 'all' || v.tier === S.tier) && locChips.every((c) => !S.off[c] || !matchLoc(v, c)));
   const d = new Date().toLocaleDateString('uk-UA', { weekday: 'long', day: 'numeric', month: 'long' });
   return `
   <div class="col" style="gap:24px">
@@ -242,7 +250,8 @@ function vacScreen() {
       <span aria-hidden="true" style="width:1.5px;height:28px;background:#DADAE6;margin:0 4px"></span>
       ${locChips.map((c) => `<button class="chip ${S.off[c] ? 'off' : ''}" data-loc="${c}">${c}</button>`).join('')}
     </div>
-    ${list.length ? `<div class="vgrid">${list.map(vcard).join('')}</div>` : `<div class="empty">Тут зʼявляться нові вакансії після ранкового збору. Можна натиснути «Оновити».</div>`}
+    ${list.length ? `<div class="vgrid">${list.map(vcard).join('')}</div>` : `<div class="empty">Свіжих вакансій поки немає. Нові зʼявляться після ранкового збору.</div>`}
+    ${old.length ? `<div class="row"><button class="btn out" id="bOld">${S.showOld ? 'Сховати старіші' : `Старіші за ${OLD_DAYS} днів: ${old.length}`}</button></div>` : ''}
   </div>`;
 }
 const plural = (n, one, few, many) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many; };
@@ -261,7 +270,7 @@ function planItems() {
     .forEach((e) => items.push({ id: 'ev:' + e.id, text: `${hhmm(e.start)} ${e.title}` }));
   S.vacs.filter((v) => v.next_step && ['applied', 'recruiter', 'tech'].includes(v.status)).slice(0, 2)
     .forEach((v) => items.push({ id: 'fu:' + v.id, text: `${v.next_step}: ${vname(v)}` }));
-  S.vacs.filter((v) => v.status === 'new' && v.tier === 'A').slice(0, Math.max(1, 4 - items.length - 1))
+  S.vacs.filter((v) => v.status === 'new' && v.tier === 'A' && ageDays(v) <= 7).sort(byFresh).slice(0, Math.max(1, 4 - items.length - 1))
     .forEach((v) => items.push({ id: 'ap:' + v.id, text: `Подати: ${vname(v)}` }));
   const left = NET_LIMIT - (S.net?.today || 0);
   if (left > 0) items.push({ id: 'li:' + day, text: `LinkedIn: ${left} ${plural(left, 'запит', 'запити', 'запитів')}` });
@@ -269,13 +278,14 @@ function planItems() {
 }
 function vcard(v) {
   const why = reasons(v).join(' · ');
-  return `<a class="vcard" href="#" data-open="${esc(v.id)}">
+  const age = ageDays(v);
+  return `<a class="vcard" href="#" data-open="${esc(v.id)}"${age > 14 ? ' style="opacity:.6"' : ''}>
     <div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px">${ring(v.score)}${tierStk(v.tier)}</div>
     <div><div class="h" style="font-size:28px;line-height:1.02">${esc(v.title)}</div>
       <div style="font-size:16px;font-weight:600;margin-top:8px;opacity:.75">${esc(v.company || '—')}</div></div>
     <div class="row" style="gap:6px">${v.location ? `<span class="tag">${esc(v.location)}</span>` : ''}${v.salary ? `<span class="tag">${esc(v.salary)}</span>` : ''}${agencyStk(v.agency_flag)}</div>
     ${why ? `<div style="font-size:15px;line-height:1.4;font-weight:500">${esc(why)}</div>` : ''}
-    <div class="row" style="justify-content:space-between;font-size:13px;font-weight:600;margin-top:auto"><span style="opacity:.7">${esc(v.source)} · ${ddmm(v.collected_at)}</span><span>Відкрити →</span></div>
+    <div class="row" style="justify-content:space-between;font-size:13px;font-weight:600;margin-top:auto"><span>${age <= 3 ? stk('#E2F4DD', '#4FB34F', ageLabel(age)).replace('style="', 'style="font-size:12px;padding:4px 8px;') : `<span style="opacity:.7">${ageLabel(age)}</span>`} <span style="opacity:.7">· ${esc(v.source)}</span></span><span>Відкрити →</span></div>
   </a>`;
 }
 
@@ -615,6 +625,7 @@ function bind() {
     S.evForm = false;
     saveEvents([...(S.events || []), { id: String(Date.now()), title: f.title, start: start.toISOString(), end: end.toISOString(), place: f.place, url: f.url }]);
   };
+  const bOld = $('#bOld'); if (bOld) bOld.onclick = () => { S.showOld = !S.showOld; render(); };
   main.querySelectorAll('[data-tog]').forEach((b) => (b.onclick = () => { const k = b.dataset.tog; S[k] = !S[k]; localStorage.setItem(k, S[k] ? '1' : '0'); render(); }));
   main.querySelectorAll('[data-gross]').forEach((b) => (b.onclick = () => { S.gross = Number(b.dataset.gross); render(); }));
   main.querySelectorAll('[data-base]').forEach((b) => (b.onclick = () => loadBase(b.dataset.base)));

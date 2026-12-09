@@ -13,6 +13,18 @@ export const profile = {
   levels: { good: ['junior', 'middle', 'mid', 'regular', 'specialist'], bad: ['head of', 'director', 'dyrektor', 'kierownik', 'vp ', 'lead', 'principal', 'senior', 'starszy', 'starsza'] },
   locations: ['warsaw', 'warszawa', 'remote', 'zdaln', 'hybryd', 'europe', 'ukraine', 'barcelona'],
   languages: ['english', 'polish', 'ukrainian'],
+  // Her stack: each group that the vacancy mentions adds points (one hit per group).
+  stack: [
+    { name: 'amplitude', words: ['amplitude', 'mixpanel', 'posthog'] },
+    { name: 'когорти', words: ['cohort', 'когорт', 'kohort'] },
+    { name: 'онбординг і квізи', words: ['onboarding', 'онбординг', 'quiz', 'квіз'] },
+    { name: 'web2app', words: ['web2app', 'web-to-app', 'web to app', 'web funnel'] },
+    { name: 'пейвол', words: ['paywall', 'пейвол', 'пейвoл'] },
+    { name: 'підписки', words: ['subscription', 'підписк', 'subskrypc'] },
+    { name: 'GTM і позиціонування', words: ['go-to-market', 'gtm', 'positioning', 'позиціонув', 'pozycjonow'] },
+    { name: 'дослідження', words: ['user research', 'customer research', 'custdev', 'jtbd', 'interviews', 'інтерв'] },
+    { name: 'AI-інструменти', words: ['ai tools', 'chatgpt', 'claude', 'llm', 'genai', 'ai-powered'] },
+  ],
   exclude: [
     { re: /\bb2b\b.*\bsaas\b|\bsaas\b.*\bb2b\b/i, why: 'B2B SaaS' },
     { re: /\bcreative (strategist|producer|designer|lead)\b|\bcopywriter\b/i, why: 'Creative' },

@@ -16,7 +16,7 @@ export async function handleApi(req: Request, env: Env, path: string, collect: (
   if (parts.length === 1 && parts[0] === 'vacancies' && req.method === 'GET') {
     const { results } = await env.DB.prepare(
       `SELECT v.id, v.source, v.url, v.title, v.company, v.location, v.remote, v.salary, v.score, v.tier, v.reasons,
-              v.agency_flag, v.status, v.collected_at, a.next_step, a.note, a.applied_at, a.updated_at,
+              v.agency_flag, v.status, v.collected_at, v.published_at, a.next_step, a.note, a.applied_at, a.updated_at,
               (SELECT group_concat(kind) FROM drafts d WHERE d.vacancy_id = v.id) AS draft_kinds
        FROM vacancies v LEFT JOIN applications a ON a.vacancy_id = v.id
        WHERE v.status != 'hidden' ORDER BY v.score DESC, v.collected_at DESC LIMIT 500`,

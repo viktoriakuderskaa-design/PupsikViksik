@@ -10,11 +10,12 @@ Works fully in the cloud through the Cloudflare D1 query tool (database `4ae0244
 1. **Base material**: `SELECT key, value FROM settings WHERE key IN ('base_cv_en','base_cv_pl','profile','form_answers')`.
    - If the base CVs are empty, read her doc «CV і LinkedIn: Product Marketing Manager» (https://claude.ai/artifact/RJqP3qyfy8D47dM68vWdaM).
    - With no CV source at all, stop and say so.
-2. **Pick vacancies** (max 15 a run, Tier A first; `cover_letter` missing = not done yet):
+2. **Pick vacancies** (max 15 a run; fresh ones first: posted in the last 3 days, then Tier A, then score; skip anything older than 21 days; `cover_letter` missing = not done yet):
    ```sql
-   SELECT id, title, company, location, description, tier, reasons FROM vacancies v
-   WHERE status = 'new' AND NOT EXISTS (SELECT 1 FROM drafts d WHERE d.vacancy_id = v.id AND d.kind = 'cover_letter')
-   ORDER BY (tier = 'A') DESC, score DESC, collected_at DESC LIMIT 15
+   SELECT id, title, company, location, description, tier, reasons, published_at FROM vacancies v
+   WHERE status = 'new' AND (published_at IS NULL OR published_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-21 days'))
+     AND NOT EXISTS (SELECT 1 FROM drafts d WHERE d.vacancy_id = v.id AND d.kind = 'cover_letter')
+   ORDER BY (published_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-3 days')) DESC, (tier = 'A') DESC, score DESC LIMIT 15
    ```
    If she names a vacancy, do that one instead.
 3. **Write** for each:
