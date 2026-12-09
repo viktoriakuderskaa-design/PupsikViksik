@@ -148,9 +148,10 @@ dialog::backdrop{background:rgba(17,17,17,.18)}
 <div class="toast" id="toast"></div>
 
 <script>
+/*NETTO*/
 // ---------- state ----------
 const S = {
-  screen: 'vac', tier: 'all', off: {}, sel: null, doc: 'cover', netTab: 'li', gross: 16000,
+  screen: 'vac', tier: 'all', off: {}, sel: null, doc: 'cover', netTab: 'li', gross: 16000, u26: localStorage.getItem('u26') === '1', student: localStorage.getItem('student') === '1',
   vacs: [], cur: null, net: { people: [], today: 0 }, profile: null,
   done: JSON.parse(localStorage.getItem('plan_done') || '{}'),
 };
@@ -469,24 +470,36 @@ function netScreen() {
   </div>`;
 }
 
+const USD = 3.65, FLOOR_USD = 2200;
 function calcScreen() {
   const g = S.gross;
   const rows = [
-    ['UoP', g * 0.71, 'Оплачувана відпустка й лікарняний', '#E7E4FB', '#4B47D6'],
-    ['Umowa zlecenie', g * 0.73, 'Гнучкіше, без оплачуваної відпустки', '#E2F4DD', '#4FB34F'],
-    ['B2B, ryczałt 12%', g * 0.88 - 1900, 'Мінус податок і ZUS, відпустка за свій рахунок', '#EDEDED', '#111'],
-  ];
+    ['uop', 'UoP', 'Оплачувана відпустка й лікарняний', '#E7E4FB', '#4B47D6'],
+    ['zlecenie', 'Umowa zlecenie', S.student && S.u26 ? 'Студентка до 26: без ZUS і податку до 85 528 PLN на рік' : 'Без оплачуваної відпустки', '#E2F4DD', '#4FB34F'],
+    ['b2b', 'B2B, ryczałt 12%', 'Відпустка за свій рахунок', '#EDEDED', '#111'],
+  ].map(([k, n, note, bg, bar]) => ({ n, note, bg, bar, ...netto(g, k, S.u26, S.student) }));
+  const floor = FLOOR_USD * USD;
+  const tog = (id, l) => `<button class="chip ${S[id] ? 'on' : ''}" data-tog="${id}" aria-pressed="${S[id]}">${S[id] ? '✓ ' : ''}${l}</button>`;
   return `<div class="col" style="gap:20px"><h1 class="h">Калькулятор офера</h1>
-    <div class="card row" style="gap:20px;align-items:flex-end;max-width:980px">
-      <div style="flex:1 1 260px"><label class="lbl" for="gross">Сума в офері, PLN на місяць</label><input id="gross" type="number" class="inp" value="${g}" style="font-size:22px;font-weight:700"></div>
-      <div class="row" style="gap:8px">${[15000, 16000, 17000].map((p) => `<button class="chip ${g === p ? 'on' : ''}" data-gross="${p}">${fmt(p)}</button>`).join('')}</div>
+    <div class="card col" style="gap:16px;max-width:980px">
+      <div class="row" style="gap:20px;align-items:flex-end">
+        <div style="flex:1 1 260px"><label class="lbl" for="gross">Брутто в офері, PLN на місяць</label><input id="gross" type="number" class="inp" value="${g}" style="font-size:22px;font-weight:700"></div>
+        <div class="row" style="gap:8px">${[8000, 12000, 15000, 17000].map((p) => `<button class="chip ${g === p ? 'on' : ''}" data-gross="${p}">${fmt(p)}</button>`).join('')}</div>
+      </div>
+      <div class="row" style="gap:8px">${tog('student', 'Студентка')}${tog('u26', 'До 26 років')}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;font-size:14px;line-height:1.45;font-weight:500">
+        <div><b>Брутто</b>: сума в договорі, до податку і ZUS.</div>
+        <div><b>Нетто</b>: що приходить тобі на картку.</div>
+      </div>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;max-width:980px">${rows.map(([n, v, note, bg, bar]) => `
-      <div class="card col" style="gap:10px">${stk(bg, bar, n).replace('style="', 'style="font-size:15px;align-self:flex-start;')}
-        <div class="h" style="font-size:48px;margin-top:8px">${fmt(v)}</div>
-        <div style="font-size:14px;font-weight:600;opacity:.7">netto PLN / міс · ≈ $${fmt(v / 3.65)}</div>
-        <div style="font-size:14px;line-height:1.45;font-weight:500">${note}</div></div>`).join('')}</div>
-    <div style="font-size:13px;opacity:.6;max-width:980px">Орієнтовно. Курс 1 USD = 3.65 PLN.</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;max-width:980px">${rows.map((x) => `
+      <div class="card col" style="gap:10px">${stk(x.bg, x.bar, x.n).replace('style="', 'style="font-size:15px;align-self:flex-start;')}
+        <div class="h" style="font-size:48px;margin-top:8px">${fmt(x.netto)}</div>
+        <div style="font-size:14px;font-weight:600;opacity:.7">нетто PLN / міс · ≈ $${fmt(x.netto / USD)}</div>
+        <div style="font-size:13px;line-height:1.5;font-weight:500;opacity:.8">брутто ${fmt(g)} · ZUS −${fmt(x.zus)} · здоровʼя −${fmt(x.health)} · податок −${fmt(x.pit)}</div>
+        ${stk(x.netto >= floor ? '#E2F4DD' : '#FFF1C2', x.netto >= floor ? '#4FB34F' : '#E0A800', x.netto >= floor ? 'Вище твого мінімуму' : 'Нижче $2 200 нетто').replace('style="', 'style="font-size:13px;align-self:flex-start;')}
+        <div style="font-size:14px;line-height:1.45;font-weight:500">${x.note}</div></div>`).join('')}</div>
+    <div style="font-size:13px;opacity:.6;max-width:980px">Орієнтовно, правила 2026. Твій мінімум $2 200 нетто ≈ ${fmt(floor)} PLN нетто. Курс 1 USD = ${USD} PLN.</div>
   </div>`;
 }
 
@@ -602,6 +615,7 @@ function bind() {
     S.evForm = false;
     saveEvents([...(S.events || []), { id: String(Date.now()), title: f.title, start: start.toISOString(), end: end.toISOString(), place: f.place, url: f.url }]);
   };
+  main.querySelectorAll('[data-tog]').forEach((b) => (b.onclick = () => { const k = b.dataset.tog; S[k] = !S[k]; localStorage.setItem(k, S[k] ? '1' : '0'); render(); }));
   main.querySelectorAll('[data-gross]').forEach((b) => (b.onclick = () => { S.gross = Number(b.dataset.gross); render(); }));
   main.querySelectorAll('[data-base]').forEach((b) => (b.onclick = () => loadBase(b.dataset.base)));
   main.querySelectorAll('[data-copy]').forEach((b) => (b.onclick = () => copy(formAnswers(S.cur)[Number(b.dataset.copy)][1])));

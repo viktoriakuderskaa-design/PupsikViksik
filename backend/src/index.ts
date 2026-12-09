@@ -4,7 +4,12 @@ import { score, agencyFlag } from './score.ts';
 import { sendTelegram, digest } from './telegram.ts';
 import { isAuthed, login, logout } from './auth.ts';
 import { handleApi, tailorDrafts } from './api.ts';
-import appHtml from './app.html';
+import rawAppHtml from './app.html';
+import { netto } from './netto.ts';
+
+// One tax formula for tests and the page: the page gets the function's source
+// (__name: wrangler's esbuild wraps inner functions with it).
+const appHtml = rawAppHtml.replace('/*NETTO*/', `const __name = (f) => f; const netto = ${netto.toString()};`);
 import loginHtml from './login.html';
 
 const html = (body: string) => new Response(body, {
