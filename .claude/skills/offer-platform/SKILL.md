@@ -31,3 +31,4 @@ Talk to Viktoria in Ukrainian, plain words, short UI copy. Code, commits and fil
 - Migrations: only via `wrangler d1 migrations apply` (CI or her Mac), never raw DDL through a connector.
 - On her Mac the repo lives in `~/Projects/PupsikViksik`; nothing outside it changes without her OK (guard hook).
 - Tests: `cd backend && npm test && npm run typecheck`.
+- **Calendar**: `applications.next_at` (local Warsaw `YYYY-MM-DDTHH:MM`, set in the vacancy detail next to next_step). «Календар» has week navigation and shows events, interviews (recruiter/tech), follow-ups, her Google busy times (settings `gcal_busy`) and free windows (weekdays 10:00–13:00 minus busy). Sync with Google Calendar = scheduled task trig_01KFcL1ebwUyGjF6jDAVy3YU at 7:41/13:41/19:41 Warsaw following skill offer-calendar-sync (no OAuth in the Worker).
