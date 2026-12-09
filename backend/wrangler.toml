@@ -1,0 +1,19 @@
+name = "offer"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# 05:00 UTC = 06:00/07:00 Warsaw (winter/summer). Collect + morning digest.
+# Sunday 17:00 UTC: weekly summary.
+[triggers]
+crons = ["0 5 * * *", "0 17 * * SUN"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "offer"
+database_id = "REPLACE_AFTER_wrangler_d1_create"
+
+[vars]
+TIMEZONE = "Europe/Warsaw"
+
+# Secrets (set with `wrangler secret put NAME`, never committed):
+#   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, TELEGRAM_WEBHOOK_SECRET
