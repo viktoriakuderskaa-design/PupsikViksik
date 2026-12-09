@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Оффер · дошка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--on:#2E2BE0;--a:#E9E8FD;--line:#EAEAEA;--soft:#F6F6F4;--mut:#6B6B76}
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:#111;font-family:'Inter Tight',system-ui,sans-serif;font-size:15px}
+  button,input,textarea,select{font:inherit;color:inherit}
+  .h{font-weight:700;letter-spacing:-0.04em;line-height:1}
+  .caps{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+  .oval{border:2.5px solid var(--on);border-radius:50%;padding:.04em .3em .1em;display:inline-block;transform:rotate(-3deg)}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;min-height:40px;border-radius:12px;border:1px solid #D6D4F7;background:var(--a);color:var(--on);font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+  a.btn{text-decoration:none}
+  .more{position:relative}
+  .more summary{list-style:none}
+  .more summary::-webkit-details-marker{display:none}
+  .menu{position:absolute;right:0;top:46px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;min-width:180px;box-shadow:0 8px 28px rgba(0,0,0,.1);z-index:5;display:flex;flex-direction:column}
+  .menu button{all:unset;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+  .menu button:hover{background:var(--soft)}
+  .btn.ghost{background:#fff;border-color:#DADAE6;color:#111}
+  .btn:disabled{opacity:.5;cursor:default}
+  .chip{padding:7px 14px;border-radius:999px;border:1px solid #DADAE6;background:#fff;cursor:pointer;font-size:14px}
+  .chip.on{border-color:var(--on);color:var(--on);background:var(--a)}
+  .inp{width:100%;padding:10px 14px;border:1px solid #DADAE6;border-radius:12px;outline:none;background:#fff}
+  .inp:focus{border-color:var(--on)}
+  textarea.inp{min-height:260px;resize:vertical;line-height:1.5}
+  .stk{display:inline-flex;align-items:stretch;gap:7px;padding:4px 9px 4px 5px;border-radius:8px;font-size:12px;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 10px rgba(0,0,0,.06);white-space:nowrap}
+  .stk .bar{width:3px;border-radius:2px}
+  .s-top{background:#FFF1C2}.s-top .bar{background:#E0A800}
+  .s-ok{background:#E2F4DD}.s-ok .bar{background:#4FB34F}
+  .s-blue{background:var(--a)}.s-blue .bar{background:var(--on)}
+  .s-grey{background:#EDEDED}.s-grey .bar{background:#111}
+  .badge{font-size:11px;font-weight:600;padding:3px 7px;border-radius:6px;background:#EDEDED;color:#444}
+
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;padding:28px 32px 18px}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .logo{width:34px;height:34px;border-radius:10px;background:#E7E4FB;color:var(--on);display:grid;place-items:center;font-weight:700}
+  h1{font-size:44px;margin:6px 0 0}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .bar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 32px 16px}
+  .bar2 .inp{width:240px;padding:8px 14px}
+
+  .board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:12px;padding:0 32px 32px;overflow-x:auto;align-items:start;scroll-snap-type:x proximity;scroll-padding-left:32px}
+  .col{background:var(--soft);border-radius:20px;padding:12px;min-height:200px;scroll-snap-align:start;transition:outline-color .15s;outline:2px dashed transparent;outline-offset:-2px}
+  .col.over{outline-color:var(--on)}
+  .col-h{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 10px;font-weight:600}
+  .col-h .n{color:var(--mut);font-weight:500}
+  .cards{display:flex;flex-direction:column;gap:10px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:10px}
+  .card:hover{border-color:#CFCFE0}
+  .card.drag{opacity:.4}
+  .c-top{display:flex;gap:10px;align-items:flex-start}
+  .c-title{font-weight:600;line-height:1.25}
+  .c-sub{font-size:13px;color:var(--mut);margin-top:3px}
+  .ring{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;margin-left:auto}
+  .ring i{width:28px;height:28px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700}
+  .c-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .c-next{font-size:13px;border-top:1px solid var(--line);padding-top:8px;color:#333}
+  .empty{font-size:13px;color:var(--mut);padding:10px 6px}
+
+  .scrim{position:fixed;inset:0;background:rgba(17,17,17,.18);display:none;z-index:10}
+  .scrim.on{display:block}
+  .panel{position:fixed;top:0;right:0;bottom:0;width:min(620px,100vw);background:#fff;z-index:11;transform:translateX(100%);transition:transform .2s;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.08)}
+  .panel.on{transform:none}
+  .p-head{padding:24px 28px 14px;border-bottom:1px solid var(--line)}
+  .p-head h2{font-size:28px;margin:8px 0 6px}
+  .p-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+  .tabs{display:flex;gap:4px;overflow-x:auto;padding:12px 28px 0;border-bottom:1px solid var(--line)}
+  .tab{padding:9px 12px;border:none;background:none;border-bottom:2px solid transparent;cursor:pointer;font-weight:500;color:var(--mut);white-space:nowrap}
+  .tab.on{color:#111;border-bottom-color:var(--on)}
+  .p-body{flex:1;overflow:auto;padding:20px 28px 28px;display:flex;flex-direction:column;gap:14px}
+  .lbl{font-size:13px;font-weight:600;margin-bottom:6px}
+  .reasons{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+  .reasons li::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--on);margin-right:8px;vertical-align:middle}
+  .x{position:absolute;top:18px;right:18px;width:36px;height:36px;border-radius:10px;border:1px solid #DADAE6;background:#fff;cursor:pointer;font-size:18px}
+  .desc{font-size:14px;line-height:1.55;color:#333;white-space:pre-wrap;max-height:320px;overflow:auto;background:var(--soft);border-radius:12px;padding:14px}
+
+  dialog{border:none;border-radius:24px;padding:28px;width:min(560px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.15)}
+  dialog::backdrop{background:rgba(17,17,17,.18)}
+  dialog h3{font-size:26px;margin:0 0 16px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .calc-row{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+  .calc-row b{font-size:22px;letter-spacing:-.02em}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.12);transition:transform .2s;z-index:20;font-weight:500}
+  .toast.on{transform:translateX(-50%)}
+
+  @media (max-width:700px){
+    header,.bar2{padding-left:16px;padding-right:16px}
+    .board{padding:0 16px 24px;grid-auto-columns:86vw;scroll-padding-left:16px}
+    h1{font-size:34px}
+    .p-head,.p-body{padding-left:18px;padding-right:18px}
+    .tabs{padding-left:18px}
+    .grid2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="brand"><div class="logo">О</div><b>Оффер</b></div>
+    <div class="caps" id="today"></div>
+    <h1 class="h" id="greet">Привіт!</h1>
+  </div>
+  <div class="tools">
+    <button class="btn" id="bAdd">+ Додати</button>
+    <button class="btn ghost" id="bCollect">Оновити</button>
+    <details class="more" id="more">
+      <summary class="btn ghost">Ще ▾</summary>
+      <div class="menu">
+        <button id="bCalc">Калькулятор офера</button>
+        <button id="bBase">Базове CV і відповіді</button>
+        <form method="post" action="/logout" style="margin:0;display:flex"><button style="flex:1">Вийти</button></form>
+      </div>
+    </details>
+  </div>
+</header>
+<div class="bar2">
+  <button class="chip on" data-tier="">Усі</button>
+  <button class="chip" data-tier="A">Tier A</button>
+  <button class="chip" data-tier="B">Tier B</button>
+  <input class="inp" id="q" placeholder="Пошук: роль, компанія">
+</div>
+<main class="board" id="board"></main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="panel" aria-hidden="true">
+  <button class="x" id="pClose" aria-label="Закрити">×</button>
+  <div class="p-head">
+    <div class="caps" id="pSource"></div>
+    <h2 class="h" id="pTitle"></h2>
+    <div class="c-sub" id="pSub"></div>
+    <div class="p-row">
+      <select class="inp" id="pStatus" style="width:auto"></select>
+      <a class="btn ghost" id="pLink" target="_blank" rel="noopener noreferrer">Вакансія ↗</a>
+      <span id="pStk" class="c-meta"></span>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+  <section class="p-body" id="pBody"></section>
+</aside>
+
+<dialog id="dAdd">
+  <h3 class="h">Додати вакансію</h3>
+  <form id="fAdd" style="display:flex;flex-direction:column;gap:10px">
+    <input class="inp" name="url" placeholder="Посилання" required type="url">
+    <input class="inp" name="title" placeholder="Роль" required>
+    <div class="grid2"><input class="inp" name="company" placeholder="Компанія"><input class="inp" name="location" placeholder="Локація"></div>
+    <textarea class="inp" name="description" placeholder="Опис (вставити з сайту)" style="min-height:140px"></textarea>
+    <div class="p-row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-close>Скасувати</button><button class="btn">Додати</button></div>
+  </form>
+</dialog>
+
+<dialog id="dBase">
+  <h3 class="h">Базове CV і відповіді</h3>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div class="tabs" style="padding:0" id="baseTabs"></div>
+    <textarea class="inp" id="baseText"></textarea>
+    <div class="p-row" style="justify-content:flex-end"><button class="btn ghost" data-close>Закрити</button><button class="btn" id="baseSave">Зберегти</button></div>
+  </div>
+</dialog>
+
+<dialog id="dCalc">
+  <h3 class="h">Калькулятор офера</h3>
+  <div class="p-row" style="margin:0 0 10px">
+    <input class="inp" id="gross" type="number" min="0" step="500" value="16000" style="width:160px">
+    <span class="c-sub" style="margin:0">PLN brutto / міс</span>
+  </div>
+  <div class="p-row" style="margin:0 0 6px" id="presets"></div>
+  <div id="calcOut"></div>
+  <div class="c-sub" style="margin-top:10px">Орієнтовно. Курс 1 USD = 3.65 PLN.</div>
+  <div class="p-row" style="justify-content:flex-end"><button class="btn ghost" data-close>Закрити</button></div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const COLS = [
+  ['new', 'Нові'], ['applied', 'Подала'], ['recruiter', 'Рекрутер'],
+  ['tech', 'Тех. етап'], ['offer', 'Офер'], ['rejected', 'Відмова'],
+];
+const STATUS_LABEL = Object.fromEntries([...COLS, ['hidden', 'Архів']]);
+const TABS = [
+  ['overview', 'Огляд'], ['cv_en', 'CV EN'], ['cv_pl', 'CV PL'], ['cover_letter', 'Лист'],
+  ['form_answers', 'Форми'], ['interview_prep', 'Підготовка'],
+];
+const DEFAULT_ANSWERS = [
+  'Expected salary: from $2,200 net / month',
+  'Notice period / start date: available immediately',
+  'Contract: UoP or umowa zlecenie preferred',
+  'Location: Warsaw (hybrid ok) or remote',
+  'Languages: Ukrainian (native), English B2+, Polish B2+',
+].join('\n');
+const PREP_TEMPLATE = [
+  'Про компанію: продукт, аудиторія, модель монетизації',
+  'Мій кейс з цифрами під цю роль',
+  'Гіпотеза росту для їхнього продукту',
+  'Питання до них (3)',
+  'Зарплата: від $2,200',
+].map((s) => '• ' + s).join('\n');
+
+let data = [];
+let tier = '';
+let query = '';
+let current = null;
+let currentTab = 'overview';
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = (u) => (/^https?:\/\//i.test(u || '') ? u : '#');
+
+async function api(path, opts = {}) {
+  const res = await fetch('/api' + path, { headers: { 'content-type': 'application/json' }, ...opts });
+  if (res.status === 401) { location.reload(); throw new Error('auth'); }
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.status);
+  return res.json();
+}
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1800);
+}
+
+function tierSticker(t) {
+  if (t === 'A') return '<span class="stk s-top"><span class="bar"></span>Tier A</span>';
+  if (t === 'B') return '<span class="stk s-ok"><span class="bar"></span>Tier B</span>';
+  return '';
+}
+function agencySticker(f) {
+  if (f === 'against') return '<span class="stk s-grey"><span class="bar"></span>Агенція: проти</span>';
+  if (f === 'ok') return '<span class="stk s-ok"><span class="bar"></span>Агенція: ок</span>';
+  return '';
+}
+function ring(score) {
+  if (!score) return '<div class="ring" style="background:#E6E6EE"><i>—</i></div>';
+  return `<div class="ring" style="background:conic-gradient(var(--on) ${score * 3.6}deg,#E6E6EE 0)"><i>${score}</i></div>`;
+}
+
+function render() {
+  const now = new Date();
+  $('#today').textContent = now.toLocaleDateString('uk-UA', { weekday: 'long', day: 'numeric', month: 'long' });
+  const fresh = data.filter((v) => v.status === 'new').length;
+  $('#greet').innerHTML = fresh ? `Привіт! <span class="oval">${fresh} нових</span>` : 'Привіт!';
+
+  const q = query.toLowerCase();
+  const list = data.filter((v) => (!tier || v.tier === tier) && (!q || `${v.title} ${v.company ?? ''}`.toLowerCase().includes(q)));
+  $('#board').innerHTML = COLS.map(([key, label]) => {
+    const items = list.filter((v) => v.status === key);
+    return `<section class="col" data-status="${key}">
+      <div class="col-h"><span>${label}</span><span class="n">${items.length}</span></div>
+      <div class="cards">${items.map(card).join('') || '<div class="empty">Перетягни сюди</div>'}</div>
+    </section>`;
+  }).join('');
+}
+
+function card(v) {
+  const sub = [v.company, v.location].filter(Boolean).map(esc).join(' · ');
+  const drafts = (v.draft_kinds || '').split(',').filter(Boolean);
+  return `<article class="card" draggable="true" data-id="${esc(v.id)}">
+    <div class="c-top"><div><div class="c-title">${esc(v.title)}</div>${sub ? `<div class="c-sub">${sub}</div>` : ''}</div>${ring(v.score)}</div>
+    <div class="c-meta">${tierSticker(v.tier)}${agencySticker(v.agency_flag)}<span class="badge">${esc(v.source)}</span>${drafts.includes('cv_en') || drafts.includes('cv_pl') ? '<span class="badge">CV ✓</span>' : ''}</div>
+    ${v.next_step ? `<div class="c-next">→ ${esc(v.next_step)}</div>` : ''}
+  </article>`;
+}
+
+async function load() {
+  data = await api('/vacancies');
+  render();
+}
+
+async function setStatus(id, status) {
+  const v = data.find((x) => x.id === id);
+  if (!v || v.status === status) return;
+  const prev = v.status; v.status = status; render();
+  try { await api('/vacancies/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ status }) }); toast(STATUS_LABEL[status]); }
+  catch (e) { v.status = prev; render(); toast('Не вдалося зберегти'); }
+}
+
+// Drag & drop between columns
+const board = $('#board');
+board.addEventListener('dragstart', (e) => { const c = e.target.closest('.card'); if (!c) return; e.dataTransfer.setData('text/plain', c.dataset.id); c.classList.add('drag'); });
+board.addEventListener('dragend', (e) => e.target.closest('.card')?.classList.remove('drag'));
+board.addEventListener('dragover', (e) => { const col = e.target.closest('.col'); if (!col) return; e.preventDefault(); document.querySelectorAll('.col.over').forEach((c) => c !== col && c.classList.remove('over')); col.classList.add('over'); });
+board.addEventListener('dragleave', (e) => { const col = e.target.closest('.col'); if (col && !col.contains(e.relatedTarget)) col.classList.remove('over'); });
+board.addEventListener('drop', (e) => { const col = e.target.closest('.col'); if (!col) return; e.preventDefault(); col.classList.remove('over'); setStatus(e.dataTransfer.getData('text/plain'), col.dataset.status); });
+board.addEventListener('click', (e) => { const c = e.target.closest('.card'); if (c) openPanel(c.dataset.id); });
+
+// Filters
+document.querySelectorAll('[data-tier]').forEach((b) => b.addEventListener('click', () => {
+  tier = b.dataset.tier; document.querySelectorAll('[data-tier]').forEach((x) => x.classList.toggle('on', x === b)); render();
+}));
+$('#q').addEventListener('input', (e) => { query = e.target.value; render(); });
+
+// Panel
+$('#pStatus').innerHTML = Object.entries(STATUS_LABEL).map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
+$('#pStatus').addEventListener('change', (e) => { setStatus(current.id, e.target.value); current.status = e.target.value; });
+$('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="tab" data-tab="${k}">${l}</button>`).join('');
+$('#tabs').addEventListener('click', (e) => { const t = e.target.closest('.tab'); if (t) showTab(t.dataset.tab); });
+$('#pClose').addEventListener('click', closePanel);
+$('#scrim').addEventListener('click', closePanel);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePanel(); });
+
+async function openPanel(id) {
+  current = await api('/vacancies/' + encodeURIComponent(id));
+  current.draftMap = Object.fromEntries((current.drafts || []).map((d) => [d.kind, d.body]));
+  $('#pSource').textContent = `${current.source} · ${(current.collected_at || '').slice(0, 10)}`;
+  $('#pTitle').textContent = current.title;
+  $('#pSub').textContent = [current.company, current.location, current.salary].filter(Boolean).join(' · ');
+  $('#pLink').href = safeUrl(current.url);
+  $('#pStatus').value = current.status;
+  $('#pStk').innerHTML = tierSticker(current.tier) + agencySticker(current.agency_flag);
+  $('#panel').classList.add('on'); $('#scrim').classList.add('on'); $('#panel').setAttribute('aria-hidden', 'false');
+  showTab('overview');
+}
+function closePanel() {
+  $('#panel').classList.remove('on'); $('#scrim').classList.remove('on'); $('#panel').setAttribute('aria-hidden', 'true'); current = null;
+}
+
+async function showTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.dataset.tab === tab));
+  const body = $('#pBody');
+  if (tab === 'overview') {
+    let reasons = []; try { reasons = JSON.parse(current.reasons || '[]'); } catch {}
+    body.innerHTML = `
+      <div><div class="lbl">Чому підходить</div><ul class="reasons">${reasons.map((r) => `<li>${esc(r)}</li>`).join('') || '<li>—</li>'}</ul></div>
+      <div><div class="lbl">Наступний крок</div><input class="inp" id="fNext" placeholder="Напр.: фоллоуап у пʼятницю" value="${esc(current.next_step)}"></div>
+      <div><div class="lbl">Нотатки</div><textarea class="inp" id="fNote" style="min-height:110px">${esc(current.note)}</textarea></div>
+      <div class="p-row" style="margin:0"><button class="btn" id="fSave">Зберегти</button><button class="btn ghost" id="fHide">В архів</button></div>
+      ${current.description ? `<div><div class="lbl">Опис</div><div class="desc">${esc(current.description)}</div></div>` : ''}`;
+    $('#fSave').onclick = async () => {
+      const next_step = $('#fNext').value, note = $('#fNote').value;
+      await api('/vacancies/' + encodeURIComponent(current.id), { method: 'PATCH', body: JSON.stringify({ next_step, note }) });
+      Object.assign(current, { next_step, note });
+      const v = data.find((x) => x.id === current.id); if (v) { v.next_step = next_step; v.note = note; render(); }
+      toast('Збережено');
+    };
+    $('#fHide').onclick = async () => { await setStatus(current.id, 'hidden'); data = data.filter((x) => x.id !== current.id); render(); closePanel(); };
+    return;
+  }
+  const isCv = tab === 'cv_en' || tab === 'cv_pl';
+  let text = current.draftMap[tab] ?? '';
+  if (!text && tab === 'form_answers') text = (await api('/settings/form_answers')).value || DEFAULT_ANSWERS;
+  if (!text && tab === 'interview_prep') text = PREP_TEMPLATE;
+  const hint = {
+    cv_en: 'CV під цю вакансію. Без CRO і відсотків A/B.',
+    cv_pl: 'CV po polsku pod tę ofertę.',
+    cover_letter: 'Цифри → гіпотеза (Tier A) → чому продукт → завершення.',
+    form_answers: 'Стандартні відповіді для форм.',
+    interview_prep: 'План підготовки.',
+  }[tab];
+  body.innerHTML = `
+    <div class="c-sub" style="margin:0">${hint}</div>
+    <textarea class="inp" id="dText" style="min-height:52vh" placeholder="${isCv ? 'Порожньо. Натисни «Взяти базове» і адаптуй під вакансію.' : ''}">${esc(text)}</textarea>
+    <div class="p-row" style="margin:0">
+      <button class="btn" id="dSave">Зберегти</button>
+      <button class="btn ghost" id="dCopy">Копіювати</button>
+      ${isCv ? '<button class="btn ghost" id="dBase">Взяти базове</button>' : ''}
+    </div>`;
+  $('#dSave').onclick = async () => {
+    const value = $('#dText').value;
+    await api(`/vacancies/${encodeURIComponent(current.id)}/drafts/${tab}`, { method: 'PUT', body: JSON.stringify({ body: value }) });
+    current.draftMap[tab] = value;
+    const v = data.find((x) => x.id === current.id);
+    if (v && !(v.draft_kinds || '').includes(tab)) { v.draft_kinds = [v.draft_kinds, tab].filter(Boolean).join(','); render(); }
+    toast('Збережено');
+  };
+  $('#dCopy').onclick = async () => { await navigator.clipboard.writeText($('#dText').value); toast('Скопійовано'); };
+  if (isCv) $('#dBase').onclick = async () => {
+    const base = (await api('/settings/base_' + tab)).value;
+    if (!base) return toast('Спершу додай базове CV');
+    $('#dText').value = base;
+  };
+}
+
+// Dialogs
+document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
+document.addEventListener('click', (e) => { if (!e.target.closest('#more')) $('#more').open = false; });
+document.querySelectorAll('.menu button').forEach((b) => b.addEventListener('click', () => { $('#more').open = false; }));
+$('#bAdd').onclick = () => $('#dAdd').showModal();
+$('#fAdd').onsubmit = async (e) => {
+  e.preventDefault();
+  const body = Object.fromEntries(new FormData(e.target));
+  try { await api('/vacancies', { method: 'POST', body: JSON.stringify(body) }); e.target.reset(); $('#dAdd').close(); await load(); toast('Додано'); }
+  catch (err) { toast(String(err.message)); }
+};
+$('#bCollect').onclick = async (e) => {
+  e.target.disabled = true; e.target.textContent = 'Шукаю…';
+  try { const r = await api('/collect', { method: 'POST' }); await load(); toast(r.added ? `+${r.added} нових` : 'Нових немає'); }
+  catch { toast('Не вдалося оновити'); }
+  e.target.disabled = false; e.target.textContent = 'Оновити';
+};
+
+const BASE = [['base_cv_en', 'CV EN'], ['base_cv_pl', 'CV PL'], ['form_answers', 'Відповіді']];
+let baseKey = 'base_cv_en';
+$('#baseTabs').innerHTML = BASE.map(([k, l]) => `<button class="tab" data-k="${k}">${l}</button>`).join('');
+async function showBase(k) {
+  baseKey = k;
+  document.querySelectorAll('#baseTabs .tab').forEach((t) => t.classList.toggle('on', t.dataset.k === k));
+  const v = (await api('/settings/' + k)).value;
+  $('#baseText').value = v || (k === 'form_answers' ? DEFAULT_ANSWERS : '');
+  $('#baseText').placeholder = k === 'form_answers' ? '' : 'Встав сюди текст свого CV';
+}
+$('#baseTabs').addEventListener('click', (e) => { const t = e.target.closest('.tab'); if (t) showBase(t.dataset.k); });
+$('#bBase').onclick = () => { $('#dBase').showModal(); showBase(baseKey); };
+$('#baseSave').onclick = async () => { await api('/settings/' + baseKey, { method: 'PUT', body: JSON.stringify({ value: $('#baseText').value }) }); toast('Збережено'); };
+
+// Offer calculator (approximate netto, same coefficients as the prototype)
+const fmt = (n) => Math.round(n).toLocaleString('uk-UA');
+function calc() {
+  const g = Number($('#gross').value) || 0;
+  const rows = [['UoP', g * 0.71], ['Umowa zlecenie', g * 0.73], ['B2B (ryczałt + ZUS)', g * 0.88 - 1900]];
+  $('#calcOut').innerHTML = rows.map(([l, n]) => `<div class="calc-row"><span>${l}</span><span><b>${fmt(n)}</b> PLN · $${fmt(n / 3.65)}</span></div>`).join('');
+}
+$('#presets').innerHTML = [15000, 16000, 17000].map((p) => `<button class="chip" data-p="${p}">${p / 1000}k</button>`).join('');
+$('#presets').onclick = (e) => { const b = e.target.closest('[data-p]'); if (b) { $('#gross').value = b.dataset.p; calc(); } };
+$('#gross').oninput = calc;
+$('#bCalc').onclick = () => { calc(); $('#dCalc').showModal(); };
+
+load().catch(() => toast('Не вдалося завантажити'));
+</script>
+</body>
+</html>

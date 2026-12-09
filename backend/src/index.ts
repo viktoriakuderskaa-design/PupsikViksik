@@ -2,6 +2,19 @@ import type { Env } from './types.ts';
 import { sources } from './sources/index.ts';
 import { score, agencyFlag } from './score.ts';
 import { sendTelegram, digest } from './telegram.ts';
+import { isAuthed, login, logout } from './auth.ts';
+import { handleApi } from './api.ts';
+import boardHtml from './board.html';
+import loginHtml from './login.html';
+
+const html = (body: string) => new Response(body, {
+  headers: {
+    'content-type': 'text/html; charset=utf-8',
+    'cache-control': 'no-store',
+    'x-frame-options': 'DENY',
+    'referrer-policy': 'no-referrer',
+  },
+});
 
 async function collect(env: Env) {
   let added = 0;
@@ -57,18 +70,23 @@ export default {
 
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
-    // The cabinet lives on Pages behind Cloudflare Access; this API is meant to be protected the same way.
-    if (url.pathname === '/api/vacancies') {
-      const { results } = await env.DB.prepare(
-        `SELECT * FROM vacancies WHERE status != 'hidden' ORDER BY score DESC, collected_at DESC LIMIT 200`,
-      ).all();
-      return Response.json(results);
-    }
+
     if (url.pathname === '/telegram' && req.method === 'POST') {
-      if (req.headers.get('x-telegram-bot-api-secret-token') !== env.TELEGRAM_WEBHOOK_SECRET) return new Response('forbidden', { status: 403 });
-      // Commands (/today, /week) come next.
-      return new Response('ok');
+      if (!env.TELEGRAM_WEBHOOK_SECRET || req.headers.get('x-telegram-bot-api-secret-token') !== env.TELEGRAM_WEBHOOK_SECRET) {
+        return new Response('forbidden', { status: 403 });
+      }
+      return new Response('ok'); // bot commands come next
     }
+
+    if (url.pathname === '/login' && req.method === 'POST') return login(req, env);
+    if (url.pathname === '/logout' && req.method === 'POST') return logout();
+
+    const authed = await isAuthed(req, env);
+    if (url.pathname.startsWith('/api/')) {
+      if (!authed) return Response.json({ error: 'unauthorized' }, { status: 401 });
+      return handleApi(req, env, url.pathname, () => collect(env));
+    }
+    if (url.pathname === '/') return html(authed ? boardHtml : loginHtml);
     return new Response('not found', { status: 404 });
   },
 };

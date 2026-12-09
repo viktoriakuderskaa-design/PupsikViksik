@@ -1,0 +1,108 @@
+import type { Env } from './types.ts';
+import { score, agencyFlag } from './score.ts';
+
+export const STATUSES = ['new', 'applied', 'recruiter', 'tech', 'offer', 'rejected', 'hidden'] as const;
+export const DRAFT_KINDS = ['cv_en', 'cv_pl', 'cover_letter', 'form_answers', 'interview_prep'] as const;
+
+const SETTING_KEYS = ['base_cv_en', 'base_cv_pl', 'form_answers'];
+
+const bad = (msg: string, status = 400) => Response.json({ error: msg }, { status });
+
+export async function handleApi(req: Request, env: Env, path: string, collect: () => Promise<number>): Promise<Response> {
+  const parts = path.split('/').filter(Boolean).slice(1).map(decodeURIComponent); // drop "api"
+
+  // GET /api/vacancies
+  if (parts.length === 1 && parts[0] === 'vacancies' && req.method === 'GET') {
+    const { results } = await env.DB.prepare(
+      `SELECT v.id, v.source, v.url, v.title, v.company, v.location, v.remote, v.salary, v.score, v.tier, v.reasons,
+              v.agency_flag, v.status, v.collected_at, a.next_step, a.note, a.applied_at, a.updated_at,
+              (SELECT group_concat(kind) FROM drafts d WHERE d.vacancy_id = v.id) AS draft_kinds
+       FROM vacancies v LEFT JOIN applications a ON a.vacancy_id = v.id
+       WHERE v.status != 'hidden' ORDER BY v.score DESC, v.collected_at DESC LIMIT 500`,
+    ).all();
+    return Response.json(results);
+  }
+
+  // POST /api/vacancies  (manual add, e.g. from LinkedIn)
+  if (parts.length === 1 && parts[0] === 'vacancies' && req.method === 'POST') {
+    const b = await req.json<{ url?: string; title?: string; company?: string; location?: string; description?: string }>();
+    if (!b.url || !b.title) return bad('url і title обовʼязкові');
+    const raw = { source: 'manual', externalId: b.url, url: b.url, title: b.title, company: b.company, location: b.location, description: b.description };
+    const s = score(raw);
+    const id = `manual:${b.url}`;
+    await env.DB.prepare(
+      `INSERT OR IGNORE INTO vacancies (id, source, url, title, company, location, description, score, tier, reasons, agency_flag)
+       VALUES (?1, 'manual', ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)`,
+    ).bind(id, b.url, b.title, b.company ?? null, b.location ?? null, b.description ?? null, s.score, s.tier ?? 'B',
+      JSON.stringify(s.excluded ? [`увага: ${s.excluded}`, ...s.reasons] : s.reasons), agencyFlag(raw)).run();
+    return Response.json({ id });
+  }
+
+  // GET/PUT /api/settings/:key  (base CVs, standard answers)
+  if (parts[0] === 'settings' && parts[1]) {
+    if (!SETTING_KEYS.includes(parts[1])) return bad('bad key');
+    if (req.method === 'GET') {
+      const r = await env.DB.prepare('SELECT value FROM settings WHERE key = ?').bind(parts[1]).first<{ value: string }>();
+      return Response.json({ value: r?.value ?? '' });
+    }
+    if (req.method === 'PUT') {
+      const b = await req.json<{ value?: string }>();
+      await env.DB.prepare(
+        `INSERT INTO settings (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')`,
+      ).bind(parts[1], b.value ?? '').run();
+      return Response.json({ ok: true });
+    }
+  }
+
+  // POST /api/collect
+  if (parts.length === 1 && parts[0] === 'collect' && req.method === 'POST') {
+    return Response.json({ added: await collect() });
+  }
+
+  if (parts[0] !== 'vacancies' || !parts[1]) return bad('not found', 404);
+  const id = parts[1];
+
+  // GET /api/vacancies/:id
+  if (parts.length === 2 && req.method === 'GET') {
+    const v = await env.DB.prepare(
+      `SELECT v.*, a.next_step, a.note, a.applied_at FROM vacancies v LEFT JOIN applications a ON a.vacancy_id = v.id WHERE v.id = ?`,
+    ).bind(id).first();
+    if (!v) return bad('not found', 404);
+    const { results } = await env.DB.prepare('SELECT kind, body, created_at FROM drafts WHERE vacancy_id = ?').bind(id).all();
+    return Response.json({ ...v, drafts: results });
+  }
+
+  // PATCH /api/vacancies/:id  {status?, note?, next_step?}
+  if (parts.length === 2 && req.method === 'PATCH') {
+    const b = await req.json<{ status?: string; note?: string; next_step?: string }>();
+    const stmts: D1PreparedStatement[] = [];
+    if (b.status !== undefined) {
+      if (!(STATUSES as readonly string[]).includes(b.status)) return bad('bad status');
+      stmts.push(env.DB.prepare('UPDATE vacancies SET status = ? WHERE id = ?').bind(b.status, id));
+    }
+    stmts.push(env.DB.prepare(
+      `INSERT INTO applications (vacancy_id, applied_at, next_step, note, updated_at)
+       VALUES (?1, CASE WHEN ?2 = 'applied' THEN datetime('now') END, ?3, ?4, datetime('now'))
+       ON CONFLICT(vacancy_id) DO UPDATE SET
+         applied_at = COALESCE(applications.applied_at, CASE WHEN ?2 = 'applied' THEN datetime('now') END),
+         next_step = COALESCE(?3, applications.next_step),
+         note = COALESCE(?4, applications.note),
+         updated_at = datetime('now')`,
+    ).bind(id, b.status ?? null, b.next_step ?? null, b.note ?? null));
+    await env.DB.batch(stmts);
+    return Response.json({ ok: true });
+  }
+
+  // PUT /api/vacancies/:id/drafts/:kind  {body}
+  if (parts.length === 4 && parts[2] === 'drafts' && req.method === 'PUT') {
+    if (!(DRAFT_KINDS as readonly string[]).includes(parts[3])) return bad('bad kind');
+    const b = await req.json<{ body?: string }>();
+    await env.DB.prepare(
+      `INSERT INTO drafts (vacancy_id, kind, body) VALUES (?1, ?2, ?3)
+       ON CONFLICT(vacancy_id, kind) DO UPDATE SET body = excluded.body, created_at = datetime('now')`,
+    ).bind(id, parts[3], b.body ?? '').run();
+    return Response.json({ ok: true });
+  }
+
+  return bad('not found', 404);
+}

@@ -12,6 +12,16 @@ npm run db:migrate                      # створює таблиці в D1
 npm run deploy                          # викладає Worker з розкладом
 ```
 
+## Дошка (онлайн-канбан)
+Адреса: https://offer.thenose.workers.dev (вхід за паролем).
+Після `git pull` один раз:
+```bash
+npm run db:migrate                      # нова таблиця settings (базове CV, відповіді)
+npx wrangler secret put BOARD_PASSWORD  # придумати пароль; вводиться в терміналі, не в чат
+npm run deploy
+```
+Змінити пароль: ще раз `npx wrangler secret put BOARD_PASSWORD` (усі сесії розлогіняться).
+
 ## Перевірка
 ```bash
 npm test                                # тести оцінки збігу
