@@ -8,6 +8,8 @@ export const profile = {
     // Polish titles (Pracuj, JustJoin, NoFluff)
     'marketingu produktowego', 'marketing produktowy', 'product marketing specialist', 'specjalista ds. marketingu', 'specjalistka ds. marketingu', 'growth', 'retencj', 'monetyzacj',
   ],
+  // Plain marketing titles (we search Pracuj for "marketing manager" in Warsaw): a weaker match than PMM/Growth.
+  generalRoles: ['marketing manager', 'marketing specialist', 'digital marketing', 'brand manager', 'menedżer marketingu', 'manager ds. marketingu', 'маркетолог', 'маркетинг-менеджер', 'marketing executive'],
   niches: [
     'subscription', 'web2app', 'mobile app', 'b2c', 'edtech', 'education', 'wellness',
     'health', 'fitness', 'meditation', 'igaming', 'gamedev', 'games', 'gaming',
