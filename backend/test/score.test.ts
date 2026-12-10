@@ -65,3 +65,9 @@ test('iGaming CRM retention, other-market GEO and other required languages are e
   assert.equal(score(v('Growth Manager', 'B2C app. Fluent German is a must.', 'Remote')).excluded, 'потрібна інша мова');
   assert.ok(!score(v('Growth Manager', 'B2C subscription app. Fluent English and Polish.', 'Warsaw')).excluded);
 });
+
+test('Plain Marketing Manager in Warsaw at mid level gets Tier B, not hidden', () => {
+  const s = score({ source: 'nofluff', externalId: 'm1', url: 'u', title: 'Marketing Manager (Mid)', location: 'Warszawa', remote: false, description: 'marketing' });
+  assert.equal(s.tier, 'B');
+  assert.ok(s.reasons.includes('роль: маркетинг'));
+});
