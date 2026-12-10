@@ -161,7 +161,6 @@ dialog::backdrop{background:rgba(17,17,17,.18)}
 const S = {
   screen: 'vac', tier: 'all', off: {}, sel: null, doc: 'cover', netTab: 'li', gross: 16000, u26: localStorage.getItem('u26') === '1', student: localStorage.getItem('student') === '1',
   vacs: [], cur: null, net: { people: [], today: 0 }, profile: null,
-  done: JSON.parse(localStorage.getItem('plan_done') || '{}'),
 };
 const COLS = [['new', 'Нова', ''], ['applied', 'Подала', ''], ['recruiter', 'Рекрутер', ''], ['tech', 'Тех. етап', ''], ['offer', 'Офер', 'o'], ['rejected', 'Відмова', 'x']];
 const NET_LIMIT = 15;
@@ -254,10 +253,10 @@ function vacScreen() {
       <div class="row" style="justify-content:space-between"><div class="h" style="font-size:24px">План на сьогодні</div><span style="font-size:14px;font-weight:600">${plan.filter(isDone).length} / ${plan.length}</span></div>
       <div class="plan">${plan.map((p, i) => {
         const num = `<span class="num" style="font-size:20px">${String(i + 1).padStart(2, '0')}.</span>`;
-        if (p.own && S.editTask === p.id) return `<form class="pitem" data-tedit="${esc(p.id)}">${num}<input class="inp" name="text" value="${esc(p.text)}" maxlength="140" required style="flex:1;padding:8px 12px"><button class="btn pri" type="submit" style="padding:8px 12px">OK</button></form>`;
+        if (S.editTask === p.id) return `<form class="pitem" data-tedit="${esc(p.id)}" style="grid-column:1/-1">${num}<input class="inp" name="text" value="${esc(p.text)}" maxlength="140" required style="flex:1;padding:8px 12px"><button class="btn pri" type="submit" style="padding:8px 12px">OK</button></form>`;
         const item = `<button class="pitem ${isDone(p) ? 'done' : ''}" data-plan="${esc(p.id)}">${num}<span class="pbox">${isDone(p) ? '✓' : ''}</span><span style="line-height:1.35">${esc(p.text)}</span></button>`;
         return p.own ? `<div class="pwrap">${item}<span class="pact"><button data-tup="${esc(p.id)}" aria-label="Вище" title="Вище">↑</button><button data-tedit-open="${esc(p.id)}" aria-label="Редагувати" title="Редагувати">✎</button><button data-tdel="${esc(p.id)}" aria-label="Видалити" title="Видалити">×</button></span></div>`
-          : `<div class="pwrap">${item}<span class="pact"><button data-pdel="${esc(p.id)}" aria-label="Прибрати з плану" title="Прибрати з плану">×</button></span></div>`;
+          : `<div class="pwrap">${item}<span class="pact"><button data-tedit-open="${esc(p.id)}" aria-label="Редагувати" title="Редагувати">✎</button><button data-pdel="${esc(p.id)}" aria-label="Прибрати з плану" title="Прибрати з плану">×</button></span></div>`;
       }).join('')}</div>
       <form class="row" id="fTask" style="gap:8px"><input class="inp" name="text" required maxlength="140" placeholder="Свій пункт на сьогодні" style="flex:1 1 240px"><button class="btn pri" type="submit">+ Додати</button></form>
     </div>` : ''}
@@ -304,8 +303,9 @@ function planItems() {
     if (p) items.push({ id: 'li:' + day, text: `LinkedIn: написати ${p.name}${p.role || p.company ? ` (${[p.role, p.company].filter(Boolean).join(', ')})` : ''}` });
     else if (co) items.push({ id: 'li:' + day, text: `LinkedIn: знайти PMM або Growth у ${co} і написати` });
   }
-  const hidden = S.hidden?.day === ymd(new Date()) ? S.hidden.ids : [];
-  return items.filter((p) => !hidden.includes(p.id)).slice(0, auto + 4);
+  const st = dayState(), texts = st.texts || {};
+  return items.filter((p) => !st.ids.includes(p.id)).slice(0, auto + 4)
+    .map((p) => texts[p.id] ? { ...p, text: texts[p.id] } : p);
 }
 function vcard(v) {
   const why = reasons(v).join(' · ');
@@ -700,19 +700,23 @@ function bind() {
   main.querySelectorAll('[data-plan]').forEach((b) => (b.onclick = () => {
     const id = b.dataset.plan;
     if (id.startsWith('task:')) return saveTasks((S.tasks || []).map((t) => 'task:' + t.id === id ? { ...t, done: !t.done } : t));
-    S.done[id] = !S.done[id]; localStorage.setItem('plan_done', JSON.stringify(S.done)); render();
+    const done = dayState().done || [];
+    saveDay({ done: done.includes(id) ? done.filter((x) => x !== id) : [...done, id] });
   }));
   const tid = (pid) => pid.slice(5);
   main.querySelectorAll('[data-tedit-open]').forEach((b) => (b.onclick = () => { S.editTask = b.dataset.teditOpen; render(); const i = main.querySelector('[data-tedit] input'); if (i) { i.focus(); i.select(); } }));
   main.querySelectorAll('[data-tedit]').forEach((f) => {
-    f.onsubmit = (e) => { e.preventDefault(); const text = new FormData(f).get('text').trim(); const id = tid(f.dataset.tedit); S.editTask = null; if (text) saveTasks(S.tasks.map((t) => t.id === id ? { ...t, text } : t)); else render(); };
+    f.onsubmit = (e) => { e.preventDefault(); const text = new FormData(f).get('text').trim(); const pid = f.dataset.tedit; S.editTask = null;
+      if (!text) return render();
+      // Auto items keep their text change for today only (settings 'plan_hidden'.texts).
+      if (pid.startsWith('task:')) { const id = tid(pid); saveTasks(S.tasks.map((t) => t.id === id ? { ...t, text } : t)); }
+      else saveDay({ texts: { ...(dayState().texts || {}), [pid]: text } });
+    };
     f.onkeydown = (e) => { if (e.key === 'Escape') { S.editTask = null; render(); } };
   });
   main.querySelectorAll('[data-pdel]').forEach((b) => (b.onclick = () => {
-    // Auto item removed from today's plan only (settings 'plan_hidden': {day, ids}).
-    const day = ymd(new Date()), cur = S.hidden?.day === day ? S.hidden.ids : [];
-    const prev = S.hidden; S.hidden = { day, ids: [...cur, b.dataset.pdel] }; render();
-    put('/settings/plan_hidden', { value: JSON.stringify(S.hidden) }).catch(() => { S.hidden = prev; render(); toast('Не вдалося зберегти'); });
+    // Auto item removed from today's plan only.
+    saveDay({ ids: [...dayState().ids, b.dataset.pdel] });
   }));
   main.querySelectorAll('[data-tdel]').forEach((b) => (b.onclick = () => { const id = tid(b.dataset.tdel); saveTasks(S.tasks.filter((t) => t.id !== id)); }));
   main.querySelectorAll('[data-tup]').forEach((b) => (b.onclick = () => {
@@ -815,7 +819,14 @@ $('#fPerson').onsubmit = async (e) => {
   catch (err) { toast(String(err.message)); }
 };
 
-const isDone = (p) => p.own ? !!(S.tasks || []).find((t) => 'task:' + t.id === p.id)?.done : !!S.done[p.id];
+const isDone = (p) => p.own ? !!(S.tasks || []).find((t) => 'task:' + t.id === p.id)?.done : (dayState().done || []).includes(p.id);
+// Today's changes to auto items, synced phone/desktop (settings 'plan_hidden': {day, ids, texts, done}).
+// A new day starts clean, so the morning plan never overwrites today's edits.
+const dayState = () => S.hidden?.day === ymd(new Date()) ? { ids: [], ...S.hidden } : { day: ymd(new Date()), ids: [] };
+async function saveDay(patch) {
+  const prev = S.hidden; S.hidden = { ...dayState(), ...patch }; render();
+  try { await put('/settings/plan_hidden', { value: JSON.stringify(S.hidden) }); } catch { S.hidden = prev; render(); toast('Не вдалося зберегти'); }
+}
 async function saveTasks(list) {
   // Keep two weeks of history at most.
   const cutoff = ymd(new Date(Date.now() - 14 * 864e5));
