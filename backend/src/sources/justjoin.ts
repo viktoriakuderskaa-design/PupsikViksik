@@ -1,8 +1,9 @@
 import type { RawVacancy } from '../types.ts';
 import { findObjects, str, UA, KEYWORDS } from './walk.ts';
 
-// JustJoin.it public listing API (used by its own web app). Verified only via the runs table after deploy.
-const BASE = 'https://api.justjoin.it/v2/user-panel/offers';
+// JustJoin.it public listing API (used by its own web app). The old /offers path answers 404 now;
+// the web app pages with /offers/by-cursor. We try that first and keep the old one as a fallback.
+const BASES = ['https://api.justjoin.it/v2/user-panel/offers/by-cursor', 'https://api.justjoin.it/v2/user-panel/offers'];
 
 export function parseJustJoin(json: unknown): RawVacancy[] {
   const offers = findObjects(json, (o) => typeof o.title === 'string' && typeof o.slug === 'string');
@@ -24,11 +25,18 @@ export function parseJustJoin(json: unknown): RawVacancy[] {
 
 export async function collectJustJoin(): Promise<RawVacancy[]> {
   const out = new Map<string, RawVacancy>();
+  const errors: string[] = [];
   for (const kw of KEYWORDS.slice(0, 5)) {
-    const url = `${BASE}?keyword=${encodeURIComponent(kw)}&perPage=100&orderBy=DESC&sortBy=published`;
-    const res = await fetch(url, { headers: { ...UA, accept: 'application/json', version: '2' } });
-    if (!res.ok) throw new Error(`JustJoin ${res.status}`);
-    for (const v of parseJustJoin(await res.json())) out.set(v.externalId, v);
+    const q = `keyword=${encodeURIComponent(kw)}&from=0&itemsCount=100&perPage=100&orderBy=DESC&sortBy=published`;
+    let ok = false;
+    for (const base of BASES) {
+      const res = await fetch(`${base}?${q}`, { headers: { ...UA, accept: 'application/json', version: '2' } });
+      if (!res.ok) { errors.push(`${res.status}`); continue; }
+      for (const v of parseJustJoin(await res.json())) out.set(v.externalId, v);
+      ok = true;
+      break;
+    }
+    if (!ok && !out.size) throw new Error(`JustJoin ${[...new Set(errors)].join('/')}`);
   }
   return [...out.values()];
 }

@@ -28,6 +28,7 @@ export function score(v: RawVacancy): Scored {
 
   const roles = has(title, profile.roles);
   if (roles.length) { s += 40; reasons.push(`роль: ${roles[0]}`); }
+  else if (has(title, profile.generalRoles).length) { s += 25; reasons.push('роль: маркетинг'); }
   else if (has(text, profile.roles).length) { s += 15; reasons.push('роль згадана в описі'); }
 
   const niches = has(text, profile.niches);

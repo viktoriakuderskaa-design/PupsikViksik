@@ -1,5 +1,6 @@
 import type { Env } from './types.ts';
 import { sources } from './sources/index.ts';
+import { UA } from './sources/walk.ts';
 import { score, agencyFlag, isoDate, companyFromTitle } from './score.ts';
 import { sendTelegram, digest } from './telegram.ts';
 import { isAuthed, login, logout } from './auth.ts';
@@ -27,9 +28,12 @@ async function collect(env: Env) {
     try {
       const found = await run();
       let n = 0;
+      // Where the found vacancies went, so a run with 0 new can be explained.
+      const note = { dupes: 0, low: 0, excluded: {} as Record<string, number>, lowSample: [] as string[] };
       for (const v of found) {
         const s = score(v);
-        if (s.excluded || !s.tier) continue;
+        if (s.excluded) { note.excluded[s.excluded] = (note.excluded[s.excluded] ?? 0) + 1; continue; }
+        if (!s.tier) { note.low += 1; if (note.lowSample.length < 12) note.lowSample.push(`${s.score} ${v.title}`); continue; }
         const r = await env.DB.prepare(
           `INSERT OR IGNORE INTO vacancies (id, source, url, title, company, location, remote, salary, description, published_at, score, tier, reasons, agency_flag)
            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)`,
@@ -41,10 +45,10 @@ async function collect(env: Env) {
           // New vacancy: prepare CVs tailored to it right away (keeps nothing she edited).
           await tailorDrafts(env, `${v.source}:${v.externalId}`, { title: v.title, description: v.description ?? null }, false)
             .catch(() => undefined);
-        }
+        } else note.dupes += 1;
       }
       added += n;
-      await env.DB.prepare('INSERT INTO runs (source, found, added) VALUES (?, ?, ?)').bind(name, found.length, n).run();
+      await env.DB.prepare('INSERT INTO runs (source, found, added, note) VALUES (?, ?, ?, ?)').bind(name, found.length, n, JSON.stringify(note)).run();
     } catch (e) {
       await env.DB.prepare('INSERT INTO runs (source, error) VALUES (?, ?)').bind(name, String(e)).run();
     }
@@ -80,7 +84,7 @@ async function fillCompanies(env: Env) {
     `SELECT id, url FROM vacancies WHERE company IS NULL AND source = 'djinni' AND status != 'hidden' ORDER BY published_at DESC LIMIT 15`,
   ).all<{ id: string; url: string }>();
   for (const r of results) {
-    const res = await fetch(r.url, { headers: { 'user-agent': 'Mozilla/5.0 (offer-bot)' } });
+    const res = await fetch(r.url, { headers: UA });
     if (!res.ok) continue;
     const m = (await res.text()).match(/<meta[^>]+property="og:title"[^>]+content="([^"]+)"/i);
     const company = m ? companyFromTitle(m[1]) : null;

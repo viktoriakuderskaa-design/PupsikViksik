@@ -1,13 +1,15 @@
 import { parseRss } from '../rss.ts';
 import type { RawVacancy } from '../types.ts';
+import { UA } from './walk.ts';
 
 // DOU publishes an RSS feed per category. Title format: "Role в Company, City".
+// It answered 403 to the old bot user-agent, so we send a normal browser one.
 const FEEDS = ['https://jobs.dou.ua/vacancies/feeds/?category=Marketing'];
 
 export async function collectDou(): Promise<RawVacancy[]> {
   const out: RawVacancy[] = [];
   for (const url of FEEDS) {
-    const res = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (offer-bot)' } });
+    const res = await fetch(url, { headers: { ...UA, accept: 'application/rss+xml, application/xml, text/xml', 'accept-language': 'uk,en;q=0.8' } });
     if (!res.ok) throw new Error(`DOU ${res.status}`);
     for (const it of parseRss(await res.text())) {
       const [role, rest = ''] = it.title.split(/ в (?=[^в]*$)/);
