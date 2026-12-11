@@ -31,7 +31,7 @@ export const profile = {
   ],
   exclude: [
     { re: /\bb2b\b.*\bsaas\b|\bsaas\b.*\bb2b\b/i, why: 'B2B SaaS' },
-    { re: /\bcreative (strategist|producer|designer|lead)\b|\bcopywriter\b/i, why: 'Creative' },
+    { re: /\bcreative (strategist|producer|designer|lead)\b|\bcopywriter\b|\bscriptwriter\b|\bvideo (creator|editor)\b|\bgraphic designer\b/i, why: 'Creative' },
     { re: /cold call|telemarketing|zimne telefony/i, why: 'холодні дзвінки' },
     { re: /\b(sales|account) (executive|manager)\b/i, why: 'продажі' },
     // She speaks EN, PL, UA (and RU): any other required language is out.
