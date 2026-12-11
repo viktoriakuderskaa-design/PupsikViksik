@@ -1,9 +1,15 @@
 import type { RawVacancy } from '../types.ts';
 import { findObjects, str, UA, KEYWORDS } from './walk.ts';
 
-// JustJoin.it public listing API (used by its own web app). The old /offers path answers 404 now;
-// the web app pages with /offers/by-cursor. We try that first and keep the old one as a fallback.
-const BASES = ['https://api.justjoin.it/v2/user-panel/offers/by-cursor', 'https://api.justjoin.it/v2/user-panel/offers'];
+// JustJoin.it has no documented API. Its web app's JSON paths change, so we try a few in order,
+// and fall back to reading the offers embedded in the search page itself.
+const kwq = (kw: string) => encodeURIComponent(kw);
+const API_URLS = (kw: string) => [
+  `https://api.justjoin.it/v2/user-panel/offers/by-cursor?keyword=${kwq(kw)}&from=0&itemsCount=100&orderBy=DESC&sortBy=published`,
+  `https://justjoin.it/api/candidate-api/offers?keywords=${kwq(kw)}&from=0&itemsCount=100&orderBy=descending&sortBy=publishedAt`,
+  `https://api.justjoin.it/v2/user-panel/offers?keyword=${kwq(kw)}&perPage=100&orderBy=DESC&sortBy=published`,
+];
+const PAGE_URL = (kw: string) => `https://justjoin.it/job-offers/all-locations?keyword=${kwq(kw)}&orderBy=DESC&sortBy=published`;
 
 export function parseJustJoin(json: unknown): RawVacancy[] {
   const offers = findObjects(json, (o) => typeof o.title === 'string' && typeof o.slug === 'string');
@@ -23,20 +29,50 @@ export function parseJustJoin(json: unknown): RawVacancy[] {
   });
 }
 
-export async function collectJustJoin(): Promise<RawVacancy[]> {
+/** Offers embedded in the search page: __NEXT_DATA__ JSON, or Next.js streamed data (escaped JSON in script strings). */
+export function parseJustJoinPage(html: string): RawVacancy[] {
+  const nd = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+  if (nd) { const v = parseJustJoin(JSON.parse(nd[1])); if (v.length) return v; }
+  const text = html.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
   const out = new Map<string, RawVacancy>();
-  const errors: string[] = [];
+  const field = (win: string, k: string) => win.match(new RegExp(`"${k}":"([^"]*)"`))?.[1];
+  for (const m of text.matchAll(/"slug":"([a-z0-9-]{8,})"/g)) {
+    const i = m.index ?? 0;
+    const win = text.slice(Math.max(0, i - 1500), i + 1500);
+    const title = field(win, 'title');
+    if (!title || out.has(m[1])) continue;
+    const wt = field(win, 'workplaceType') ?? '';
+    out.set(m[1], {
+      source: 'justjoin', externalId: m[1], url: `https://justjoin.it/job-offer/${m[1]}`, title,
+      company: field(win, 'companyName'), location: [field(win, 'city'), wt].filter(Boolean).join(' · ') || undefined,
+      remote: /remote/i.test(wt), description: field(win, 'experienceLevel'), publishedAt: field(win, 'publishedAt'),
+    });
+  }
+  return [...out.values()];
+}
+
+export async function collectJustJoin(log: (s: string) => void = () => undefined): Promise<RawVacancy[]> {
+  const out = new Map<string, RawVacancy>();
+  const errors = new Set<string>();
   for (const kw of KEYWORDS.slice(0, 5)) {
-    const q = `keyword=${encodeURIComponent(kw)}&from=0&itemsCount=100&perPage=100&orderBy=DESC&sortBy=published`;
-    let ok = false;
-    for (const base of BASES) {
-      const res = await fetch(`${base}?${q}`, { headers: { ...UA, accept: 'application/json', version: '2' } });
-      if (!res.ok) { errors.push(`${res.status}`); continue; }
-      for (const v of parseJustJoin(await res.json())) out.set(v.externalId, v);
-      ok = true;
+    let got = false;
+    for (const url of API_URLS(kw)) {
+      const res = await fetch(url, { headers: { ...UA, accept: 'application/json', version: '2' } });
+      log(`justjoin ${res.status} ${url}`);
+      if (!res.ok) { errors.add(String(res.status)); continue; }
+      const found = parseJustJoin(await res.json().catch(() => null));
+      for (const v of found) out.set(v.externalId, v);
+      got = true;
       break;
     }
-    if (!ok && !out.size) throw new Error(`JustJoin ${[...new Set(errors)].join('/')}`);
+    if (got) continue;
+    const res = await fetch(PAGE_URL(kw), { headers: { ...UA, accept: 'text/html' } });
+    log(`justjoin page ${res.status}`);
+    if (!res.ok) { errors.add(`page ${res.status}`); continue; }
+    const found = parseJustJoinPage(await res.text());
+    log(`justjoin page offers ${found.length}`);
+    for (const v of found) out.set(v.externalId, v);
   }
+  if (!out.size && errors.size) throw new Error(`JustJoin ${[...errors].join('/')}`);
   return [...out.values()];
 }
