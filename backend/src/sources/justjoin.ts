@@ -2,11 +2,11 @@ import type { RawVacancy } from '../types.ts';
 import { findObjects, str, UA, KEYWORDS } from './walk.ts';
 
 // JustJoin.it has no documented API. Its web app's JSON paths change, so we try a few in order,
-// and fall back to reading the offers embedded in the search page itself.
+// The candidate-api path worked on 11 Dec 2026. We fall back to reading the offers embedded in the search page itself.
 const kwq = (kw: string) => encodeURIComponent(kw);
 const API_URLS = (kw: string) => [
-  `https://api.justjoin.it/v2/user-panel/offers/by-cursor?keyword=${kwq(kw)}&from=0&itemsCount=100&orderBy=DESC&sortBy=published`,
   `https://justjoin.it/api/candidate-api/offers?keywords=${kwq(kw)}&from=0&itemsCount=100&orderBy=descending&sortBy=publishedAt`,
+  `https://api.justjoin.it/v2/user-panel/offers/by-cursor?keyword=${kwq(kw)}&from=0&itemsCount=100&orderBy=DESC&sortBy=published`,
   `https://api.justjoin.it/v2/user-panel/offers?keyword=${kwq(kw)}&perPage=100&orderBy=DESC&sortBy=published`,
 ];
 const PAGE_URL = (kw: string) => `https://justjoin.it/job-offers/all-locations?keyword=${kwq(kw)}&orderBy=DESC&sortBy=published`;
