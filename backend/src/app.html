@@ -64,15 +64,34 @@ main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:24px}
 .vcard:hover{opacity:1;border-color:#CFCFE0}
 .ring{flex:none;width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center}
 .ring>div{width:52px;height:52px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;background:#fff;color:var(--on)}
-.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
-.pitem{display:flex;gap:12px;align-items:center;min-height:54px;padding:12px 16px;border-radius:20px;border:0;font-size:15px;font-weight:600;background:#fff;text-align:left}
-.pitem.done{background:#E7E4FB;text-decoration:line-through}
-.pwrap{display:flex;align-items:center;gap:2px;min-width:0}.pwrap>.pitem{flex:1 1 auto;min-width:0}
-.pact{flex:none;display:flex;flex-direction:column;gap:0}
-.pact button{border:0;background:transparent;width:28px;height:24px;border-radius:10px;font-size:15px;cursor:pointer;opacity:.45}
-.pact button:hover,.pact button:focus-visible{opacity:1;background:#E9E8FD;color:#2E2BE0}
-.pbox{flex:none;width:24px;height:24px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;border:1.5px solid #DADAE6}
-.pitem.done .pbox{background:var(--on);color:#fff;border:0}
+.lay{display:flex;gap:24px;align-items:flex-start}
+.lay>.vac{flex:1;min-width:0;display:flex;flex-direction:column;gap:24px}
+.today{flex:none;width:360px;position:sticky;top:24px;display:flex;flex-direction:column;gap:18px;padding:24px}
+.pstrip{display:none;width:100%;align-items:center;gap:12px;padding:16px 18px;border-radius:20px;border:1px solid #EAEAEA;background:#fff;text-align:left}
+.psec{display:flex;flex-direction:column}
+.psec>.caps{opacity:.5;font-size:12px;margin:2px 0 4px}
+.ti{display:flex;gap:12px;align-items:flex-start;padding:10px 0}
+.ti+.ti{border-top:1px solid #F0F0F0}
+.cb{flex:none;width:22px;height:22px;border-radius:999px;border:1.5px solid #CFCFDB;background:transparent;margin-top:1px;padding:0;color:#fff;font-size:12px;font-weight:800}
+.cb.on{background:var(--on);border-color:var(--on)}
+.tt{font-size:15px;font-weight:600;line-height:1.3}
+.ti.done .tt{text-decoration:line-through;opacity:.5}
+.tm{font-size:13px;font-weight:500;opacity:.6;margin-top:3px}
+.tbtn{flex:none;margin-left:auto;display:flex;align-items:center;gap:2px}
+.tbtn .btn{min-height:34px;padding:6px 14px;font-size:13px}
+.tx{border:0;background:transparent;width:28px;height:28px;border-radius:10px;font-size:15px;opacity:.4}
+.tx:hover,.tx:focus-visible{opacity:1;background:#E9E8FD;color:#2E2BE0}
+.track{height:6px;border-radius:3px;background:#EFEFF5;overflow:hidden}.track>i{display:block;height:100%;background:var(--on);border-radius:3px}
+.padd{display:flex;gap:6px;margin-top:6px}.padd .inp{padding:8px 12px;font-size:14px}
+@media (max-width:1280px){
+  .lay{flex-direction:column;align-items:stretch}
+  .today{width:100%;position:static;display:none;padding:20px}
+  .lay.open .today{display:flex}
+  .pstrip{display:flex}
+  .lay.open .pstrip{display:none}
+  .lay>.vac{display:contents}
+  .lay>.vac>.hd{order:-2}.lay>.pstrip,.lay>.today{order:-1}
+}
 
 .kwrap{overflow-x:auto;padding-bottom:8px}
 .kgrid{display:grid;grid-template-columns:repeat(6,minmax(220px,1fr));gap:12px;min-width:1360px}
@@ -243,13 +262,12 @@ function vacScreen() {
   const top = fresh.filter((v) => v.tier === 'A').length;
   const letters = fresh.filter((v) => drafts(v).includes('cover_letter')).length;
   const follow = S.vacs.filter((v) => v.next_step && ['applied', 'recruiter', 'tech'].includes(v.status)).length;
-  const plan = planItems();
   const locChips = ['Варшава', 'Remote', 'Барселона'];
   const list = fresh.filter((v) => (S.tier === 'all' || v.tier === S.tier) && locChips.every((c) => !S.off[c] || !matchLoc(v, c)));
   const d = new Date().toLocaleDateString('uk-UA', { weekday: 'long', day: 'numeric', month: 'long' });
   return `
-  <div class="col" style="gap:24px">
-    <div class="col" style="padding:20px 8px 8px;gap:22px">
+  <div class="lay ${S.planOpen ? 'open' : ''}"><div class="vac">
+    <div class="col hd" style="padding:20px 8px 8px;gap:22px">
       <div class="row" style="justify-content:space-between"><span class="caps" style="opacity:.55">${esc(d)}</span>
         <div class="row"><button class="btn pri" id="bAdd">+ Додати</button><button class="btn out" id="bCollect">Оновити</button></div></div>
       <h1 class="h hello" style="font-size:72px;line-height:.95;max-width:760px">Your offer is <span class="plate">on its way</span></h1>
@@ -260,24 +278,13 @@ function vacScreen() {
         ${stk('#E9E8FD', '#2E2BE0', `${follow} ${plural(follow, 'фоллоуап', 'фоллоуапи', 'фоллоуапів')}`).replace('style="', 'style="font-size:16px;')}
       </div>
     </div>
-    ${true ? `<div class="card col" style="padding:24px 28px;gap:14px">
-      <div class="row" style="justify-content:space-between"><div class="h" style="font-size:24px">План на сьогодні</div><span style="font-size:14px;font-weight:600">${plan.filter(isDone).length} / ${plan.length}</span></div>
-      <div class="plan">${plan.map((p, i) => {
-        const num = `<span class="num" style="font-size:20px">${String(i + 1).padStart(2, '0')}.</span>`;
-        if (S.editTask === p.id) return `<form class="pitem" data-tedit="${esc(p.id)}" style="grid-column:1/-1">${num}<input class="inp" name="text" value="${esc(p.text)}" maxlength="140" required style="flex:1;padding:8px 12px"><button class="btn pri" type="submit" style="padding:8px 12px">OK</button></form>`;
-        const item = `<button class="pitem ${isDone(p) ? 'done' : ''}" data-plan="${esc(p.id)}">${num}<span class="pbox">${isDone(p) ? '✓' : ''}</span><span style="line-height:1.35">${esc(p.text)}</span></button>`;
-        return p.own ? `<div class="pwrap">${item}<span class="pact"><button data-tup="${esc(p.id)}" aria-label="Вище" title="Вище">↑</button><button data-tedit-open="${esc(p.id)}" aria-label="Редагувати" title="Редагувати">✎</button><button data-tdel="${esc(p.id)}" aria-label="Видалити" title="Видалити">×</button></span></div>`
-          : `<div class="pwrap">${item}<span class="pact"><button data-tedit-open="${esc(p.id)}" aria-label="Редагувати" title="Редагувати">✎</button><button data-pdel="${esc(p.id)}" aria-label="Прибрати з плану" title="Прибрати з плану">×</button></span></div>`;
-      }).join('')}</div>
-      <form class="row" id="fTask" style="gap:8px"><input class="inp" name="text" required maxlength="140" placeholder="Свій пункт на сьогодні" style="flex:1 1 240px"><button class="btn pri" type="submit">+ Додати</button></form>
-    </div>` : ''}
     <div class="row">
       ${[['all', 'Усі'], ['A', 'Tier A'], ['B', 'Tier B']].map(([id, l]) => `<button class="chip ${S.tier === id ? 'on' : ''}" data-tier="${id}">${l}</button>`).join('')}
       <span aria-hidden="true" style="width:1.5px;height:28px;background:#DADAE6;margin:0 4px"></span>
       ${locChips.map((c) => `<button class="chip ${S.off[c] ? 'off' : ''}" data-loc="${c}">${c}</button>`).join('')}
     </div>
     ${list.length ? `<div class="vgrid">${list.map(vcard).join('')}</div>` : `<div class="empty">Свіжих вакансій поки немає. Нові зʼявляться після ранкового збору.</div>`}
-  </div>`;
+  </div>${todayPanel()}</div>`;
 }
 const plural = (n, one, few, many) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many; };
 function matchLoc(v, c) {
@@ -288,34 +295,76 @@ function matchLoc(v, c) {
 const evDay = (e) => new Date(e.start).toDateString();
 const hhmm = (iso) => new Date(iso).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Warsaw' });
 const vname = (v) => v.company ? `${v.title} · ${v.company}` : v.title;
+// «Сьогодні»: a short list where every item names a concrete vacancy, person or event.
+// Auto items: today's events, follow-ups that are due, then up to 2 fresh Tier A to apply (max 3 auto in all).
+// A vacancy she skips (×) never comes back to the plan (settings 'plan_hidden'.skip); ticks last for today.
+const WEEK_GOAL = 10;
+const ddMonth = (s) => new Date(s + 'T12:00').toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' });
+const weekStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); };
 function planItems() {
-  const today = new Date().toDateString(), day = new Date().toISOString().slice(0, 10);
-  // Her own tasks (settings 'tasks'): today's, plus unfinished ones from earlier days.
-  const items = (S.tasks || []).filter((t) => t.date === ymd(new Date()) || (t.date < ymd(new Date()) && !t.done))
-    .map((t) => ({ id: 'task:' + t.id, text: t.text, own: true }));
-  const auto = items.length;
-  (S.events || []).filter((e) => evDay(e) === today)
-    .forEach((e) => items.push({ id: 'ev:' + e.id, text: `${hhmm(e.start)} ${e.title}` }));
-  S.vacs.filter((v) => v.next_step && ['applied', 'recruiter', 'tech'].includes(v.status)).slice(0, 2)
-    .forEach((v) => items.push({ id: 'fu:' + v.id, text: `${v.next_step}: ${vname(v)}` }));
+  const today = ymd(new Date()), st = dayState(), skip = new Set(st.skip || []), texts = st.texts || {};
+  const auto = [];
+  (S.events || []).filter((e) => ymd(new Date(e.start)) === today).sort((a, b) => a.start.localeCompare(b.start))
+    .forEach((e) => auto.push({ id: 'ev:' + e.id, sec: 'Сьогодні', text: `${hhmm(e.start)} · ${e.title}`, meta: e.place || '', url: e.url }));
+  S.vacs.filter((v) => ['applied', 'recruiter', 'tech'].includes(v.status) && v.next_step && (!v.next_at || v.next_at.slice(0, 10) <= today))
+    .sort((a, b) => (a.next_at || '').localeCompare(b.next_at || ''))
+    .forEach((v) => auto.push({ id: 'fu:' + v.id, sec: 'Нагадати', text: `${/^фоллоуап/i.test(v.next_step) ? 'Фоллоуап' : v.next_step}: ${v.title}`, short: v.company || v.title, meta: [v.company, v.applied_at ? `подала ${ageLabel(Math.floor((Date.now() - Date.parse(v.applied_at.replace(' ', 'T') + 'Z')) / 864e5))}` : ''].filter(Boolean).join(' · '), open: v.id }));
   // Best fresh Tier A, one per company and no near-copies of the same role.
-  const seen = new Set(), apply = [];
-  for (const v of S.vacs.filter((v) => v.status === 'new' && v.tier === 'A' && ageDays(v) <= 7).sort((a, b) => b.score - a.score || byFresh(a, b))) {
+  const seen = new Set();
+  let n = 0;
+  for (const v of S.vacs.filter((v) => v.status === 'new' && v.tier === 'A' && ageDays(v) <= 7 && !skip.has(v.id)).sort((a, b) => b.score - a.score || byFresh(a, b))) {
     const key = (v.company || v.title.replace(/\(.*?\)|[^\p{L} ]/gu, '')).toLowerCase().trim();
     if (seen.has(key)) continue;
-    seen.add(key); apply.push(v);
-    if (apply.length === 2) break;
+    seen.add(key);
+    auto.push({ id: 'ap:' + v.id, sec: 'Подати', text: v.title, meta: [v.company, v.score, drafts(v).includes('cover_letter') ? 'лист готовий' : ageLabel(ageDays(v))].filter(Boolean).join(' · '), open: v.id, skip: v.id, short: v.company || v.title });
+    if (++n === 2) break;
   }
-  apply.forEach((v) => items.push({ id: 'ap:' + v.id, text: `Подати: ${vname(v)}` }));
-  if (NET_LIMIT - (S.net?.today || 0) > 0) {
-    const p = (S.net?.people || []).find((p) => !p.sent_on);
-    const co = apply.find((v) => v.company)?.company;
-    if (p) items.push({ id: 'li:' + day, text: `LinkedIn: написати ${p.name}${p.role || p.company ? ` (${[p.role, p.company].filter(Boolean).join(', ')})` : ''}` });
-    else if (co) items.push({ id: 'li:' + day, text: `LinkedIn: знайти PMM або Growth у ${co} і написати` });
-  }
-  const st = dayState(), texts = st.texts || {};
-  return items.filter((p) => !st.ids.includes(p.id)).slice(0, auto + 4)
-    .map((p) => texts[p.id] ? { ...p, text: texts[p.id] } : p);
+  // LinkedIn only when there is a named person to write to.
+  const p = NET_LIMIT - (S.net?.today || 0) > 0 && (S.net?.people || []).find((p) => !p.sent_on);
+  if (p) auto.push({ id: 'li:' + today, sec: 'Нетворкінг', text: `Написати ${p.name}`, meta: [p.role, p.company].filter(Boolean).join(', '), go: 'net' });
+  const shown = auto.filter((p) => !st.ids.includes(p.id)).slice(0, 3);
+  // Her own items: today's, plus unfinished ones from earlier days (with the day they were added).
+  const own = (S.tasks || []).filter((t) => t.date === today || (t.date < today && !t.done))
+    .map((t) => ({ id: 'task:' + t.id, sec: 'Мої', text: t.text, meta: t.date < today ? `з ${ddMonth(t.date)}` : '', own: true }));
+  return [...shown, ...own].map((p) => texts[p.id] ? { ...p, text: texts[p.id] } : p);
+}
+function todayPanel() {
+  const plan = planItems(), auto = plan.filter((p) => !p.own);
+  const week = S.vacs.filter((v) => (v.applied_at || '') >= weekStart()).length;
+  const nowIso = new Date().toISOString(), today = ymd(new Date());
+  const next = [
+    ...(S.events || []).filter((e) => ymd(new Date(e.start)) > today).map((e) => ({ at: e.start, text: e.title, meta: e.place || '' })),
+    ...S.vacs.filter((v) => ['recruiter', 'tech'].includes(v.status) && v.next_at && v.next_at.slice(0, 10) > today).map((v) => ({ at: new Date(v.next_at).toISOString(), text: `${v.next_step || 'Співбесіда'}: ${v.company || v.title}`, meta: v.title })),
+  ].filter((x) => x.at > nowIso).sort((a, b) => a.at.localeCompare(b.at))[0];
+  const nextLbl = next ? `${new Date(next.at).toLocaleDateString('uk-UA', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/Warsaw' })}, ${hhmm(next.at)}` : '';
+  const row = (p) => {
+    if (S.editTask === p.id) return `<form class="ti" data-tedit="${esc(p.id)}"><input class="inp" name="text" value="${esc(p.text)}" maxlength="140" required style="flex:1;padding:8px 12px"><button class="btn pri" type="submit" style="min-height:34px;padding:6px 14px">OK</button></form>`;
+    const act = p.open ? `<button class="btn pri" data-open="${esc(p.open)}">Відкрити</button>` : p.url ? `<a class="btn pri" href="${esc(p.url)}" target="_blank" rel="noopener">Відкрити</a>` : p.go ? `<button class="btn pri" data-go="${p.go}">Відкрити</button>` : '';
+    const x = p.own ? `<button class="tx" data-tedit-open="${esc(p.id)}" aria-label="Редагувати" title="Редагувати">✎</button><button class="tx" data-tdel="${esc(p.id)}" aria-label="Видалити" title="Видалити">×</button>`
+      : p.skip ? `<button class="tx" data-pskip="${esc(p.skip)}" aria-label="Пропустити вакансію" title="Пропустити, більше не пропонувати">×</button>`
+      : `<button class="tx" data-pdel="${esc(p.id)}" aria-label="Прибрати на сьогодні" title="Прибрати на сьогодні">×</button>`;
+    return `<div class="ti ${isDone(p) ? 'done' : ''}"><button class="cb ${isDone(p) ? 'on' : ''}" data-plan="${esc(p.id)}" aria-label="Зроблено">${isDone(p) ? '✓' : ''}</button>
+      <div style="min-width:0;flex:1"><div class="tt">${esc(p.text)}</div>${p.meta ? `<div class="tm">${esc(p.meta)}</div>` : ''}</div><span class="tbtn">${act}${x}</span></div>`;
+  };
+  const secs = ['Сьогодні', 'Нагадати', 'Подати', 'Нетворкінг', 'Мої'].map((sec) => {
+    const its = plan.filter((p) => p.sec === sec);
+    if (sec !== 'Мої' && !its.length) return '';
+    return `<div class="psec"><span class="caps">${sec}</span>${its.map(row).join('')}${sec === 'Мої' ? `<form class="padd" id="fTask"><input class="inp" name="text" required maxlength="140" placeholder="+ Свій пункт"><button class="btn pri" type="submit" style="min-height:38px">OK</button></form>` : ''}</div>`;
+  }).join('');
+  const sum = [
+    auto.filter((p) => p.sec === 'Подати').length ? `подати в ${auto.filter((p) => p.sec === 'Подати').map((p) => p.short).join(', ')}` : '',
+    ...auto.filter((p) => p.sec === 'Нагадати').map((p) => `фоллоуап ${p.short}`),
+    ...auto.filter((p) => p.sec === 'Сьогодні').map((p) => p.text),
+  ].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(' · ');
+  const wk = `<span style="font-size:14px;font-weight:600"><b style="color:var(--on)">${week}</b> з ${WEEK_GOAL} заявок за тиждень</span>`;
+  return `<button class="pstrip" data-ptoggle><div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><span class="h" style="font-size:20px">Сьогодні</span>${wk}</div>
+      <div style="font-size:14px;font-weight:600;opacity:.65;margin-top:6px">${esc(sum ? sum[0].toUpperCase() + sum.slice(1) : 'Справ від системи немає')}</div></div><span aria-hidden="true" style="font-size:20px;opacity:.5">⌄</span></button>
+    <aside class="card today">
+      <div class="row" style="justify-content:space-between"><div class="h" style="font-size:24px">Сьогодні</div>${S.planOpen ? '<button class="tx" data-ptoggle aria-label="Згорнути" style="font-size:18px">⌃</button>' : `<span style="font-size:14px;font-weight:600;opacity:.6">${plan.filter(isDone).length} з ${plan.length}</span>`}</div>
+      <div class="col" style="gap:8px"><div class="row" style="justify-content:space-between;font-size:14px;font-weight:600"><span>Цей тиждень</span><span><b style="color:var(--on)">${week}</b> з ${WEEK_GOAL} заявок</span></div><div class="track"><i style="width:${Math.min(100, week / WEEK_GOAL * 100)}%"></i></div></div>
+      ${secs}
+      ${next ? `<div class="psec"><span class="caps">Далі</span><div style="font-size:14px;font-weight:600;line-height:1.35">${esc(nextLbl)} · ${esc(next.text)}</div>${next.meta ? `<div class="tm">${esc(next.meta)}</div>` : ''}</div>` : ''}
+    </aside>`;
 }
 function vcard(v) {
   const why = reasons(v).join(' · ');
@@ -736,13 +785,9 @@ function bind() {
     saveDay({ ids: [...dayState().ids, b.dataset.pdel] });
   }));
   main.querySelectorAll('[data-tdel]').forEach((b) => (b.onclick = () => { const id = tid(b.dataset.tdel); saveTasks(S.tasks.filter((t) => t.id !== id)); }));
-  main.querySelectorAll('[data-tup]').forEach((b) => (b.onclick = () => {
-    const list = S.tasks.slice(), i = list.findIndex((t) => t.id === tid(b.dataset.tup));
-    // Swap with the previous task that is visible in today's plan.
-    const shown = new Set(planItems().filter((p) => p.own).map((p) => tid(p.id)));
-    let j = i - 1; while (j >= 0 && !shown.has(list[j].id)) j--;
-    if (j >= 0) { [list[j], list[i]] = [list[i], list[j]]; saveTasks(list); }
-  }));
+  // Skipped vacancy leaves the plan for good (it stays on the board).
+  main.querySelectorAll('[data-pskip]').forEach((b) => (b.onclick = () => saveDay({ skip: [...(dayState().skip || []), b.dataset.pskip].slice(-300) })));
+  main.querySelectorAll('[data-ptoggle]').forEach((b) => (b.onclick = () => { S.planOpen = !S.planOpen; render(); }));
   const ft = document.getElementById('fTask');
   if (ft) ft.onsubmit = (e) => { e.preventDefault(); const text = new FormData(ft).get('text').trim(); if (text) saveTasks([...(S.tasks || []), { id: Date.now().toString(36), text, date: ymd(new Date()), done: false }]); };
   main.querySelectorAll('[data-doc]').forEach((b) => (b.onclick = () => { S.doc = b.dataset.doc; render(); if (S.doc === 'cv_en' || S.doc === 'cv_pl') tailorCur(false); }));
@@ -843,7 +888,8 @@ $('#fPerson').onsubmit = async (e) => {
 const isDone = (p) => p.own ? !!(S.tasks || []).find((t) => 'task:' + t.id === p.id)?.done : (dayState().done || []).includes(p.id);
 // Today's changes to auto items, synced phone/desktop (settings 'plan_hidden': {day, ids, texts, done}).
 // A new day starts clean, so the morning plan never overwrites today's edits.
-const dayState = () => S.hidden?.day === ymd(new Date()) ? { ids: [], ...S.hidden } : { day: ymd(new Date()), ids: [] };
+// 'skip' (vacancies she skipped in the plan) carries over to every next day.
+const dayState = () => S.hidden?.day === ymd(new Date()) ? { ids: [], skip: [], ...S.hidden } : { day: ymd(new Date()), ids: [], skip: S.hidden?.skip || [] };
 async function saveDay(patch) {
   const prev = S.hidden; S.hidden = { ...dayState(), ...patch }; render();
   try { await put('/settings/plan_hidden', { value: JSON.stringify(S.hidden) }); } catch { S.hidden = prev; render(); toast('Не вдалося зберегти'); }
