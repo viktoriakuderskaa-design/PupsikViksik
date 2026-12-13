@@ -56,6 +56,10 @@ nav.side{background:var(--soft);flex:1 1 240px;max-width:100%;border-radius:24px
 main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:24px}
 
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px}
+.vwrap{position:relative;display:flex}
+.vwrap>.vcard{flex:1}
+.vdel{position:absolute;top:14px;right:14px;width:34px;height:34px;border:0;border-radius:999px;background:transparent;font:600 20px/1 'Inter Tight',sans-serif;color:#000;opacity:.4;cursor:pointer}
+.vdel:hover,.vdel:focus-visible{opacity:1;background:#E9E8FD;color:#2E2BE0}
 .vcard{text-decoration:none;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:16px;min-height:320px;background:#fff;color:#000;border:1px solid #EAEAEA;cursor:pointer}
 .vcard:hover{opacity:1;border-color:#CFCFE0}
 .ring{flex:none;width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center}
@@ -92,7 +96,8 @@ main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:24px}
 .ev.event{background:#E9E8FD;box-shadow:inset 3px 0 0 #2E2BE0}
 
 .tile{background:var(--soft);border-radius:16px;padding:16px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(90px);background:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.12);transition:transform .2s;z-index:20;font-weight:600}
+.toast button{border:0;background:#E9E8FD;color:#2E2BE0;font:inherit;padding:6px 12px;border-radius:999px;margin-left:12px;cursor:pointer}
+.toast{display:flex;align-items:center;white-space:nowrap;position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(90px);background:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.12);transition:transform .2s;z-index:20;font-weight:600}
 .toast.on{transform:translateX(-50%)}
 dialog{border:none;border-radius:24px;padding:28px;width:min(560px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.15)}
 dialog::backdrop{background:rgba(17,17,17,.18)}
@@ -107,6 +112,7 @@ dialog::backdrop{background:rgba(17,17,17,.18)}
   .hello{font-size:44px!important}
   .card{padding:20px}
   .vcard{padding:22px;min-height:0}
+  .vdel{top:10px;right:10px;width:40px;height:40px;opacity:.55}
 }
   .mf{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;color:#2E2BE0;letter-spacing:0;margin-right:.18em}
   .mf-stk{display:inline-block;font-family:'Inter Tight',sans-serif;font-style:normal;font-weight:600;font-size:.62em;letter-spacing:.02em;line-height:1;vertical-align:.18em;background:#E9E8FD;color:#2E2BE0;box-shadow:inset 3px 0 0 #2E2BE0;padding:.42em .75em .42em .9em;border-radius:10px;transform:rotate(-3deg);margin-right:.32em}
@@ -184,7 +190,6 @@ const fmt = (n) => Math.round(n).toLocaleString('uk-UA');
 // Freshness: days since the vacancy was posted (falls back to when we collected it).
 const ageDays = (v) => { const t = Date.parse(v.published_at || (v.collected_at || '').replace(' ', 'T') + 'Z'); return Number.isNaN(t) ? 99 : Math.max(0, Math.floor((Date.now() - t) / 864e5)); };
 const ageLabel = (d) => (d === 0 ? 'сьогодні' : d === 1 ? 'вчора' : d < 99 ? `${d} ${plural(d, 'день', 'дні', 'днів')} тому` : '');
-const OLD_DAYS = 21;
 // Fresh first (0-3 days), then the past week, then the rest; inside a bucket by score.
 const freshRank = (v) => { const d = ageDays(v); return (d <= 3 ? 2 : d <= 7 ? 1 : 0) * 1000 + (v.score || 0); };
 const byFresh = (a, b) => freshRank(b) - freshRank(a);
@@ -197,7 +202,11 @@ async function api(path, opts = {}) {
 }
 const put = (path, body) => api(path, { method: 'PUT', body: JSON.stringify(body) });
 const patch = (path, body) => api(path, { method: 'PATCH', body: JSON.stringify(body) });
-function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1800); }
+function toast(m, action, fn) {
+  const t = $('#toast'); t.textContent = m;
+  if (action) { const b = document.createElement('button'); b.textContent = action; b.onclick = () => { t.classList.remove('on'); fn(); }; t.append(b); }
+  t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), action ? 6000 : 1800);
+}
 const stk = (bg, bar, text, extra = '') => `<span class="stk ${extra}" style="background:${bg}"><span class="bar" style="background:${bar}"></span>${text}</span>`;
 const tierStk = (t, size = 14) => t === 'A' ? stk('#FFF1C2', '#E0A800', 'Tier A').replace('style="', `style="font-size:${size}px;`) : stk('#E2F4DD', '#4FB34F', 'Tier B').replace('style="', `style="font-size:${size}px;`);
 const agencyStk = (f) => {
@@ -229,14 +238,14 @@ document.addEventListener('click', (e) => {
 
 // ---------- screens ----------
 function vacScreen() {
-  const fresh = S.vacs.filter((v) => v.status === 'new' && ageDays(v) <= OLD_DAYS).sort(byFresh);
-  const old = S.vacs.filter((v) => v.status === 'new' && ageDays(v) > OLD_DAYS).sort(byFresh);
+  // Everything she was shown stays until she removes it (× on the card): no hiding by age.
+  const fresh = S.vacs.filter((v) => v.status === 'new').sort(byFresh);
   const top = fresh.filter((v) => v.tier === 'A').length;
   const letters = fresh.filter((v) => drafts(v).includes('cover_letter')).length;
   const follow = S.vacs.filter((v) => v.next_step && ['applied', 'recruiter', 'tech'].includes(v.status)).length;
   const plan = planItems();
   const locChips = ['Варшава', 'Remote', 'Барселона'];
-  const list = (S.showOld ? fresh.concat(old) : fresh).filter((v) => (S.tier === 'all' || v.tier === S.tier) && locChips.every((c) => !S.off[c] || !matchLoc(v, c)));
+  const list = fresh.filter((v) => (S.tier === 'all' || v.tier === S.tier) && locChips.every((c) => !S.off[c] || !matchLoc(v, c)));
   const d = new Date().toLocaleDateString('uk-UA', { weekday: 'long', day: 'numeric', month: 'long' });
   return `
   <div class="col" style="gap:24px">
@@ -268,7 +277,6 @@ function vacScreen() {
       ${locChips.map((c) => `<button class="chip ${S.off[c] ? 'off' : ''}" data-loc="${c}">${c}</button>`).join('')}
     </div>
     ${list.length ? `<div class="vgrid">${list.map(vcard).join('')}</div>` : `<div class="empty">Свіжих вакансій поки немає. Нові зʼявляться після ранкового збору.</div>`}
-    ${old.length ? `<div class="row"><button class="btn out" id="bOld">${S.showOld ? 'Сховати старіші' : `Старіші за ${OLD_DAYS} днів: ${old.length}`}</button></div>` : ''}
   </div>`;
 }
 const plural = (n, one, few, many) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many; };
@@ -312,14 +320,14 @@ function planItems() {
 function vcard(v) {
   const why = reasons(v).join(' · ');
   const age = ageDays(v);
-  return `<a class="vcard" href="#" data-open="${esc(v.id)}"${age > 14 ? ' style="opacity:.6"' : ''}>
-    <div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px">${ring(v.score)}${tierStk(v.tier)}</div>
+  return `<div class="vwrap"><a class="vcard" href="#" data-open="${esc(v.id)}"${age > 14 ? ' style="opacity:.6"' : ''}>
+    <div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px;padding-right:36px">${ring(v.score)}${tierStk(v.tier)}</div>
     <div><div class="h" style="font-size:28px;line-height:1.02">${esc(v.title)}</div>
       <div style="font-size:16px;font-weight:600;margin-top:8px;opacity:.75">${esc(v.company || '—')}</div></div>
     <div class="row" style="gap:6px">${v.location ? `<span class="tag">${esc(v.location)}</span>` : ''}${v.salary ? `<span class="tag">${esc(v.salary)}</span>` : ''}${agencyStk(v.agency_flag)}</div>
     ${why ? `<div style="font-size:15px;line-height:1.4;font-weight:500">${esc(why)}</div>` : ''}
     <div class="row" style="justify-content:space-between;font-size:13px;font-weight:600;margin-top:auto"><span>${age <= 3 ? stk('#E2F4DD', '#4FB34F', ageLabel(age)).replace('style="', 'style="font-size:12px;padding:4px 8px;') : `<span style="opacity:.7">${ageLabel(age)}</span>`} <span style="opacity:.7">· ${esc(srcName(v.source))}</span></span><span>Відкрити →</span></div>
-  </a>`;
+  </a><button class="vdel" data-vdel="${esc(v.id)}" aria-label="Прибрати вакансію" title="Прибрати">×</button></div>`;
 }
 
 
@@ -668,12 +676,19 @@ async function openVac(id) {
   if (h) { v.draftMap.hypothesis = h[1]; v.draftMap.cover_letter = v.draftMap.cover_letter.replace(h[0], ''); }
   S.cur = v; render(); window.scrollTo(0, 0);
 }
-async function setStatus(id, status) {
+// A follow-up a week after she applies, so the card shows up in the plan and the calendar (she can change it).
+const followUp = () => { const d = new Date(Date.now() + 7 * 864e5); return `${ymd(d)}T10:00`; };
+async function setStatus(id, status, quiet) {
   const v = S.vacs.find((x) => x.id === id); if (!v || v.status === status) return;
-  const prev = v.status; v.status = status;
+  const prev = { status: v.status, next_step: v.next_step, next_at: v.next_at }; v.status = status;
+  const body = { status };
   if (status === 'applied' && !v.applied_at) v.applied_at = new Date().toISOString().replace('T', ' ').slice(0, 19);
+  if (status === 'applied' && !v.next_step && !v.next_at) Object.assign(body, { next_step: 'Фоллоуап, якщо немає відповіді', next_at: followUp() });
+  Object.assign(v, body);
+  if (S.cur && S.cur.id === id) Object.assign(S.cur, body);
   render();
-  try { await patch('/vacancies/' + vid(id), { status }); toast('Збережено'); } catch { v.status = prev; render(); toast('Не вдалося зберегти'); }
+  try { await patch('/vacancies/' + vid(id), body); if (!quiet) toast(body.next_at ? 'У «Мої заявки» · фоллоуап через тиждень' : 'Збережено'); }
+  catch { Object.assign(v, prev); render(); toast('Не вдалося зберегти'); }
 }
 async function saveDraft(kind, body) {
   await put(`/vacancies/${vid(S.cur.id)}/drafts/${kind}`, { body });
@@ -743,7 +758,11 @@ function bind() {
     S.evForm = false;
     saveEvents([...(S.events || []), { id: String(Date.now()), title: f.title, start: start.toISOString(), end: end.toISOString(), place: f.place, url: f.url }]);
   };
-  const bOld = $('#bOld'); if (bOld) bOld.onclick = () => { S.showOld = !S.showOld; render(); };
+  main.querySelectorAll('[data-vdel]').forEach((b) => (b.onclick = () => {
+    const id = b.dataset.vdel;
+    setStatus(id, 'hidden', true);
+    toast('Прибрано', 'Повернути', () => setStatus(id, 'new'));
+  }));
   main.querySelectorAll('[data-tog]').forEach((b) => (b.onclick = () => { const k = b.dataset.tog; S[k] = !S[k]; localStorage.setItem(k, S[k] ? '1' : '0'); render(); }));
   main.querySelectorAll('[data-gross]').forEach((b) => (b.onclick = () => { S.gross = Number(b.dataset.gross); render(); }));
   main.querySelectorAll('[data-base]').forEach((b) => (b.onclick = () => loadBase(b.dataset.base)));
@@ -754,8 +773,8 @@ function bind() {
   on('bAdd', () => $('#dAdd').showModal());
   on('bPerson', () => $('#dPerson').showModal());
   on('bCollect', async (e) => { const b = e.target; b.disabled = true; b.textContent = 'Шукаю…'; try { const r = await api('/collect', { method: 'POST' }); await loadVacs(); render(); toast(r.added ? `+${r.added} нових` : 'Нових немає'); } catch { toast('Не вдалося оновити'); b.disabled = false; b.textContent = 'Оновити'; } });
-  on('bSent', () => { setStatus(S.cur.id, 'applied'); S.cur.status = 'applied'; render(); });
-  const st = $('#dStatus'); if (st) st.onchange = () => { setStatus(S.cur.id, st.value); S.cur.status = st.value; };
+  on('bSent', () => setStatus(S.cur.id, 'applied'));
+  const st = $('#dStatus'); if (st) st.onchange = () => setStatus(S.cur.id, st.value);
   on('bSaveCover', () => {
     const hyp = $('#tHyp')?.value.trim();
     S.cur.draftMap.cover_letter = $('#tCover').value; S.cur.draftMap.hypothesis = hyp || '';
