@@ -57,6 +57,5 @@ export const companies: Company[] = [
   { name: 'Gamingtec', ats: 'html', slug: 'gamingtec', page: 'https://gamingtec.com/careers', link: /\/careers\/[\w%-]+/, niche: 'iGaming' },
   { name: 'EvenBet Gaming', ats: 'html', slug: 'evenbet', page: 'https://evenbeter.com/careers/', link: /\/vacancies\/[\w-]+\/?/, niche: 'iGaming' },
   { name: 'Huuuge', ats: 'recruitee', slug: 'huuuge', niche: 'mobile games, social casino' },
-  { name: 'Favbet Tech', ats: 'dou', slug: 'favbet', niche: 'iGaming, betting' },
   { name: 'Pearl', ats: 'greenhouse', slug: 'justanswer', niche: 'B2C AI expert answers, subscription' },
 ];
