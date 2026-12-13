@@ -31,3 +31,6 @@ jobs:
       - run: npm ci
       - name: Collect DOU and JustJoin
         run: node --experimental-strip-types scripts/collect-gh.ts ${{ github.event_name == 'push' && '--dry' || '' }}
+      - name: Find company hiring systems (branches only)
+        if: github.event_name == 'push'
+        run: node --experimental-strip-types scripts/discover-careers.ts
