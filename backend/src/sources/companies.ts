@@ -58,6 +58,5 @@ export const companies: Company[] = [
   { name: 'EvenBet Gaming', ats: 'html', slug: 'evenbet', page: 'https://evenbeter.com/careers/', link: /\/vacancies\/[\w-]+\/?/, niche: 'iGaming' },
   { name: 'Huuuge', ats: 'recruitee', slug: 'huuuge', niche: 'mobile games, social casino' },
   { name: 'Favbet Tech', ats: 'dou', slug: 'favbet', niche: 'iGaming, betting' },
-  { name: 'RedCore', ats: 'dou', slug: 'pin-up-global', niche: 'iGaming' },
   { name: 'Pearl', ats: 'greenhouse', slug: 'justanswer', niche: 'B2C AI expert answers, subscription' },
 ];
