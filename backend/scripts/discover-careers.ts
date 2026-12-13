@@ -85,6 +85,10 @@ const get = async (url: string, init?: RequestInit) => {
     return r;
   } catch { return null; }
 };
+const sample = (j: any): string => {
+  const arr = Array.isArray(j) ? j : (['jobs', 'offers', 'content', 'results', 'postings', 'data'].map((k) => j?.[k]).find(Array.isArray) ?? []);
+  return arr.slice(0, 3).map((x: any) => `${x.title ?? x.name ?? x.text} @ ${JSON.stringify(x.location?.name ?? x.location ?? x.locationName ?? x.city ?? x.categories?.location ?? '').slice(0, 50)}`).join(' | ');
+};
 const count = (j: any): number => {
   if (Array.isArray(j)) return j.length;
   for (const k of ['jobs', 'offers', 'content', 'results', 'postings', 'data']) if (Array.isArray(j?.[k])) return j[k].length;
@@ -113,13 +117,14 @@ const seen = new Set<string>();
 await Promise.all(list.map(async ([name, slugs, pages]) => {
   if (seen.has(name)) return; seen.add(name);
   const hits: Hit[] = [];
+  const samples: string[] = [];
   await Promise.all(slugs.flatMap((slug) => PROBES.map(async ([ats, mk]) => {
     const [url, init] = mk(slug);
     const r = await get(url, init);
     if (!r || !r.ok) return;
     const body = await r.text();
     let n = -1;
-    try { n = count(JSON.parse(body)); } catch { n = (body.match(/<item>|<position>/g) ?? []).length; if (!/<item>|<position>|<rss|workzag/i.test(body)) return; }
+    try { const j = JSON.parse(body); n = count(j); if (n > 0) samples.push(`${ats}:${slug} ` + sample(j)); } catch { n = (body.match(/<item>|<position>/g) ?? []).length; if (!/<item>|<position>|<rss|workzag/i.test(body)) return; }
     hits.push({ ats, slug, jobs: n });
   })));
   const links = new Set<string>();
@@ -130,6 +135,9 @@ await Promise.all(list.map(async ([name, slugs, pages]) => {
     if (!r?.ok) continue;
     const html = await r.text();
     for (const m of html.matchAll(ATS_IN_HTML)) links.add(m[0].toLowerCase());
+    const host = new URL(r.url).host.replace(/^www\./, '');
+    for (const m of html.matchAll(/https?:\/\/([\w.-]+)\//g)) { const h = m[1].replace(/^www\./, ''); if (h !== host && !/google|facebook|cloudflare|gstatic|jsdelivr|unpkg|youtube|linkedin|instagram|twitter|x\.com|tiktok|cdn|fonts|schema\.org|w3\.org|apple\.com|play\.google|wix|webflow|hotjar|segment|sentry|intercom|cookie|onetrust|gtm|doubleclick|clarity|amplitude|t\.me|telegram|vimeo|wordpress|gravatar|medium|github|behance|dribbble|tilda|framer|figma|typekit|bing|yandex/i.test(h)) links.add('host:' + h); }
+    for (const m of html.matchAll(/href="([^"]*(?:vacanc|career|jobs?\/|position|opening)[^"]*)"/gi)) links.add('href:' + m[1].slice(0, 90));
   }
-  console.log(`## ${name}\n  api: ${hits.map((h) => `${h.ats}:${h.slug}(${h.jobs})`).join(' ') || '-'}\n  links: ${[...links].slice(0, 8).join(' ') || '-'}\n  pages: ${pageStatus.join(' | ')}`);
+  if (hits.every((h) => h.jobs <= 0) || process.env.ALL) console.log(`## ${name}\n  api: ${hits.filter((h) => h.jobs !== 0).map((h) => `${h.ats}:${h.slug}(${h.jobs})`).join(' ') || '-'}\n  links: ${[...links].slice(0, 25).join(' ') || '-'}\n  ${samples.join('\n  ')}\n  pages: ${pageStatus.join(' | ')}`);
 }));
