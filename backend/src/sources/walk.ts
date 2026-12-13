@@ -21,4 +21,4 @@ export const str = (v: unknown) => (typeof v === 'string' ? v : typeof v === 'nu
 export const UA = { 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36', 'accept-language': 'pl,en;q=0.8' };
 
 // Same marketing/growth keywords everywhere; the scorer does the fine filtering.
-export const KEYWORDS = ['product marketing', 'growth marketing', 'growth manager', 'marketing manager', 'retention', 'monetization', 'lifecycle', 'crm marketing', 'user acquisition'];
+export const KEYWORDS = ['product marketing', 'growth marketing', 'growth manager', 'marketing manager', 'retention', 'monetization', 'lifecycle', 'crm marketing', 'user acquisition', 'pmm', 'web2app', 'subscription'];

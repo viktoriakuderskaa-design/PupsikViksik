@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseJustJoin } from '../src/sources/justjoin.ts';
+import { parseJustJoin, parseJustJoinPage } from '../src/sources/justjoin.ts';
+import { parseDou } from '../src/sources/dou.ts';
 import { parseNoFluff } from '../src/sources/nofluff.ts';
 import { parsePracuj } from '../src/sources/pracuj.ts';
 import { score } from '../src/score.ts';
@@ -36,4 +37,20 @@ test('Pracuj offers come from __NEXT_DATA__', () => {
 
 test('Pracuj page without data throws a clear error', () => {
   assert.throws(() => parsePracuj('<html>captcha</html>'), /no __NEXT_DATA__/);
+});
+
+test('JustJoin offers are read from the streamed search page', () => {
+  const html = `<script>self.__next_f.push([1,"{\\"slug\\":\\"acme-growth-marketing-manager-warszawa\\",\\"title\\":\\"Growth Marketing Manager\\",\\"companyName\\":\\"Acme\\",\\"city\\":\\"Warszawa\\",\\"workplaceType\\":\\"hybrid\\",\\"publishedAt\\":\\"2026-12-10T08:00:00Z\\"}"])</script>`;
+  const [v] = parseJustJoinPage(html);
+  assert.equal(v.title, 'Growth Marketing Manager');
+  assert.equal(v.company, 'Acme');
+  assert.match(v.location!, /Warszawa · hybrid/);
+});
+
+test('DOU RSS titles split into role, company and city', () => {
+  const xml = '<rss><channel><item><title>Product Marketing Manager в Acme, Київ, віддалено</title><link>https://jobs.dou.ua/companies/acme/vacancies/1/</link><guid>https://jobs.dou.ua/companies/acme/vacancies/1/</guid><description>B2C</description><pubDate>Wed, 10 Dec 2026 08:00:00 +0200</pubDate></item></channel></rss>';
+  const [v] = parseDou(xml);
+  assert.equal(v.title, 'Product Marketing Manager');
+  assert.equal(v.company, 'Acme');
+  assert.equal(v.remote, true);
 });

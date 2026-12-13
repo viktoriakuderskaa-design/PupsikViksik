@@ -1,9 +1,9 @@
 import { parseRss } from '../rss.ts';
 import type { RawVacancy } from '../types.ts';
-import { UA } from './walk.ts';
+import { UA, KEYWORDS } from './walk.ts';
 
-// Djinni RSS, filtered by keyword. Query params to be verified once network access is allowed.
-const KEYWORDS = ['product marketing', 'growth marketing', 'growth manager', 'retention', 'monetization'];
+// Djinni RSS, filtered by keyword. Each feed gives only the latest jobs for its keyword,
+// so we use the full shared keyword list (5 keywords returned the same ~186 jobs every day).
 
 export async function collectDjinni(): Promise<RawVacancy[]> {
   const out = new Map<string, RawVacancy>();
