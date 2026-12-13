@@ -328,7 +328,7 @@ function planItems() {
   const shown = auto.filter((p) => !st.ids.includes(p.id));
   // Her own items: today's, plus unfinished ones from earlier days (with the day they were added).
   const own = (S.tasks || []).filter((t) => t.date === today || (t.date < today && !t.done))
-    .map((t) => ({ id: 'task:' + t.id, sec: 'Мої', text: t.text, meta: t.date < today ? `з ${ddMonth(t.date)}` : '', own: true }));
+    .map((t) => ({ id: 'task:' + t.id, sec: 'Мої', text: t.text, meta: t.date < today ? `перенесено з ${ddMonth(t.date)}` : '', own: true }));
   return [...shown, ...own].map((p) => texts[p.id] ? { ...p, text: texts[p.id] } : p);
 }
 function todayPanel() {
@@ -355,7 +355,8 @@ function todayPanel() {
     // «Подати» shows 3 and folds the rest, so the panel stays short.
     const more = sec === 'Подати' && its.length > 3 ? its.length - 3 : 0;
     const list = more && !S.applyAll ? its.slice(0, 3) : its;
-    return `<div class="psec"><span class="caps">${sec}${sec === 'Подати' ? ` · ${its.length}` : ''}</span>${list.map(row).join('')}${more ? `<button class="add" data-applyall style="border:0;background:transparent;text-align:left;padding:8px 0;font-size:14px;font-weight:600;color:var(--on)">${S.applyAll ? 'Згорнути' : `Ще ${more}`}</button>` : ''}${sec === 'Мої' ? `<form class="padd" id="fTask"><input class="inp" name="text" required maxlength="140" placeholder="+ Свій пункт"><button class="btn pri" type="submit" style="min-height:38px">OK</button></form>` : ''}</div>`;
+    const label = { 'Сьогодні': 'Події сьогодні', 'Нагадати': 'Фоллоуапи', 'Подати': `Подати сьогодні · ${its.length}`, 'Нетворкінг': 'Нетворкінг', 'Мої': 'Мої задачі' }[sec];
+    return `<div class="psec"><span class="caps">${label}</span>${list.map(row).join('')}${more ? `<button class="add" data-applyall style="border:0;background:transparent;text-align:left;padding:8px 0;font-size:14px;font-weight:600;color:var(--on)">${S.applyAll ? 'Згорнути' : `Ще ${more}`}</button>` : ''}${sec === 'Мої' ? `<form class="padd" id="fTask"><input class="inp" name="text" required maxlength="140" placeholder="+ Свій пункт"><button class="btn pri" type="submit" style="min-height:38px">OK</button></form>` : ''}</div>`;
   }).join('');
   const sum = [
     auto.filter((p) => p.sec === 'Подати').length ? `подати: ${auto.filter((p) => p.sec === 'Подати').length} ${plural(auto.filter((p) => p.sec === 'Подати').length, 'вакансія', 'вакансії', 'вакансій')}` : '',
@@ -370,7 +371,7 @@ function todayPanel() {
       <div class="row" style="justify-content:space-between"><div class="h" style="font-size:24px">Сьогодні</div>${S.planOpen ? '<button class="tx" data-ptoggle aria-label="Згорнути" style="font-size:18px">⌃</button>' : ''}</div>
       <div class="col" style="gap:12px">${bar('Подала сьогодні', day, DAY_GOAL)}${bar('За тиждень', week, WEEK_GOAL)}</div>
       ${secs}
-      ${next ? `<div class="psec"><span class="caps">Далі</span><div style="font-size:14px;font-weight:600;line-height:1.35">${esc(nextLbl)} · ${esc(next.text)}</div>${next.meta ? `<div class="tm">${esc(next.meta)}</div>` : ''}</div>` : ''}
+      ${next ? `<div class="psec"><span class="caps">Далі в календарі</span><div style="font-size:14px;font-weight:600;line-height:1.35">${esc(nextLbl)} · ${esc(next.text)}</div>${next.meta ? `<div class="tm">${esc(next.meta)}</div>` : ''}</div>` : ''}
     </aside>`;
 }
 function vcard(v) {
