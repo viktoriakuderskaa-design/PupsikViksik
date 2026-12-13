@@ -296,9 +296,11 @@ const evDay = (e) => new Date(e.start).toDateString();
 const hhmm = (iso) => new Date(iso).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Warsaw' });
 const vname = (v) => v.company ? `${v.title} · ${v.company}` : v.title;
 // «Сьогодні»: a short list where every item names a concrete vacancy, person or event.
-// Auto items: today's events, follow-ups that are due, then up to 2 fresh Tier A to apply (max 3 auto in all).
+// Auto items: today's events, follow-ups that are due, then vacancies to apply to: her goal is 10 a day (50 a week),
+// so «Подати» offers 10 minus what she already sent today (fresh Tier A first, then Tier B).
 // A vacancy she skips (×) never comes back to the plan (settings 'plan_hidden'.skip); ticks last for today.
-const WEEK_GOAL = 10;
+const DAY_GOAL = 10, WEEK_GOAL = 50;
+const sentOn = (v) => v.applied_at ? ymd(new Date(v.applied_at.replace(' ', 'T') + 'Z')) : '';
 const ddMonth = (s) => new Date(s + 'T12:00').toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' });
 const weekStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); };
 function planItems() {
@@ -309,29 +311,30 @@ function planItems() {
   S.vacs.filter((v) => ['applied', 'recruiter', 'tech'].includes(v.status) && v.next_step && (!v.next_at || v.next_at.slice(0, 10) <= today))
     .sort((a, b) => (a.next_at || '').localeCompare(b.next_at || ''))
     .forEach((v) => auto.push({ id: 'fu:' + v.id, sec: 'Нагадати', text: `${/^фоллоуап/i.test(v.next_step) ? 'Фоллоуап' : v.next_step}: ${v.title}`, short: v.company || v.title, meta: [v.company, v.applied_at ? `подала ${ageLabel(Math.floor((Date.now() - Date.parse(v.applied_at.replace(' ', 'T') + 'Z')) / 864e5))}` : ''].filter(Boolean).join(' · '), open: v.id }));
-  // Best fresh Tier A, one per company and no near-copies of the same role.
-  const seen = new Set();
+  // Fresh vacancies (≤14 days), Tier A first, best score; one per company and no near-copies of the same role.
+  const seen = new Set(), want = Math.max(0, DAY_GOAL - S.vacs.filter((v) => sentOn(v) === today).length);
   let n = 0;
-  for (const v of S.vacs.filter((v) => v.status === 'new' && v.tier === 'A' && ageDays(v) <= 7 && !skip.has(v.id)).sort((a, b) => b.score - a.score || byFresh(a, b))) {
+  for (const v of S.vacs.filter((v) => v.status === 'new' && v.tier && ageDays(v) <= 14 && !skip.has(v.id)).sort((a, b) => (a.tier > b.tier) - (a.tier < b.tier) || b.score - a.score || byFresh(a, b))) {
+    if (n >= want) break;
     const key = (v.company || v.title.replace(/\(.*?\)|[^\p{L} ]/gu, '')).toLowerCase().trim();
     if (seen.has(key)) continue;
     seen.add(key);
     auto.push({ id: 'ap:' + v.id, sec: 'Подати', text: v.title, meta: [v.company, v.score, drafts(v).includes('cover_letter') ? 'лист готовий' : ageLabel(ageDays(v))].filter(Boolean).join(' · '), open: v.id, skip: v.id, short: v.company || v.title });
-    if (++n === 2) break;
+    n++;
   }
   // LinkedIn only when there is a named person to write to.
   const p = NET_LIMIT - (S.net?.today || 0) > 0 && (S.net?.people || []).find((p) => !p.sent_on);
   if (p) auto.push({ id: 'li:' + today, sec: 'Нетворкінг', text: `Написати ${p.name}`, meta: [p.role, p.company].filter(Boolean).join(', '), go: 'net' });
-  const shown = auto.filter((p) => !st.ids.includes(p.id)).slice(0, 3);
+  const shown = auto.filter((p) => !st.ids.includes(p.id));
   // Her own items: today's, plus unfinished ones from earlier days (with the day they were added).
   const own = (S.tasks || []).filter((t) => t.date === today || (t.date < today && !t.done))
     .map((t) => ({ id: 'task:' + t.id, sec: 'Мої', text: t.text, meta: t.date < today ? `з ${ddMonth(t.date)}` : '', own: true }));
   return [...shown, ...own].map((p) => texts[p.id] ? { ...p, text: texts[p.id] } : p);
 }
 function todayPanel() {
-  const plan = planItems(), auto = plan.filter((p) => !p.own);
-  const week = S.vacs.filter((v) => (v.applied_at || '') >= weekStart()).length;
-  const nowIso = new Date().toISOString(), today = ymd(new Date());
+  const plan = planItems(), auto = plan.filter((p) => !p.own), today = ymd(new Date());
+  const week = S.vacs.filter((v) => sentOn(v) >= weekStart()).length, day = S.vacs.filter((v) => sentOn(v) === today).length;
+  const nowIso = new Date().toISOString();
   const next = [
     ...(S.events || []).filter((e) => ymd(new Date(e.start)) > today).map((e) => ({ at: e.start, text: e.title, meta: e.place || '' })),
     ...S.vacs.filter((v) => ['recruiter', 'tech'].includes(v.status) && v.next_at && v.next_at.slice(0, 10) > today).map((v) => ({ at: new Date(v.next_at).toISOString(), text: `${v.next_step || 'Співбесіда'}: ${v.company || v.title}`, meta: v.title })),
@@ -343,25 +346,29 @@ function todayPanel() {
     const x = p.own ? `<button class="tx" data-tedit-open="${esc(p.id)}" aria-label="Редагувати" title="Редагувати">✎</button><button class="tx" data-tdel="${esc(p.id)}" aria-label="Видалити" title="Видалити">×</button>`
       : p.skip ? `<button class="tx" data-pskip="${esc(p.skip)}" aria-label="Пропустити вакансію" title="Пропустити, більше не пропонувати">×</button>`
       : `<button class="tx" data-pdel="${esc(p.id)}" aria-label="Прибрати на сьогодні" title="Прибрати на сьогодні">×</button>`;
-    return `<div class="ti ${isDone(p) ? 'done' : ''}"><button class="cb ${isDone(p) ? 'on' : ''}" data-plan="${esc(p.id)}" aria-label="Зроблено">${isDone(p) ? '✓' : ''}</button>
+    return `<div class="ti ${isDone(p) ? 'done' : ''}"><button class="cb ${isDone(p) ? 'on' : ''}" data-plan="${esc(p.id)}" aria-label="${p.skip ? 'Відправила' : 'Зроблено'}" title="${p.skip ? 'Відправила' : 'Зроблено'}">${isDone(p) ? '✓' : ''}</button>
       <div style="min-width:0;flex:1"><div class="tt">${esc(p.text)}</div>${p.meta ? `<div class="tm">${esc(p.meta)}</div>` : ''}</div><span class="tbtn">${act}${x}</span></div>`;
   };
   const secs = ['Сьогодні', 'Нагадати', 'Подати', 'Нетворкінг', 'Мої'].map((sec) => {
     const its = plan.filter((p) => p.sec === sec);
     if (sec !== 'Мої' && !its.length) return '';
-    return `<div class="psec"><span class="caps">${sec}</span>${its.map(row).join('')}${sec === 'Мої' ? `<form class="padd" id="fTask"><input class="inp" name="text" required maxlength="140" placeholder="+ Свій пункт"><button class="btn pri" type="submit" style="min-height:38px">OK</button></form>` : ''}</div>`;
+    // «Подати» shows 3 and folds the rest, so the panel stays short.
+    const more = sec === 'Подати' && its.length > 3 ? its.length - 3 : 0;
+    const list = more && !S.applyAll ? its.slice(0, 3) : its;
+    return `<div class="psec"><span class="caps">${sec}${sec === 'Подати' ? ` · ${its.length}` : ''}</span>${list.map(row).join('')}${more ? `<button class="add" data-applyall style="border:0;background:transparent;text-align:left;padding:8px 0;font-size:14px;font-weight:600;color:var(--on)">${S.applyAll ? 'Згорнути' : `Ще ${more}`}</button>` : ''}${sec === 'Мої' ? `<form class="padd" id="fTask"><input class="inp" name="text" required maxlength="140" placeholder="+ Свій пункт"><button class="btn pri" type="submit" style="min-height:38px">OK</button></form>` : ''}</div>`;
   }).join('');
   const sum = [
-    auto.filter((p) => p.sec === 'Подати').length ? `подати в ${auto.filter((p) => p.sec === 'Подати').map((p) => p.short).join(', ')}` : '',
+    auto.filter((p) => p.sec === 'Подати').length ? `подати: ${auto.filter((p) => p.sec === 'Подати').length} ${plural(auto.filter((p) => p.sec === 'Подати').length, 'вакансія', 'вакансії', 'вакансій')}` : '',
     ...auto.filter((p) => p.sec === 'Нагадати').map((p) => `фоллоуап ${p.short}`),
     ...auto.filter((p) => p.sec === 'Сьогодні').map((p) => p.text),
   ].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(' · ');
-  const wk = `<span style="font-size:14px;font-weight:600"><b style="color:var(--on)">${week}</b> з ${WEEK_GOAL} заявок за тиждень</span>`;
+  const wk = `<span style="font-size:14px;font-weight:600"><b style="color:var(--on)">${day}</b> з ${DAY_GOAL} сьогодні</span>`;
+  const bar = (label, n, goal) => `<div class="col" style="gap:6px"><div class="row" style="justify-content:space-between;font-size:14px;font-weight:600"><span>${label}</span><span><b style="color:var(--on)">${n}</b> з ${goal} заявок</span></div><div class="track"><i style="width:${Math.min(100, n / goal * 100)}%"></i></div></div>`;
   return `<button class="pstrip" data-ptoggle><div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><span class="h" style="font-size:20px">Сьогодні</span>${wk}</div>
       <div style="font-size:14px;font-weight:600;opacity:.65;margin-top:6px">${esc(sum ? sum[0].toUpperCase() + sum.slice(1) : 'Справ від системи немає')}</div></div><span aria-hidden="true" style="font-size:20px;opacity:.5">⌄</span></button>
     <aside class="card today">
-      <div class="row" style="justify-content:space-between"><div class="h" style="font-size:24px">Сьогодні</div>${S.planOpen ? '<button class="tx" data-ptoggle aria-label="Згорнути" style="font-size:18px">⌃</button>' : `<span style="font-size:14px;font-weight:600;opacity:.6">${plan.filter(isDone).length} з ${plan.length}</span>`}</div>
-      <div class="col" style="gap:8px"><div class="row" style="justify-content:space-between;font-size:14px;font-weight:600"><span>Цей тиждень</span><span><b style="color:var(--on)">${week}</b> з ${WEEK_GOAL} заявок</span></div><div class="track"><i style="width:${Math.min(100, week / WEEK_GOAL * 100)}%"></i></div></div>
+      <div class="row" style="justify-content:space-between"><div class="h" style="font-size:24px">Сьогодні</div>${S.planOpen ? '<button class="tx" data-ptoggle aria-label="Згорнути" style="font-size:18px">⌃</button>' : ''}</div>
+      <div class="col" style="gap:12px">${bar('Подала сьогодні', day, DAY_GOAL)}${bar('За тиждень', week, WEEK_GOAL)}</div>
       ${secs}
       ${next ? `<div class="psec"><span class="caps">Далі</span><div style="font-size:14px;font-weight:600;line-height:1.35">${esc(nextLbl)} · ${esc(next.text)}</div>${next.meta ? `<div class="tm">${esc(next.meta)}</div>` : ''}</div>` : ''}
     </aside>`;
@@ -765,6 +772,8 @@ function bind() {
   main.querySelectorAll('[data-loc]').forEach((b) => (b.onclick = () => { S.off[b.dataset.loc] = !S.off[b.dataset.loc]; render(); }));
   main.querySelectorAll('[data-plan]').forEach((b) => (b.onclick = () => {
     const id = b.dataset.plan;
+    // Ticking «Подати» means she sent it: same as «Я відправила» (status applied + follow-up in a week).
+    if (id.startsWith('ap:')) return setStatus(id.slice(3), 'applied');
     if (id.startsWith('task:')) return saveTasks((S.tasks || []).map((t) => 'task:' + t.id === id ? { ...t, done: !t.done } : t));
     const done = dayState().done || [];
     saveDay({ done: done.includes(id) ? done.filter((x) => x !== id) : [...done, id] });
@@ -787,6 +796,7 @@ function bind() {
   main.querySelectorAll('[data-tdel]').forEach((b) => (b.onclick = () => { const id = tid(b.dataset.tdel); saveTasks(S.tasks.filter((t) => t.id !== id)); }));
   // Skipped vacancy leaves the plan for good (it stays on the board).
   main.querySelectorAll('[data-pskip]').forEach((b) => (b.onclick = () => saveDay({ skip: [...(dayState().skip || []), b.dataset.pskip].slice(-300) })));
+  main.querySelectorAll('[data-applyall]').forEach((b) => (b.onclick = () => { S.applyAll = !S.applyAll; render(); }));
   main.querySelectorAll('[data-ptoggle]').forEach((b) => (b.onclick = () => { S.planOpen = !S.planOpen; render(); }));
   const ft = document.getElementById('fTask');
   if (ft) ft.onsubmit = (e) => { e.preventDefault(); const text = new FormData(ft).get('text').trim(); if (text) saveTasks([...(S.tasks || []), { id: Date.now().toString(36), text, date: ymd(new Date()), done: false }]); };
