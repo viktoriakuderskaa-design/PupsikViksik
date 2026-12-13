@@ -1,0 +1,64 @@
+// Companies whose own career pages are read every morning.
+// Found with scripts/discover-careers.ts (checks which hiring system a company uses).
+// To add one: run the finder for it, then add a line here. `niche` goes into the text the scorer reads.
+export type Ats = 'greenhouse' | 'greenhouse-eu' | 'ashby' | 'lever' | 'lever-eu' | 'workable' | 'smartrecruiters'
+  | 'recruitee' | 'breezy' | 'teamtailor' | 'dou' | 'html';
+
+export interface Company {
+  name: string;
+  ats: Ats;
+  slug: string;
+  niche?: string;
+  /** html only: the careers page and the pattern of links to single jobs on it. */
+  page?: string;
+  link?: RegExp;
+}
+
+export const companies: Company[] = [
+  // From her target-companies sheet.
+  { name: 'BetterMe', ats: 'breezy', slug: 'betterme', niche: 'B2C health and fitness app, subscription, web2app' },
+  { name: 'Headway', ats: 'teamtailor', slug: 'headway', niche: 'B2C EdTech app, subscription' },
+  { name: 'Genesis', ats: 'breezy', slug: 'gen-tech', niche: 'B2C apps, subscription, web2app' },
+  { name: 'OBRIO', ats: 'ashby', slug: 'obrio', niche: 'B2C app, subscription' },
+  { name: 'Universe Group', ats: 'ashby', slug: 'universe', niche: 'B2C mobile apps, subscription' },
+  { name: 'Boosters', ats: 'ashby', slug: 'boosters', niche: 'B2C EdTech and AI apps, subscription' },
+  { name: 'appflame', ats: 'greenhouse', slug: 'appflame', niche: 'B2C dating apps, subscription' },
+  { name: 'AMO', ats: 'lever-eu', slug: 'amo', niche: 'B2C health and fitness apps, subscription, web2app' },
+  { name: 'Welltech', ats: 'ashby', slug: 'welltech', niche: 'B2C health and fitness apps, subscription' },
+  { name: 'Applyft', ats: 'workable', slug: 'applyft', niche: 'B2C mobile apps, subscription' },
+  { name: 'Galaktica', ats: 'html', slug: 'galaktica', page: 'https://www.galaktica.io/en/careers', link: /\/career\/[\w-]+/, niche: 'B2C apps, web2app' },
+  { name: 'Holy Water', ats: 'ashby', slug: 'holywater', niche: 'B2C apps, subscription' },
+  { name: 'SKELAR', ats: 'ashby', slug: 'skelar', niche: 'B2C apps, subscription' },
+  { name: 'Kiss My Apps', ats: 'ashby', slug: 'kissmyapps', niche: 'B2C mobile apps, subscription' },
+  { name: 'Clario', ats: 'recruitee', slug: 'clario', niche: 'B2C security app, subscription' },
+  { name: 'United Tech', ats: 'dou', slug: 'united-tech', niche: 'B2C social apps, web2app' },
+  { name: 'Promova', ats: 'dou', slug: 'promova', niche: 'B2C EdTech app, subscription' },
+  { name: 'Futurra Group', ats: 'dou', slug: 'futurra-group', niche: 'B2C EdTech and AI apps' },
+  { name: 'Mindly', ats: 'ashby', slug: 'mindly', niche: 'B2C mental health marketplace' },
+  { name: 'Boosta', ats: 'greenhouse', slug: 'boosta', niche: 'B2C digital products' },
+  { name: 'MacPaw', ats: 'html', slug: 'macpaw', page: 'https://macpaw.com/careers', link: /\/careers\/(?!all\b)[\w-]+/, niche: 'B2C apps, subscription' },
+  { name: 'Readdle', ats: 'html', slug: 'readdle', page: 'https://readdle.com/careers', link: /\/careers\/\d+/, niche: 'B2C productivity apps, subscription' },
+  { name: 'Reface', ats: 'breezy', slug: 'reface', niche: 'B2C AI app, subscription' },
+  { name: 'Preply', ats: 'ashby', slug: 'preply', niche: 'B2C EdTech marketplace' },
+  { name: 'Grammarly', ats: 'greenhouse', slug: 'grammarly', niche: 'AI writing app' },
+  { name: 'Booksy', ats: 'html', slug: 'booksy', page: 'https://careers.booksy.com/jobs', link: /\/jobs\/[\w-]+\.\d+/, niche: 'booking app' },
+  { name: 'Docplanner', ats: 'ashby', slug: 'docplanner', niche: 'healthtech' },
+  { name: 'Brainly', ats: 'ashby', slug: 'brainly', niche: 'B2C EdTech, subscription' },
+  { name: 'Nord Security', ats: 'ashby', slug: 'nord-security', niche: 'B2C security apps, subscription' },
+  // iGaming, betting, gamedev (she is open to PMM/Growth there; CRM/VIP roles are hidden by the scorer).
+  { name: 'Upstars', ats: 'dou', slug: 'upstars', niche: 'iGaming' },
+  { name: 'SOFTSWISS', ats: 'teamtailor', slug: 'softswiss', niche: 'iGaming' },
+  { name: 'Evoplay', ats: 'greenhouse', slug: 'evoplaygames', niche: 'iGaming, games' },
+  { name: 'GR8 Tech', ats: 'ashby', slug: 'gr8-tech', niche: 'iGaming' },
+  { name: 'Patrianna', ats: 'ashby', slug: 'patrianna', niche: 'social casino, mobile gaming' },
+  { name: 'Playson', ats: 'ashby', slug: 'playson', niche: 'iGaming, games' },
+  { name: 'Slotegrator', ats: 'smartrecruiters', slug: 'slotegrator', niche: 'iGaming' },
+  { name: 'Sharkscode', ats: 'html', slug: 'sharkscode', page: 'https://sharkscode.com/en/careers/', link: /\/careers\/[\w-]+-\d+\/?/, niche: 'iGaming' },
+  { name: 'Platipus', ats: 'html', slug: 'platipus', page: 'https://platipusgaming.com/careers', link: /\/careers\/(?!apply\b)[\w-]+/, niche: 'iGaming, games' },
+  { name: 'Gamingtec', ats: 'html', slug: 'gamingtec', page: 'https://gamingtec.com/careers', link: /\/careers\/[\w%-]+/, niche: 'iGaming' },
+  { name: 'EvenBet Gaming', ats: 'html', slug: 'evenbet', page: 'https://evenbeter.com/careers/', link: /\/vacancies\/[\w-]+\/?/, niche: 'iGaming' },
+  { name: 'Huuuge', ats: 'recruitee', slug: 'huuuge', niche: 'mobile games, social casino' },
+  { name: 'Favbet Tech', ats: 'dou', slug: 'favbet', niche: 'iGaming, betting' },
+  { name: 'RedCore', ats: 'dou', slug: 'redcore', niche: 'iGaming' },
+  { name: 'Pearl', ats: 'greenhouse', slug: 'justanswer', niche: 'B2C AI expert answers, subscription' },
+];

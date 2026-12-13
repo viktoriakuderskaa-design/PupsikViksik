@@ -1,4 +1,5 @@
-# DOU and JustJoin block Cloudflare Workers, so these two sites are collected here, on GitHub's machines,
+# DOU and JustJoin block Cloudflare Workers, and company career pages are too many requests for one Worker run,
+# so these are collected here, on GitHub's machines,
 # and written into the same D1 database. Runs every morning before the Worker's 6:00 collection,
 # or by hand (Actions → Collect → Run workflow). On a claude/* branch it only test-fetches (--dry), writes nothing.
 name: Collect
@@ -29,8 +30,5 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
-      - name: Collect DOU and JustJoin
+      - name: Collect DOU, JustJoin and company career pages
         run: node --experimental-strip-types scripts/collect-gh.ts ${{ github.event_name == 'push' && '--dry' || '' }}
-      - name: Find company hiring systems (branches only)
-        if: github.event_name == 'push'
-        run: ALL=1 node --experimental-strip-types scripts/discover-careers.ts
