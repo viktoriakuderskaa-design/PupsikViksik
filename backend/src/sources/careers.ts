@@ -10,8 +10,10 @@ import { companies, type Company } from './companies.ts';
 
 type Job = { id: string; title: string; url: string; location?: string; remote?: boolean; description?: string; publishedAt?: string };
 
-// Only marketing-like titles go further (the scorer does the fine filtering).
-export const MARKETING_TITLE = /market|growth|\bpmm\b|monetiz|retention|onboarding|lifecycle|\bcrm\b|user acquisition|\bua\b|brand|go-to-market|\bgtm\b|маркет|ретеншн|монетиз/i;
+// Company pages list every job, so the title filter is stricter than on job sites: only her roles
+// (PMM, Growth, Monetization, Retention, Onboarding, plain marketing manager) and not channel or support work.
+export const MARKETING_TITLE = /product marketing|\bpmm\b|growth|monetiz|retention|onboarding|lifecycle|go-to-market|\bgtm\b|marketing (manager|specialist|lead)|маркетолог|маркетинг|ретеншн|монетиз/i;
+export const NOT_HER_ROLE = /user acquisition|\bua\b|creative|design|legal|counsel|analyst|data|coordinator|influencer|\bppc\b|media buy|\bsmm\b|social media|content|affiliate|\bseo\b|\baso\b|e-?mail|\bcrm\b|engineer|developer|operations|employer brand|\bhr\b|recruit|partnership|payments?\b/i;
 
 // Her places: Warsaw/Poland, Ukraine (UA products often hire remotely), remote Europe.
 const KEEP_PLACE = /warsaw|warszawa|poland|polska|\bpl\b|ukrain|україн|kyiv|kiev|київ|lviv|львів|remote|віддален|zdaln|anywhere|europe|emea|\bcee\b|\beu\b|barcelona/i;
@@ -37,7 +39,7 @@ async function json(url: string): Promise<any> {
 export const parsers = {
   greenhouse: (j: any, slug: string): Job[] => (j.jobs ?? []).map((x: any) => ({
     id: String(x.id), title: x.title, url: x.absolute_url, location: x.location?.name,
-    description: clip(decodeEntities(x.content ?? '')), publishedAt: x.first_published ?? x.updated_at,
+    description: clip(decodeEntities(decodeEntities(x.content ?? ''))), publishedAt: x.first_published ?? x.updated_at,
   })),
   ashby: (j: any): Job[] => (j.jobs ?? []).filter((x: any) => x.isListed !== false).map((x: any) => ({
     id: x.id, title: x.title, url: x.jobUrl,
@@ -89,7 +91,7 @@ export function parseDouCompany(html: string): Job[] {
     if (!a) return null;
     const cities = stripHtml(decodeEntities(li.match(/<span class="cities"[^>]*>([\s\S]*?)<\/span>/)?.[1] ?? ''));
     const info = stripHtml(decodeEntities(li.match(/<div class="sh-info"[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? ''));
-    return { id: a[1].match(/vacancies\/(\d+)/)?.[1] ?? a[1], title: stripHtml(decodeEntities(a[2])), url: a[1].split('?')[0],
+    return { id: a[1].match(/vacancies\/(\d+)/)?.[1] ?? a[1], title: stripHtml(decodeEntities(decodeEntities(a[2]))), url: a[1].split('?')[0],
       location: cities, remote: /віддалено|remote/i.test(cities), description: info };
   }).filter((j): j is Job => j !== null);
 }
@@ -104,8 +106,9 @@ export function parseLinks(html: string, page: string, link: RegExp): Job[] {
     if (url.replace(/\/$/, '') === page.replace(/\/$/, '') || out.has(url)) continue;
     const lines = m[2].split(/<[^>]+>/).map((t) => decodeEntities(t).replace(/\s+/g, ' ').trim()).filter((t) => t.length > 2);
     const fromUrl = decodeURIComponent(url.replace(/\/$/, '').split('/').pop() ?? '').replace(/[.-]\d+$/, '').replace(/[-_]+/g, ' ');
-    const title = lines[0] && !/^(apply|more|details|learn more|view|детальніше|докладніше)$/i.test(lines[0]) ? lines[0] : fromUrl;
-    out.set(url, { id: url.replace(/^https?:\/\/[^/]+/, ''), title, url, location: lines.slice(1).join(' · ').slice(0, 120) || undefined });
+    // The first line of at least two words (a single word is usually the department, e.g. "Marketing").
+    const title = lines.find((t) => /\s/.test(t) && !/^(apply|more|details|learn more|view|детальніше|докладніше)\b/i.test(t)) ?? fromUrl;
+    out.set(url, { id: url.replace(/^https?:\/\/[^/]+/, ''), title, url, location: lines.filter((t) => t !== title).join(' · ').slice(0, 120) || undefined });
   }
   return [...out.values()];
 }
@@ -171,7 +174,7 @@ export async function collectCareers(log: (s: string) => void = () => undefined,
     await Promise.all(list.slice(i, i + 6).map(async (c) => {
       try {
         const jobs = await fetchJobs(c);
-        const fit = jobs.filter((j) => j.title && MARKETING_TITLE.test(j.title) && placeOk(j.location, j.remote));
+        const fit = jobs.filter((j) => j.title && MARKETING_TITLE.test(j.title) && !NOT_HER_ROLE.test(j.title) && placeOk(j.location, j.remote));
         for (const j of fit) out.push(toVacancy(c, await addDetail(c, j)));
         log(`careers ${c.name}: ${jobs.length} jobs, ${fit.length} marketing in her places`);
       } catch (e) {

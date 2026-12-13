@@ -40,8 +40,7 @@ export const companies: Company[] = [
   { name: 'Readdle', ats: 'html', slug: 'readdle', page: 'https://readdle.com/careers', link: /\/careers\/\d+/, niche: 'B2C productivity apps, subscription' },
   { name: 'Reface', ats: 'breezy', slug: 'reface', niche: 'B2C AI app, subscription' },
   { name: 'Preply', ats: 'ashby', slug: 'preply', niche: 'B2C EdTech marketplace' },
-  { name: 'Grammarly', ats: 'greenhouse', slug: 'grammarly', niche: 'AI writing app' },
-  { name: 'Booksy', ats: 'html', slug: 'booksy', page: 'https://careers.booksy.com/jobs', link: /\/jobs\/[\w-]+\.\d+/, niche: 'booking app' },
+  { name: 'Booksy', ats: 'html', slug: 'booksy', page: 'https://careers.booksy.com/', link: /\/jobs\/[\w-]+\.\d+/, niche: 'booking app' },
   { name: 'Docplanner', ats: 'ashby', slug: 'docplanner', niche: 'healthtech' },
   { name: 'Brainly', ats: 'ashby', slug: 'brainly', niche: 'B2C EdTech, subscription' },
   { name: 'Nord Security', ats: 'ashby', slug: 'nord-security', niche: 'B2C security apps, subscription' },
@@ -59,6 +58,6 @@ export const companies: Company[] = [
   { name: 'EvenBet Gaming', ats: 'html', slug: 'evenbet', page: 'https://evenbeter.com/careers/', link: /\/vacancies\/[\w-]+\/?/, niche: 'iGaming' },
   { name: 'Huuuge', ats: 'recruitee', slug: 'huuuge', niche: 'mobile games, social casino' },
   { name: 'Favbet Tech', ats: 'dou', slug: 'favbet', niche: 'iGaming, betting' },
-  { name: 'RedCore', ats: 'dou', slug: 'redcore', niche: 'iGaming' },
+  { name: 'RedCore', ats: 'dou', slug: 'pin-up-global', niche: 'iGaming' },
   { name: 'Pearl', ats: 'greenhouse', slug: 'justanswer', niche: 'B2C AI expert answers, subscription' },
 ];
