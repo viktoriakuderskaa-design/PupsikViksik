@@ -12,7 +12,7 @@ type Job = { id: string; title: string; url: string; location?: string; remote?:
 
 // Company pages list every job, so the title filter is stricter than on job sites: only her roles
 // (PMM, Growth, Monetization, Retention, Onboarding, plain marketing manager) and not channel or support work.
-export const MARKETING_TITLE = /product marketing|\bpmm\b|growth|monetiz|retention|onboarding|lifecycle|go-to-market|\bgtm\b|marketing (manager|specialist|lead)|маркетолог|маркетинг|ретеншн|монетиз/i;
+export const MARKETING_TITLE = /product marketing|\bpmm\b|growth|monetiz|retention|onboarding|lifecycle|go-to-market|\bgtm\b|marketing (manager|specialist|lead)|marketingu|marketingowy|маркетолог|маркетинг|ретеншн|монетиз/i;
 export const NOT_HER_ROLE = /user acquisition|\bua\b|creative|design|legal|counsel|analyst|data|coordinator|influencer|\bppc\b|media buy|\bsmm\b|social media|content|affiliate|\bseo\b|\baso\b|e-?mail|\bcrm\b|engineer|developer|operations|employer brand|\bhr\b|recruit|partnership|payments?\b/i;
 
 // Her places: Warsaw/Poland, Ukraine (UA products often hire remotely), remote Europe.
@@ -135,7 +135,7 @@ async function fetchJobs(c: Company): Promise<Job[]> {
     case 'lever-eu': return parsers.lever(await json(`https://api.eu.lever.co/v0/postings/${s}?mode=json`));
     case 'workable': return parsers.workable(await json(`https://apply.workable.com/api/v1/widget/accounts/${s}?details=true`));
     case 'smartrecruiters': return parsers.smartrecruiters(await json(`https://api.smartrecruiters.com/v1/companies/${s}/postings?limit=100`), s);
-    case 'recruitee': return parsers.recruitee(await json(`https://${s}.recruitee.com/api/offers/`));
+    case 'recruitee': return parsers.recruitee(await json(`https://${s.includes('.') ? s : `${s}.recruitee.com`}/api/offers/`)); // a dot = the company's own domain
     case 'breezy': return parsers.breezy(await json(`https://${s}.breezy.hr/json`));
     case 'dou': return parseDouCompany(await text(`https://jobs.dou.ua/companies/${s}/vacancies/`, 'uk,en;q=0.8'));
     case 'html': return parseLinks(await text(c.page!), c.page!, c.link!);

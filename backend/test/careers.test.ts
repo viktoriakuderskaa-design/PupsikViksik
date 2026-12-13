@@ -71,3 +71,7 @@ test('Career pages keep her roles only: no UA, creative, analyst or HR onboardin
   assert.ok(!ok('Onboarding Coordinator'));
   assert.ok(!ok('Marketing Legal Counsel'));
 });
+
+test('Polish marketing titles pass', () => {
+  assert.ok(MARKETING_TITLE.test('Specjalista ds. marketingu produktowego') && !NOT_HER_ROLE.test('Specjalista ds. marketingu produktowego'));
+});
