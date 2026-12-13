@@ -58,7 +58,8 @@ async function collect(env: Env) {
   return added;
 }
 
-/** Apply the current rules to vacancies she has not touched yet: hide what is now excluded, refresh score and tier. */
+/** Refresh score and tier of vacancies she has not touched yet. Never hides one: what she was shown stays
+ *  until she removes it herself (× on the card). New rules only filter new arrivals in collect(). */
 async function rescore(env: Env) {
   const { results } = await env.DB.prepare(
     `SELECT id, source, url, title, company, location, remote, salary, description FROM vacancies WHERE status = 'new'`,
@@ -67,13 +68,9 @@ async function rescore(env: Env) {
   for (const r of results) {
     const s = score({ source: r.source, externalId: r.id, url: r.url, title: r.title, company: r.company ?? undefined,
       location: r.location ?? undefined, remote: !!r.remote, salary: r.salary ?? undefined, description: r.description ?? undefined });
-    if (s.excluded || !s.tier) {
-      stmts.push(env.DB.prepare(`UPDATE vacancies SET status = 'hidden', reasons = ? WHERE id = ?`)
-        .bind(JSON.stringify([`приховано: ${s.excluded ?? 'низький збіг'}`]), r.id));
-    } else {
-      stmts.push(env.DB.prepare('UPDATE vacancies SET score = ?, tier = ?, reasons = ? WHERE id = ?')
-        .bind(s.score, s.tier, JSON.stringify(s.reasons), r.id));
-    }
+    if (s.excluded || !s.tier) continue;
+    stmts.push(env.DB.prepare('UPDATE vacancies SET score = ?, tier = ?, reasons = ? WHERE id = ?')
+      .bind(s.score, s.tier, JSON.stringify(s.reasons), r.id));
   }
   if (stmts.length) await env.DB.batch(stmts);
 }
