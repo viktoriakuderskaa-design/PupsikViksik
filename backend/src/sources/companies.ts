@@ -71,6 +71,6 @@ export const companies: Company[] = [
   { name: 'InPost', ats: 'smartrecruiters', slug: 'inpost', niche: 'B2C delivery app' },
   { name: 'Wolt', ats: 'greenhouse', slug: 'wolt', niche: 'B2C delivery app' },
   { name: 'CD Projekt', ats: 'smartrecruiters', slug: 'cdprojektred', niche: 'games' },
-  { name: 'Ten Square Games', ats: 'recruitee', slug: 'career.tensquaregames.com', niche: 'mobile games' },
+  { name: 'Ten Square Games', ats: 'html', slug: 'tensquaregames', page: 'https://career.tensquaregames.com/', link: /\/o\/[\w-]+/, niche: 'mobile games' },
   { name: 'Omni Calculator', ats: 'smartrecruiters', slug: 'omnicalculator', niche: 'B2C web product' },
 ];
