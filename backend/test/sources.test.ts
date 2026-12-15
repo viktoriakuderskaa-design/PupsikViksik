@@ -54,3 +54,11 @@ test('DOU RSS titles split into role, company and city', () => {
   assert.equal(v.company, 'Acme');
   assert.equal(v.remote, true);
 });
+
+test('DOU titles escaped twice come out clean', () => {
+  const xml = '<rss><channel><item><title>Product Marketing Manager (R&amp;amp;amp;D) в Clario, Київ</title><link>https://jobs.dou.ua/x/1/</link><guid>https://jobs.dou.ua/x/1/</guid><description>&lt;p&gt;Brand&amp;amp;Growth&lt;/p&gt;</description></item></channel></rss>';
+  const [v] = parseDou(xml);
+  assert.equal(v.title, 'Product Marketing Manager (R&D)');
+  assert.equal(v.company, 'Clario');
+  assert.equal(v.description, 'Brand&Growth');
+});

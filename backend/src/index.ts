@@ -75,10 +75,12 @@ async function rescore(env: Env) {
   if (stmts.length) await env.DB.batch(stmts);
 }
 
-/** Djinni RSS has no company: read it from the job page title ("Role at Company – Djinni"). A few per run. */
+/** Djinni RSS has no company: read it from the job page title ("Role at Company – Djinni"). A few per run,
+ *  Tier A untouched vacancies first, so the ones the «Подати» plan offers get a name soonest. */
 async function fillCompanies(env: Env) {
   const { results } = await env.DB.prepare(
-    `SELECT id, url FROM vacancies WHERE company IS NULL AND source = 'djinni' AND status != 'hidden' ORDER BY published_at DESC LIMIT 15`,
+    `SELECT id, url FROM vacancies WHERE company IS NULL AND source = 'djinni' AND status != 'hidden'
+     ORDER BY status = 'new' DESC, tier, published_at DESC LIMIT 15`,
   ).all<{ id: string; url: string }>();
   for (const r of results) {
     const res = await fetch(r.url, { headers: UA });

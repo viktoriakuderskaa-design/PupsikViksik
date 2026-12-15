@@ -77,12 +77,20 @@ main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:24px}
 .tt{font-size:15px;font-weight:600;line-height:1.3}
 .ti.done .tt{text-decoration:line-through;opacity:.5}
 .tm{font-size:13px;font-weight:500;opacity:.6;margin-top:3px}
-.tbtn{flex:none;margin-left:auto;display:flex;align-items:center;gap:2px}
-.tbtn .btn{min-height:34px;padding:6px 14px;font-size:13px}
+.tb{min-width:0;flex:1}
+.tf{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.tf>.tm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tgo{flex:none;border:0;background:transparent;padding:4px 0;font:700 13px/1.2 'Inter Tight',sans-serif;color:var(--on);text-decoration:none;cursor:pointer}
+.tgo:hover,.tgo:focus-visible{text-decoration:underline}
+.ti.done .tgo{display:none}
+.tbtn{flex:none;margin:-3px -6px 0 0;display:flex;align-items:center;gap:2px}
 .tx{border:0;background:transparent;width:28px;height:28px;border-radius:10px;font-size:15px;opacity:.4}
 .tx:hover,.tx:focus-visible{opacity:1;background:#E9E8FD;color:#2E2BE0}
 .track{height:6px;border-radius:3px;background:#EFEFF5;overflow:hidden}.track>i{display:block;height:100%;background:var(--on);border-radius:3px}
-.padd{display:flex;gap:6px;margin-top:6px}.padd .inp{padding:8px 12px;font-size:14px}
+.padd{display:flex;gap:6px;margin:4px 0 2px}.padd .inp{padding:9px 14px;font-size:15px}.padd .btn{flex:none;width:42px;min-height:40px;padding:0;font-size:20px;font-weight:600}
+.wk{display:flex;justify-content:space-between;align-items:baseline;width:100%;border:0;background:transparent;padding:0;text-align:left;cursor:pointer}
+.wk .caps{opacity:.5;font-size:12px}.wk b{font-size:13px;font-weight:600;color:var(--on)}
+.wl{display:flex;flex-direction:column;gap:2px;margin-top:8px}.wl>div{font-size:14px;font-weight:600;line-height:1.35;padding:6px 0}.wl>div+div{border-top:1px solid #F0F0F0}.wl small{display:block;font-size:13px;font-weight:500;opacity:.6}
 @media (max-width:1280px){
   .lay{flex-direction:column;align-items:stretch}
   .today{width:100%;position:static;display:none;padding:20px}
@@ -202,7 +210,7 @@ const DEFAULT_PROFILE = {
 // ---------- helpers ----------
 const $ = (s) => document.querySelector(s);
 // Where a vacancy came from, in her words (career pages are one source in the data).
-const srcName = (s) => (s === 'careers' ? 'сайт компанії' : s);
+const srcName = (s) => ({ careers: 'сайт компанії', djinni: 'Djinni', dou: 'DOU', nofluff: 'NoFluffJobs', pracuj: 'Pracuj', justjoin: 'JustJoin', manual: 'додала сама' }[s] || s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeUrl = (u) => (/^https?:\/\//i.test(u || '') ? u : '#');
 const fmt = (n) => Math.round(n).toLocaleString('uk-UA');
@@ -319,7 +327,7 @@ function planItems() {
     const key = (v.company || v.title.replace(/\(.*?\)|[^\p{L} ]/gu, '')).toLowerCase().trim();
     if (seen.has(key)) continue;
     seen.add(key);
-    auto.push({ id: 'ap:' + v.id, sec: 'Подати', text: v.title, meta: [v.company, v.score, drafts(v).includes('cover_letter') ? 'лист готовий' : ageLabel(ageDays(v))].filter(Boolean).join(' · '), open: v.id, skip: v.id, short: v.company || v.title });
+    auto.push({ id: 'ap:' + v.id, sec: 'Подати', text: v.title, meta: [v.company || srcName(v.source), drafts(v).includes('cover_letter') ? 'лист готовий' : ageLabel(ageDays(v))].filter(Boolean).join(' · '), open: v.id, skip: v.id, short: v.company || v.title });
     n++;
   }
   // LinkedIn only when there is a named person to write to.
@@ -330,6 +338,25 @@ function planItems() {
   const own = (S.tasks || []).filter((t) => t.date === today || (t.date < today && !t.done))
     .map((t) => ({ id: 'task:' + t.id, sec: 'Мої', text: t.text, meta: t.date < today ? `перенесено з ${ddMonth(t.date)}` : '', own: true }));
   return [...shown, ...own].map((p) => texts[p.id] ? { ...p, text: texts[p.id] } : p);
+}
+// «Підсумок тижня»: what she actually did since Monday. Opens by itself Friday to Sunday.
+const weekOpen = () => S.weekOpen ?? [5, 6, 0].includes(new Date().getDay());
+function weekSummary() {
+  const ws = weekStart(), now = new Date().toISOString();
+  const sent = S.vacs.filter((v) => sentOn(v) >= ws).sort((a, b) => (a.applied_at || '').localeCompare(b.applied_at || ''));
+  const talks = S.vacs.filter((v) => ['recruiter', 'tech', 'offer'].includes(v.status) && (v.updated_at || '').slice(0, 10) >= ws);
+  const tasks = (S.tasks || []).filter((t) => t.done && (t.doneOn || t.date) >= ws);
+  const evs = (S.events || []).filter((e) => ymd(new Date(e.start)) >= ws && e.start <= now);
+  const parts = [[sent.length, 'заявка', 'заявки', 'заявок'], [talks.length, 'співбесіда', 'співбесіди', 'співбесід'], [tasks.length, 'задача', 'задачі', 'задач'], [evs.length, 'подія', 'події', 'подій']]
+    .filter(([n]) => n).map(([n, a, b, c]) => `${n} ${plural(n, a, b, c)}`);
+  const item = (t, m) => `<div>${esc(t)}${m ? `<small>${esc(m)}</small>` : ''}</div>`;
+  const list = [
+    ...sent.map((v) => item(`Подала: ${v.company || v.title}`, v.company ? v.title : '')),
+    ...talks.map((v) => item(`Співбесіда: ${v.company || v.title}`, v.next_step || '')),
+    ...tasks.map((t) => item(t.text, '')),
+    ...evs.map((e) => item(e.title, e.place || '')),
+  ].join('');
+  return `<div class="psec"><button class="wk" data-wk aria-expanded="${weekOpen()}"><span class="caps">Підсумок тижня</span><b>${parts.length ? esc(parts.join(' · ')) : 'поки нічого'} ${weekOpen() ? '⌃' : '⌄'}</b></button>${weekOpen() && list ? `<div class="wl">${list}</div>` : ''}</div>`;
 }
 function todayPanel() {
   const plan = planItems(), auto = plan.filter((p) => !p.own), today = ymd(new Date());
@@ -342,21 +369,22 @@ function todayPanel() {
   const nextLbl = next ? `${new Date(next.at).toLocaleDateString('uk-UA', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/Warsaw' })}, ${hhmm(next.at)}` : '';
   const row = (p) => {
     if (S.editTask === p.id) return `<form class="ti" data-tedit="${esc(p.id)}"><input class="inp" name="text" value="${esc(p.text)}" maxlength="140" required style="flex:1;padding:8px 12px"><button class="btn pri" type="submit" style="min-height:34px;padding:6px 14px">OK</button></form>`;
-    const act = p.open ? `<button class="btn pri" data-open="${esc(p.open)}">Відкрити</button>` : p.url ? `<a class="btn pri" href="${esc(p.url)}" target="_blank" rel="noopener">Відкрити</a>` : p.go ? `<button class="btn pri" data-go="${p.go}">Відкрити</button>` : '';
+    // «Відкрити» sits on the meta line, so the title keeps the full width of the panel (phones included).
+    const act = p.open ? `<button class="tgo" data-open="${esc(p.open)}">Відкрити →</button>` : p.url ? `<a class="tgo" href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">Відкрити →</a>` : p.go ? `<button class="tgo" data-go="${p.go}">Відкрити →</button>` : '';
     const x = p.own ? `<button class="tx" data-tedit-open="${esc(p.id)}" aria-label="Редагувати" title="Редагувати">✎</button><button class="tx" data-tdel="${esc(p.id)}" aria-label="Видалити" title="Видалити">×</button>`
       : p.skip ? `<button class="tx" data-pskip="${esc(p.skip)}" aria-label="Пропустити вакансію" title="Пропустити, більше не пропонувати">×</button>`
       : `<button class="tx" data-pdel="${esc(p.id)}" aria-label="Прибрати на сьогодні" title="Прибрати на сьогодні">×</button>`;
     return `<div class="ti ${isDone(p) ? 'done' : ''}"><button class="cb ${isDone(p) ? 'on' : ''}" data-plan="${esc(p.id)}" aria-label="${p.skip ? 'Відправила' : 'Зроблено'}" title="${p.skip ? 'Відправила' : 'Зроблено'}">${isDone(p) ? '✓' : ''}</button>
-      <div style="min-width:0;flex:1"><div class="tt">${esc(p.text)}</div>${p.meta ? `<div class="tm">${esc(p.meta)}</div>` : ''}</div><span class="tbtn">${act}${x}</span></div>`;
+      <div class="tb"><div class="tt">${esc(p.text)}</div>${p.meta || act ? `<div class="tf"><span class="tm">${esc(p.meta || '')}</span>${act}</div>` : ''}</div><span class="tbtn">${x}</span></div>`;
   };
-  const secs = ['Сьогодні', 'Нагадати', 'Подати', 'Нетворкінг', 'Мої'].map((sec) => {
+  const secs = ['Сьогодні', 'Мої', 'Нагадати', 'Подати', 'Нетворкінг'].map((sec) => {
     const its = plan.filter((p) => p.sec === sec);
     if (sec !== 'Мої' && !its.length) return '';
     // «Подати» shows 3 and folds the rest, so the panel stays short.
     const more = sec === 'Подати' && its.length > 3 ? its.length - 3 : 0;
     const list = more && !S.applyAll ? its.slice(0, 3) : its;
     const label = { 'Сьогодні': 'Події сьогодні', 'Нагадати': 'Фоллоуапи', 'Подати': `Подати сьогодні · ${its.length}`, 'Нетворкінг': 'Нетворкінг', 'Мої': 'Мої задачі' }[sec];
-    return `<div class="psec"><span class="caps">${label}</span>${list.map(row).join('')}${more ? `<button class="add" data-applyall style="border:0;background:transparent;text-align:left;padding:8px 0;font-size:14px;font-weight:600;color:var(--on)">${S.applyAll ? 'Згорнути' : `Ще ${more}`}</button>` : ''}${sec === 'Мої' ? `<form class="padd" id="fTask"><input class="inp" name="text" required maxlength="140" placeholder="+ Свій пункт"><button class="btn pri" type="submit" style="min-height:38px">OK</button></form>` : ''}</div>`;
+    return `<div class="psec"><span class="caps">${label}</span>${sec === 'Мої' ? `<form class="padd" id="fTask"><input class="inp" name="text" required maxlength="140" placeholder="Додати задачу" aria-label="Додати задачу"><button class="btn pri" type="submit" aria-label="Додати">+</button></form>` : ''}${list.map(row).join('')}${more ? `<button class="add" data-applyall style="border:0;background:transparent;text-align:left;padding:8px 0;font-size:14px;font-weight:600;color:var(--on)">${S.applyAll ? 'Згорнути' : `Ще ${more}`}</button>` : ''}</div>`;
   }).join('');
   const sum = [
     auto.filter((p) => p.sec === 'Подати').length ? `подати: ${auto.filter((p) => p.sec === 'Подати').length} ${plural(auto.filter((p) => p.sec === 'Подати').length, 'вакансія', 'вакансії', 'вакансій')}` : '',
@@ -371,6 +399,7 @@ function todayPanel() {
       <div class="row" style="justify-content:space-between"><div class="h" style="font-size:24px">Сьогодні</div>${S.planOpen ? '<button class="tx" data-ptoggle aria-label="Згорнути" style="font-size:18px">⌃</button>' : ''}</div>
       <div class="col" style="gap:12px">${bar('Подала сьогодні', day, DAY_GOAL)}${bar('За тиждень', week, WEEK_GOAL)}</div>
       ${secs}
+      ${weekSummary()}
       ${next ? `<div class="psec"><span class="caps">Далі в календарі</span><div style="font-size:14px;font-weight:600;line-height:1.35">${esc(nextLbl)} · ${esc(next.text)}</div>${next.meta ? `<div class="tm">${esc(next.meta)}</div>` : ''}</div>` : ''}
     </aside>`;
 }
@@ -775,7 +804,8 @@ function bind() {
     const id = b.dataset.plan;
     // Ticking «Подати» means she sent it: same as «Я відправила» (status applied + follow-up in a week).
     if (id.startsWith('ap:')) return setStatus(id.slice(3), 'applied');
-    if (id.startsWith('task:')) return saveTasks((S.tasks || []).map((t) => 'task:' + t.id === id ? { ...t, done: !t.done } : t));
+    // doneOn feeds the weekly summary («Підсумок тижня»).
+    if (id.startsWith('task:')) return saveTasks((S.tasks || []).map((t) => 'task:' + t.id === id ? { ...t, done: !t.done, doneOn: t.done ? null : ymd(new Date()) } : t));
     const done = dayState().done || [];
     saveDay({ done: done.includes(id) ? done.filter((x) => x !== id) : [...done, id] });
   }));
@@ -798,6 +828,7 @@ function bind() {
   // Skipped vacancy leaves the plan for good (it stays on the board).
   main.querySelectorAll('[data-pskip]').forEach((b) => (b.onclick = () => saveDay({ skip: [...(dayState().skip || []), b.dataset.pskip].slice(-300) })));
   main.querySelectorAll('[data-applyall]').forEach((b) => (b.onclick = () => { S.applyAll = !S.applyAll; render(); }));
+  main.querySelectorAll('[data-wk]').forEach((b) => (b.onclick = () => { S.weekOpen = !weekOpen(); render(); }));
   main.querySelectorAll('[data-ptoggle]').forEach((b) => (b.onclick = () => { S.planOpen = !S.planOpen; render(); }));
   const ft = document.getElementById('fTask');
   if (ft) ft.onsubmit = (e) => { e.preventDefault(); const text = new FormData(ft).get('text').trim(); if (text) saveTasks([...(S.tasks || []), { id: Date.now().toString(36), text, date: ymd(new Date()), done: false }]); };
@@ -916,7 +947,9 @@ async function saveEvents(list) {
   const prev = S.events; S.events = list; render();
   try { await put('/settings/events', { value: JSON.stringify(list) }); toast('Збережено'); } catch { S.events = prev; render(); toast('Не вдалося зберегти'); }
 }
-async function loadVacs() { S.vacs = await api('/vacancies'); }
+// Some feeds send titles escaped twice ("R&amp;amp;D"); show them as plain text.
+const unent = (s) => { if (!s || !s.includes('&')) return s; const t = document.createElement('textarea'); for (let i = 0; i < 3 && /&[#a-z0-9]+;/i.test(s); i++) { t.innerHTML = s; s = t.value; } return s; };
+async function loadVacs() { S.vacs = (await api('/vacancies')).map((v) => ({ ...v, title: unent(v.title), company: unent(v.company) })); }
 async function loadNet() { S.net = await api('/networking'); }
 (async () => {
   render();
