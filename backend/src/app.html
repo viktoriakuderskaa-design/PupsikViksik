@@ -123,6 +123,19 @@ main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:24px}
 .ev.event{background:#E9E8FD;box-shadow:inset 3px 0 0 #2E2BE0}
 
 .tile{background:var(--soft);border-radius:16px;padding:16px}
+.mrow{display:flex;align-items:center;gap:14px;padding:14px 0}
+.mrow+.mrow{border-top:1px solid #F0F0F0}
+.mrow .tb{min-width:0;flex:1}
+.mname{font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.mfile{font-size:14px;font-weight:600;background:var(--soft);border-radius:8px;padding:3px 8px;overflow-wrap:anywhere}
+.mact{flex:none;display:flex;gap:6px}
+.mact .btn{min-height:38px;padding:8px 14px}
+.kn{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.kn .tile{display:flex;flex-direction:column;gap:6px}
+.kn .big{font-size:26px;font-weight:700;letter-spacing:-0.03em;line-height:1.05;color:var(--on)}
+.kn .t{font-size:15px;font-weight:600;line-height:1.3}
+.kn .tm{margin:0}
+@media (max-width:820px){.mrow{flex-wrap:wrap}.mact{width:100%}.mact .btn{flex:1;justify-content:center}.kn{grid-template-columns:1fr 1fr;gap:10px}.kn .big{font-size:21px}}
 .toast button{border:0;background:#E9E8FD;color:#2E2BE0;font:inherit;padding:6px 12px;border-radius:999px;margin-left:12px;cursor:pointer}
 .toast{display:flex;align-items:center;white-space:nowrap;position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(90px);background:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.12);transition:transform .2s;z-index:20;font-weight:600}
 .toast.on{transform:translateX(-50%)}
@@ -250,7 +263,7 @@ function go(screen, extra = {}) { Object.assign(S, { screen }, extra); render();
 function renderNav() {
   const cnt = (st) => S.vacs.filter((v) => v.status === st).length;
   const inWork = S.vacs.filter((v) => ['applied', 'recruiter', 'tech', 'offer'].includes(v.status)).length;
-  const items = [['vac', 'Вакансії', cnt('new') || ''], ['board', 'Мої заявки', inWork || ''], ['cal', 'Календар', ''], ['net', 'Нетворкінг', `${S.net.today}/${NET_LIMIT}`], ['calc', 'Калькулятор офера', ''], ['stats', 'Статистика', ''], ['profile', 'Профіль', '']];
+  const items = [['vac', 'Вакансії', cnt('new') || ''], ['board', 'Мої заявки', inWork || ''], ['mat', 'Матеріали', ''], ['cal', 'Календар', ''], ['net', 'Нетворкінг', `${S.net.today}/${NET_LIMIT}`], ['calc', 'Калькулятор офера', ''], ['stats', 'Статистика', ''], ['profile', 'Профіль', '']];
   const active = S.screen === 'detail' ? 'vac' : S.screen;
   $('#nav').innerHTML = items.map(([id, l, c]) => `<button class="nav ${active === id ? 'on' : ''}" data-go="${id}"><span>${l}</span>${c !== '' ? `<span class="badge">${c}</span>` : ''}</button>`).join('');
   const next = S.vacs.filter((v) => v.next_step && !['rejected', 'new'].includes(v.status)).slice(0, 2);
@@ -725,6 +738,54 @@ function statsScreen() {
   </div>`;
 }
 
+// ---------- application materials ----------
+// Her links and key numbers in one place. The numbers must match the CV, the deck and the letters:
+// the daily CV/letter job (skill offer-daily-cv) carries the same list. Change both together.
+const MATERIALS = [
+  ['Для відгуків', [
+    { name: 'CV · EN', file: 'Viktoria_Kuderska_PMM_CV_ENG.pdf' },
+    { name: 'CV · PL', file: 'Viktoria_Kuderska_PMM_CV_PL.pdf' },
+    { name: 'Кейси · PDF для відправки', url: 'https://drive.google.com/file/d/1915Z0mTuEsjpSqOd80D_dmJcmNAQ-6W9/view?usp=sharing' },
+    { name: 'Кейси · презентація', url: 'https://claude.ai/artifact/UnFJ5b9XmehRoTdD6xc6Ss' },
+    { name: 'LinkedIn', url: 'https://www.linkedin.com/in/viktoriakuderska/' },
+    { name: 'Вихідники CV', meta: 'Оновлене СV - PMM ENG · Karta – 10', url: 'https://docs.google.com/document/d/1iMfxBZGkgs-gvTjuQZQSp0RGHwh6vYf9Lypbx9LBdIw/edit' },
+  ]],
+  ['Підготовка до інтервʼю', [
+    { name: 'Шпаргалка', meta: 'відповіді, STAR, A/B, формули, фінальний етап', url: 'https://claude.ai/artifact/StNmDmtCEFmS88rGzSebec' },
+    { name: 'Домашка v2', url: 'https://docs.google.com/document/d/1rXvr0ZmczlEp3w5twEw6njTYArUxg36YZIKOVn9Pn-s/edit' },
+    { name: 'Розбір Лери', meta: 'фідбек, задачі 1–18, банк питань', url: 'https://docs.google.com/document/d/1HA8f0Bc4Ph-FM5TRYsupc3g86uksSEUPtqh5B5rDFg8/edit' },
+  ]],
+];
+const KEY_NUMBERS = [
+  ['30% → 36%', 'Активація', '+6 п.п. · +20% · Jenzi'],
+  ['12% → 15%', 'Retention D7', '+3 п.п. · +25% · Jenzi'],
+  ['150 з ~270', 'Заявки на бету гри', '55% · Around Warsaw'],
+  ['70%', 'Виручки з партнерів', '16 з 20 лідів · агенція'],
+  ['$500 → $3K+', 'Середній чек', 'агенція'],
+  ['#3 за 3 міс.', 'AboutMatcha', '$200K/міс · 1 → 5 локацій · конверсія 3% → 4%'],
+  ['5 → 2', 'Прострочені задачі на тиждень', 'AI-менеджер'],
+  ['$2,200', 'Зарплатна вилка', 'From $2,200 per month.'],
+];
+const keyNumbersText = () => KEY_NUMBERS.map(([n, t, m]) => `${t}: ${n} (${m})`).join('\n');
+function matScreen() {
+  const row = (m) => `<div class="mrow"><div class="tb">
+      <div class="mname">${esc(m.name)}</div>
+      ${m.file ? `<div class="tm">файл на компʼютері</div><div style="margin-top:6px"><span class="mfile">${esc(m.file)}</span></div>` : m.meta ? `<div class="tm">${esc(m.meta)}</div>` : ''}
+    </div><div class="mact">${m.url
+      ? `<button class="btn out" data-mcopy="${esc(m.url)}">Копіювати</button><a class="btn pri" href="${esc(m.url)}" target="_blank" rel="noopener">Відкрити →</a>`
+      : `<button class="btn out" data-mcopy="${esc(m.file)}">Копіювати назву</button>`}</div></div>`;
+  return `<div class="col" style="gap:20px">
+    <h1 class="h">Матеріали</h1>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start">
+      ${MATERIALS.map(([t, items]) => `<div class="card col" style="gap:4px"><div class="h" style="font-size:24px;margin-bottom:6px">${t}</div>${items.map(row).join('')}</div>`).join('')}
+    </div>
+    <div class="card col" style="gap:16px">
+      <div class="row" style="justify-content:space-between"><div class="h" style="font-size:24px">Ключові цифри</div><button class="btn out" id="bCopyNums">Копіювати всі</button></div>
+      <div class="kn">${KEY_NUMBERS.map(([n, t, m]) => `<div class="tile"><div class="big">${esc(n)}</div><div class="t">${esc(t)}</div><div class="tm">${esc(m)}</div></div>`).join('')}</div>
+    </div>
+  </div>`;
+}
+
 function profileScreen() {
   const p = S.profile || DEFAULT_PROFILE;
   const f = (id, l) => `<div><label class="lbl" for="p_${id}">${l}</label><input id="p_${id}" class="inp" data-p="${id}" value="${esc(p[id] ?? DEFAULT_PROFILE[id])}"></div>`;
@@ -749,7 +810,7 @@ function profileScreen() {
 // ---------- render & events ----------
 function render() {
   renderNav();
-  const m = { vac: vacScreen, detail: detailScreen, board: boardScreen, cal: calScreen, net: netScreen, calc: calcScreen, stats: statsScreen, profile: profileScreen }[S.screen];
+  const m = { vac: vacScreen, detail: detailScreen, board: boardScreen, cal: calScreen, net: netScreen, calc: calcScreen, stats: statsScreen, profile: profileScreen, mat: matScreen }[S.screen];
   $('#main').innerHTML = m();
   bind();
 }
@@ -853,6 +914,7 @@ function bind() {
   main.querySelectorAll('[data-tog]').forEach((b) => (b.onclick = () => { const k = b.dataset.tog; S[k] = !S[k]; localStorage.setItem(k, S[k] ? '1' : '0'); render(); }));
   main.querySelectorAll('[data-gross]').forEach((b) => (b.onclick = () => { S.gross = Number(b.dataset.gross); render(); }));
   main.querySelectorAll('[data-base]').forEach((b) => (b.onclick = () => loadBase(b.dataset.base)));
+  main.querySelectorAll('[data-mcopy]').forEach((b) => (b.onclick = () => copy(b.dataset.mcopy)));
   main.querySelectorAll('[data-copy]').forEach((b) => (b.onclick = () => copy(formAnswers(S.cur)[Number(b.dataset.copy)][1])));
   main.querySelectorAll('[data-sent]').forEach((b) => (b.onclick = async () => { await patch('/networking/' + b.dataset.sent, { sent: b.dataset.v === '1' }); await loadNet(); render(); }));
 
@@ -874,6 +936,7 @@ function bind() {
   });
   on('bSaveCv', () => { S.cur.draftMap[S.doc] = $('#tCv').value; saveDraft(S.doc, $('#tCv').value); });
   on('bCopyCv', () => copy($('#tCv').value));
+  on('bCopyNums', () => copy(keyNumbersText()));
   on('bBaseCv', () => tailorCur(true));
   on('bSavePrep', () => { S.cur.draftMap.interview_prep = $('#tPrep').value; saveDraft('interview_prep', $('#tPrep').value); });
   on('bSlots', () => copy(S.slotsText));
