@@ -504,7 +504,7 @@ function docBody(v) {
       </div>
       ${items.map((it, i) => `
       <div class="card col" style="padding:20px 24px;border-radius:28px;gap:10px">
-        <div class="row" style="justify-content:space-between;gap:12px;flex-wrap:nowrap"><div style="font-size:15px;font-weight:700;line-height:1.35">${esc(it.q)}</div><button class="vdel" style="position:static" data-fdel="${i}" aria-label="Прибрати питання" title="Прибрати">×</button></div>
+        <div class="row" style="justify-content:space-between;gap:12px;flex-wrap:nowrap"><div style="font-size:15px;font-weight:700;line-height:1.35">${esc(it.q)}${it.auto && it.a ? ` ${stk('#EDEDED', '#9A9A9A', 'шаблон').replace('style="', 'style="font-size:12px;padding:3px 8px;margin-left:6px;vertical-align:2px;')}` : ''}</div><button class="vdel" style="position:static" data-fdel="${i}" aria-label="Прибрати питання" title="Прибрати">×</button></div>
         <textarea class="inp" data-fa="${i}" rows="${Math.min(8, Math.max(2, Math.ceil(it.a.length / 80) + (it.a.match(/\n/g) || []).length))}" style="font-size:15px;font-weight:500;line-height:1.45" placeholder="Немає готової відповіді: збережи, Claude допише">${esc(it.a)}</textarea>
         <button class="btn out" data-copy="${i}" style="align-self:flex-start">Копіювати</button>
       </div>`).join('')}
@@ -542,22 +542,24 @@ function answerQ(v, q) {
 }
 function parseFormDraft(body) {
   return (body || '').split(/\n(?=Q: )/).map((b) => {
-    const m = b.trim().match(/^Q: (.*)\n?(?:A: ?)?([\s\S]*)$/);
-    return m ? { q: m[1].trim(), a: m[2].trim() } : null;
+    const m = b.trim().match(/^Q: (.*)\n?(A(\(auto\))?: ?)?([\s\S]*)$/);
+    return m ? { q: m[1].trim(), a: m[4].trim(), auto: !!m[3] } : null;
   }).filter((x) => x && x.q);
 }
 function formItems(v) {
   if (v.formItems) return v.formItems;
   const saved = parseFormDraft(v.draftMap.form_answers);
-  if (saved.length) return (v.formItems = saved);
+  const std = standardAnswers().filter(([q]) => !saved.some((i) => normQ(i.q) === normQ(q))).map(([q, a]) => ({ q, a }));
+  if (saved.length) return (v.formItems = [...saved, ...std]);
   const common = ['What are your general expectations from the role and the company?', 'What products have you worked with, and what was your specific role?', `Why do you want to join ${v.company || 'us'}?`, 'What is your biggest professional achievement?'];
-  return (v.formItems = [...common.map((q) => ({ q, a: answerQ(v, q) })), ...standardAnswers().map(([q, a]) => ({ q, a }))]);
+  return (v.formItems = [...common.map((q) => ({ q, a: answerQ(v, q), auto: true })), ...standardAnswers().map(([q, a]) => ({ q, a }))]);
 }
 function pastedQuestions(text) {
   const lines = text.split('\n').map((l) => l.replace(/\s*\*\s*$/, '').trim()).filter(Boolean);
   return lines.filter((l) => l.endsWith('?') || (l.split(/\s+/).length >= 2 && !/^(please|questions\b|additional questions)/i.test(l)));
 }
-const formBody = (items) => items.map((i) => `Q: ${i.q}\nA: ${i.a}`).join('\n\n');
+// A(auto): = made by the board's rules, not read against the posting yet: the scheduled Claude task rewrites it.
+const formBody = (items) => items.map((i) => `Q: ${i.q}\n${i.auto ? 'A(auto)' : 'A'}: ${i.a}`).join('\n\n');
 
 function boardScreen() {
   return `<div class="col" style="gap:20px">
@@ -886,7 +888,7 @@ function bind() {
   main.querySelectorAll('[data-fa]').forEach((t) => {
     const fit = () => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
     fit();
-    t.oninput = () => { S.cur.formItems[Number(t.dataset.fa)].a = t.value; fit(); };
+    t.oninput = () => { Object.assign(S.cur.formItems[Number(t.dataset.fa)], { a: t.value, auto: false }); fit(); };
   });
   main.querySelectorAll('[data-fdel]').forEach((b) => (b.onclick = () => { S.cur.formItems.splice(Number(b.dataset.fdel), 1); render(); }));
   main.querySelectorAll('[data-sent]').forEach((b) => (b.onclick = async () => { await patch('/networking/' + b.dataset.sent, { sent: b.dataset.v === '1' }); await loadNet(); render(); }));
@@ -901,7 +903,7 @@ function bind() {
     if (!qs.length) return toast('Не бачу питань');
     const v = S.cur, items = formItems(v);
     // Her pasted questions go on top in the form's order; ones already in the list keep their (maybe edited) answer.
-    const top = qs.map((q) => items.find((i) => normQ(i.q) === normQ(q)) || { q, a: answerQ(v, q), fresh: true });
+    const top = qs.map((q) => items.find((i) => normQ(i.q) === normQ(q)) || { q, a: answerQ(v, q), auto: true, fresh: true });
     const fresh = top.filter((i) => i.fresh);
     fresh.forEach((i) => delete i.fresh);
     v.formItems = [...top, ...items.filter((i) => !top.includes(i))];
@@ -909,7 +911,7 @@ function bind() {
     v.draftMap.form_answers = formBody(v.formItems);
     await saveDraft('form_answers', v.draftMap.form_answers);
     const empty = fresh.filter((i) => !i.a).length;
-    if (empty) toast(`${empty} без готової відповіді: Claude допише сьогодні`);
+    toast(empty ? `${empty} без відповіді: Claude допише, прочитавши вакансію` : 'Збережено. Claude перепише шаблони під вакансію');
   });
   on('bSaveForm', () => { S.cur.draftMap.form_answers = formBody(S.cur.formItems); saveDraft('form_answers', S.cur.draftMap.form_answers); });
   const st = $('#dStatus'); if (st) st.onchange = () => setStatus(S.cur.id, st.value);

@@ -1,6 +1,6 @@
 ---
 name: offer-daily-cv
-description: Daily job for the Оффер board - write a tailored CV (EN, PL) and cover letter for each new vacancy in D1. Use for the 7:07 scheduled run or when she asks to (re)write CVs or letters for vacancies.
+description: Daily job for the Оффер board - write a tailored CV (EN, PL), cover letter and application-form answers for each new vacancy in D1. Use for the 7:07 scheduled run or when she asks to (re)write CVs or letters for vacancies.
 ---
 
 # Daily CVs and letters for new vacancies
@@ -49,10 +49,30 @@ Works fully in the cloud through the Cloudflare D1 query tool (database `4ae0244
      - Only true facts from her CV. Never invent employers, dates, numbers, tools or results.
      - No CRO, no conversion-rate optimisation and no A/B-test percentages.
      - No phone, email or contacts.
+   - `form_answers`: answers to real application-form questions, tailored to this company. Format, one block per question, blocks separated by a blank line:
+     ```
+     Q: What are your general expectations from the role and the company?
+     A: <answer>
+     ```
+     Questions, in this order: general expectations from the role and the company; what products you have worked with and your specific role; why do you want to join <Company>; your biggest professional achievement; one question about the posting's main focus (e.g. "How would you improve our onboarding?" / "Tell us about your experience with retention"); then salary, start date, location, languages.
+     - Short: 2–3 sentences each (products: 3–4 bullets). Plain, no over-explaining, no "great question", no filler about passion.
+     - Name the company and its product and one concrete thing from the posting where it is true for her.
+     - Key numbers to use (true, from her CV and case deck): activation 30% → 36% and D7 retention 12% → 15% at Jenzi (AI English-learning app, Junior PMM); AboutMatcha (new FMCG brand, Head of Marketing): #3 in category on Google Maps in 3 months, $200K/month, 1 → 5 locations; pre-launch mobile game Around Warsaw: 150 beta sign-ups from ~270 visitors (55%), $0 ad spend; at a marketing agency: partner channel 70% of revenue, 16 of 20 leads, average deal $500 → $3K+; AI project manager built on Claude: overdue tasks 5 → 2 a week.
+     - Fixed answers: salary "From $2,200 per month."; start "Immediately."; location "Based in Warsaw. Open to hybrid in Warsaw or fully remote."; languages "Ukrainian: native. English: B2+. Polish: B2+." 2–3 year goal: Senior PMM (not Head).
+     - The board builds its own rule-based answers (`backend/src/answers.ts`) when there is no draft; yours replace them.
 4. **Save** with parameterised queries (params array):
    - `cv_en`, `cv_pl`: `INSERT INTO drafts (vacancy_id, kind, body) VALUES (?1, ?2, ?3) ON CONFLICT(vacancy_id, kind) DO UPDATE SET body = excluded.body, created_at = datetime('now')`
    - `cover_letter`: `INSERT OR IGNORE INTO drafts (vacancy_id, kind, body) VALUES (?1, 'cover_letter', ?2)`. Never overwrite a letter she may have edited.
-5. **Report** in Ukrainian, in two lines: how many vacancies were done and how many are still waiting.
+   - `form_answers`: `INSERT OR IGNORE INTO drafts (vacancy_id, kind, body) VALUES (?1, 'form_answers', ?2)` (never overwrite: she may have edited or pasted her own questions).
+5. **Rewrite board answers after reading the posting.** On the board she pastes a form's questions; the board answers instantly from rules (`backend/src/answers.ts`) and saves them as `A(auto): …`, or `A: ` empty when it had nothing true to say. Its rules only know the company name and 1–2 topics, so read the whole vacancy (`description`, and the job page if the description is short) and rewrite every `A(auto):` and empty `A:` answer for this exact role, for any vacancy that is not hidden:
+   ```sql
+   SELECT d.vacancy_id, d.body, v.title, v.company, v.url, v.description FROM drafts d JOIN vacancies v ON v.id = d.vacancy_id
+   WHERE d.kind = 'form_answers' AND v.status != 'hidden'
+     AND (d.body LIKE '%A(auto):%' OR d.body LIKE '%' || char(10) || 'A: ' || char(10) || '%' OR d.body LIKE '%' || char(10) || 'A: ')
+   ```
+   Write each as `A: <answer>` (drop `(auto)`), same rules as above; never change a plain `A:` line that already has text (she wrote or edited it) or the order of questions. Save with `UPDATE drafts SET body = ?1 WHERE vacancy_id = ?2 AND kind = 'form_answers'`. If a true answer needs a fact you don't have (work permit, notice at a current job, how she heard about them), write `A: [заповни сама]`.
+   - Performance marketing / paid ads (her words, 2026-12-16): hands-on Meta Ads (Facebook, Instagram) plus influencer marketing; AboutMatcha $10K paid + $20K influencer budget, ROMI by channel, spend moved to best creatives and audiences; on the same launch CRO on the ordering funnel lifted order conversion by 30% (she allows this one in form answers); Primeage quiz funnel tested with Meta Ads; game validated with organic Reels: 150 beta sign-ups in 12 hours, 55% landing conversion; strength = creative testing linked to funnel metrics, not large-scale media buying.
+6. **Report** in Ukrainian, in two lines: how many vacancies were done and how many are still waiting.
 
 ## Skip these (2026-12-09)
 - iGaming CRM/retention/VIP roles (iGaming PMM/Growth is fine, she is open to it), and roles for another market or language (GEO, X-speaking, native/fluent Italian, Dutch, German, Spanish...). She is PMM/Growth with EN, PL, UA. If one is still 'new', set status='hidden' instead of writing a CV.

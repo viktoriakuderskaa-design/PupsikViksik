@@ -40,3 +40,8 @@ test('never invents: unknown questions stay empty, no district, no CRO', () => {
 test('no company known', () => {
   assert.match(formAnswer('What are your expectations from the company?', {}), /From the company: a B2C product/);
 });
+
+test('performance marketing uses her Meta Ads facts', () => {
+  assert.match(a('Describe your performance marketing experience'), /\$10K paid and a \$20K influencer budget/);
+  assert.match(a('Have you managed Meta Ads campaigns?'), /Meta Ads/);
+});
