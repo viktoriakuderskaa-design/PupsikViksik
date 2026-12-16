@@ -428,18 +428,28 @@ function hypothesisFor(v) {
   ], 'end the first session with a quick win: pre-fill the user\'s own content before asking for anything');
   return `Looking at ${name}, my first hypothesis: ${idea}.`;
 }
-// Her final template (2026-12-09, word for word).
 const FOCUS = [[/onboarding|онбординг/, 'onboarding'], [/activation|активац/, 'activation'], [/retention|churn|ретеншн|утриман/, 'retention'], [/paywall|пейвол/, 'paywall'], [/subscription|підписк/, 'subscriptions'], [/web2app|web-to-app|funnel|воронк/, 'web funnels'], [/positioning|go-to-market|gtm|позиціон/, 'positioning and launches'], [/crm|lifecycle|email|push/, 'CRM and lifecycle']];
 function focusOf(v) {
   const t = vtext(v);
   const f = FOCUS.filter(([re]) => re.test(t)).map(([, l]) => l).slice(0, 2);
   return f.length ? f.join(' and ') : 'growing the product funnel';
 }
+// Her letter structure (2026-12-16): 4 blocks, 3-5 sentences, no stock phrases, no accent on the agency.
+// Hook (a number or an insight, never "I'm excited to apply") · Why Company (new for every company) · Why Me (1-2 proofs
+// with numbers for this role) · Closing (short, confident, an invitation to talk; never "hope to hear from you").
+// This is the board's fallback: the 7:07 Claude task writes the real one after reading the posting.
+function proofFor(v) {
+  const t = vtext(v);
+  if (/acquisition|meta ads|creative|landing|pre-?launch|reels|ugc|paid/.test(t)) return 'For a pre-launch mobile game I got 150 beta sign-ups in 12 hours with Reels and a one-action landing, at $0 ad spend.';
+  if (/launch|go-to-market|gtm|position|brand/.test(t)) return 'I launched AboutMatcha, a new FMCG brand, to #3 in its category in 3 months and $200K/month.';
+  return 'In the same app, D7 retention grew from 12% to 15% after I made repetition the core loop.';
+}
 function letterFor(v) {
   const hi = v.company ? `Hi ${v.company} team,` : 'Hi there,';
-  return `${hi}\n\nI'm applying for the ${v.title} role. Over the last 4 years I've launched brands and worked on app funnels. Most recently, I raised activation in an AI English-learning app from 30% to 36% by fixing an empty first session, and at a marketing agency I built a partner channel that now brings 70% of revenue.\n\nYour focus on ${focusOf(v)} is exactly where I've had results, and I'd be glad to share how I'd approach it in ${v.company || 'your product'}.\n\nI'm moving from agency work into product because I want to see the whole funnel, not just the first click. Here are my case studies: https://claude.ai/artifact/UnFJ5b9XmehRoTdD6xc6Ss. Happy to talk through any of them.\n\nViktoria`;
+  const name = v.company || 'your product';
+  const idea = hypothesisFor(v).replace(/^Looking at [^,]+, my first hypothesis: /, '');
+  return `${hi}\n\nI raised activation in an AI English-learning app from 30% to 36% by fixing an empty first session, and your ${v.title} role is about the same thing: ${focusOf(v)}.\n\nLooking at ${name}, I'd start with one idea: ${idea} ${proofFor(v)}\n\nHere are my case studies: https://claude.ai/artifact/UnFJ5b9XmehRoTdD6xc6Ss. Let's talk about how I'd approach ${name}.\n\nViktoria`;
 }
-
 function detailScreen() {
   const v = S.cur;
   if (!v) return '<div class="empty">Завантажую…</div>';
@@ -477,11 +487,6 @@ function docBody(v) {
     return `<div class="card col" style="padding:36px;gap:16px;max-width:880px">
       <div style="font-size:13px;font-weight:700;opacity:.7">Супровідний лист · EN</div>
       <textarea class="inp" id="tCover" rows="12" style="font-size:16px;font-weight:500">${esc(text)}</textarea>
-      ${v.tier === 'A' ? `<div class="dark col" style="border-radius:24px;padding:20px 22px;gap:10px">
-        <label for="tHyp" style="font-size:15px;font-weight:700">Твоя гіпотеза про продукт</label>
-        <textarea id="tHyp" rows="3" class="inp" style="border-color:currentColor;background:rgba(255,255,255,.35)" placeholder="My hypothesis for your onboarding: …">${esc(dm.hypothesis || hypothesisFor(v))}</textarea>
-        <span style="font-size:13px;font-weight:600;opacity:.7">Вставиться в лист після першого абзацу при копіюванні</span>
-      </div>` : ''}
       <div class="row"><button class="btn pri" id="bSaveCover">Зберегти</button><button class="btn out" id="bCopyCover">Копіювати</button></div>
     </div>`;
   }
@@ -916,15 +921,12 @@ function bind() {
   on('bSaveForm', () => { S.cur.draftMap.form_answers = formBody(S.cur.formItems); saveDraft('form_answers', S.cur.draftMap.form_answers); });
   const st = $('#dStatus'); if (st) st.onchange = () => setStatus(S.cur.id, st.value);
   on('bSaveCover', () => {
-    const hyp = $('#tHyp')?.value.trim();
-    S.cur.draftMap.cover_letter = $('#tCover').value; S.cur.draftMap.hypothesis = hyp || '';
+    // An old letter's [hypothesis] block is kept as it was (it still feeds the form answers).
+    const hyp = S.cur.draftMap.hypothesis;
+    S.cur.draftMap.cover_letter = $('#tCover').value;
     saveDraft('cover_letter', $('#tCover').value + (hyp ? `\n[hypothesis]\n${hyp}\n[/hypothesis]` : ''));
   });
-  on('bCopyCover', () => {
-    const parts = $('#tCover').value.split('\n\n'); const hyp = $('#tHyp')?.value.trim();
-    if (hyp) parts.splice(2, 0, hyp);
-    copy(parts.join('\n\n'));
-  });
+  on('bCopyCover', () => copy($('#tCover').value));
   on('bSaveCv', () => { S.cur.draftMap[S.doc] = $('#tCv').value; saveDraft(S.doc, $('#tCv').value); });
   on('bCopyCv', () => copy($('#tCv').value));
   on('bBaseCv', () => tailorCur(true));
