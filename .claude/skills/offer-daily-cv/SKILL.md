@@ -40,6 +40,9 @@ Works fully in the cloud through the Cloudflare D1 query tool (database `4ae0244
      ```
      - Don't emphasise the agency or co-founding it; mention the partner channel only if the role is about partnerships.
      - No [hypothesis] block any more: an idea for their product belongs in Why Company.
+     - One product per sentence: never glue results of different products together (e.g. Primeage + Jenzi D7). Each number says which product it came from.
+     - Primeage (quiz funnel, Meta Ads) only when the posting itself is about quiz funnels or Meta-tested funnels; otherwise leave it out (letters and form answers).
+     - Don't name the company's internal products she may not know (e.g. "Geozilla" for Applyft); say it in plain words ("your family safety apps").
      - Blocks 1, 3 and 4 may reuse wording between companies; block 2 is always new.
      - Never name her district in any text (CV, letter, answers): just "Warsaw".
      - Salary, if ever asked: exactly "From $2,200 per month." No PLN conversion, no contract conditions.
