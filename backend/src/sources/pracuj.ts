@@ -6,6 +6,9 @@ const SEARCHES = [
   'https://www.pracuj.pl/praca/product%20marketing;kw',
   'https://www.pracuj.pl/praca/growth%20marketing;kw',
   'https://www.pracuj.pl/praca/marketing%20manager;kw/warszawa;wp?rd=30',
+  'https://www.pracuj.pl/praca/growth%20manager;kw',
+  'https://www.pracuj.pl/praca/lifecycle%20marketing;kw',
+  'https://www.pracuj.pl/praca/retention%20marketing;kw',
 ];
 
 export function parsePracuj(html: string): RawVacancy[] {

@@ -1,4 +1,4 @@
-import { profile } from './profile.ts';
+import { profile, UA_TEXT } from './profile.ts';
 import type { RawVacancy, Scored } from './types.ts';
 
 const IGAMING = /igaming|i-gaming|gambl|casino|казино|sportsbook|\bbetting\b|беттінг|букмекер|sweepstake|\bplayers?'? lifecycle|гравц|депозит/i;
@@ -10,6 +10,11 @@ export function score(v: RawVacancy): Scored {
 
   for (const ex of profile.excludeTitle) if (ex.re.test(v.title)) return { score: 0, tier: null, reasons: [], excluded: ex.why };
   for (const ex of profile.exclude) if (ex.re.test(text)) return { score: 0, tier: null, reasons: [], excluded: ex.why };
+
+  // "Growth Manager" whose job is buying ad traffic: user acquisition all over the text, or media buying.
+  const uaMentions = (text.match(/user acquisition|\bua (campaigns?|team|managers?|strateg\w*)\b/g) ?? []).length;
+  if (!/product marketing|\bpmm\b|lifecycle|onboarding|retention|product manager/i.test(v.title) && (uaMentions >= 3 || UA_TEXT.test(text)))
+    return { score: 0, tier: null, reasons: [], excluded: 'закупівля трафіку (UA / media buying)' };
 
   // iGaming is fine for PMM/Growth; its CRM/retention/VIP jobs (player bonuses, deposits) are not her profile.
   if (IGAMING.test(text) && /retention|crm|vip|email|lifecycle|ретеншн|утриман/i.test(v.title))
