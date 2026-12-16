@@ -448,7 +448,7 @@ function letterFor(v) {
   const hi = v.company ? `Hi ${v.company} team,` : 'Hi there,';
   const name = v.company || 'your product';
   const idea = hypothesisFor(v).replace(/^Looking at [^,]+, my first hypothesis: /, '');
-  return `${hi}\n\nI raised activation in an AI English-learning app from 30% to 36% by fixing an empty first session, and your ${v.title} role is about the same thing: ${focusOf(v)}.\n\nLooking at ${name}, I'd start with one idea: ${idea} ${proofFor(v)}\n\nHere are my case studies: https://claude.ai/artifact/UnFJ5b9XmehRoTdD6xc6Ss. Let's talk about how I'd approach ${name}.\n\nViktoria`;
+  return `${hi}\n\nI raised activation in an AI English-learning app from 30% to 36% by fixing an empty first session, and your ${v.title} role is about the same thing: ${focusOf(v)}.\n\nLooking at ${name}, I'd start with one idea: ${idea} ${proofFor(v)}\n\nHere are my case studies: https://drive.google.com/file/d/1915Z0mTuEsjpSqOd80D_dmJcmNAQ-6W9/view. Let's talk about how I'd approach ${name}.\n\nViktoria`;
 }
 function detailScreen() {
   const v = S.cur;

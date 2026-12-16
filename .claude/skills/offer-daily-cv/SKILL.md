@@ -34,7 +34,7 @@ Works fully in the cloud through the Cloudflare D1 query tool (database `4ae0244
 
      <3. Why Me: 1–2 strongest proofs for THIS role, with numbers (e.g. activation 30% → 36% at Jenzi, 150 beta sign-ups in 12 hours).>
 
-     <4. Closing: short and confident, an invitation to talk; may give the case studies link https://claude.ai/artifact/UnFJ5b9XmehRoTdD6xc6Ss. Never "hope to hear from you".>
+     <4. Closing: short and confident, an invitation to talk; may give the case studies link https://drive.google.com/file/d/1915Z0mTuEsjpSqOd80D_dmJcmNAQ-6W9/view. Never "hope to hear from you".>
 
      Viktoria
      ```
