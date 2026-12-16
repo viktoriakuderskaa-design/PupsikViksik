@@ -9,6 +9,7 @@ export function score(v: RawVacancy): Scored {
   const text = `${v.title} ${v.company ?? ''} ${v.location ?? ''} ${v.description ?? ''}`.toLowerCase();
 
   for (const ex of profile.excludeTitle) if (ex.re.test(v.title)) return { score: 0, tier: null, reasons: [], excluded: ex.why };
+  if (profile.excludeCompany.test(v.company ?? '')) return { score: 0, tier: null, reasons: [], excluded: 'компанія, яку ти відхилила' };
   for (const ex of profile.exclude) if (ex.re.test(text)) return { score: 0, tier: null, reasons: [], excluded: ex.why };
 
   // "Growth Manager" whose job is buying ad traffic: user acquisition all over the text, or media buying.

@@ -48,3 +48,9 @@ test('Jobicy, Himalayas and We Work Remotely map to vacancies', () => {
   const w = parseWwr(xml);
   assert.deepEqual(w.map((x) => [x.company, x.title]), [['Brainy', 'Product Marketing Manager']]);
 });
+
+test('more traffic-buying, other-market and rejected-company titles are out', () => {
+  for (const [title, company] of [['Paid Growth Manager', 'OLX'], ['ASO/ASA Specialist', 'Devils'], ['Founder (Web2App • Mobile Apps • Affiliation)', 'Boosta'],
+    ['Growth Manager (Taiwan)', 'OKX'], ['Sr. Manager, Product Marketing', 'Pinterest'], ['Middle Marketing Data Analyst', 'UPSTARS'], ['Growth Product Manager', 'MEGOGO']])
+    assert.ok(score({ ...base, title, company, description: 'B2C app' }).excluded, title);
+});
