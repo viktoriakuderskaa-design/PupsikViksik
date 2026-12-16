@@ -4,7 +4,12 @@ import { UA } from './walk.ts';
 
 // DOU publishes an RSS feed per category. Title format: "Role в Company, City".
 // DOU answers 403 to Cloudflare Workers, so it is collected from GitHub Actions (scripts/collect-gh.ts).
-const FEEDS = ['https://jobs.dou.ua/vacancies/feeds/?category=Marketing'];
+// Marketing, plus Growth/Product-marketing roles that DOU files under Product Manager.
+const FEEDS = [
+  'https://jobs.dou.ua/vacancies/feeds/?category=Marketing',
+  'https://jobs.dou.ua/vacancies/feeds/?category=Product%20Manager&search=growth',
+  'https://jobs.dou.ua/vacancies/feeds/?search=product%20marketing',
+];
 
 export function parseDou(xml: string): RawVacancy[] {
   return parseRss(xml).map((it) => {
@@ -27,7 +32,8 @@ export async function collectDou(log: (s: string) => void = () => undefined): Pr
     const res = await fetch(url, { headers: { ...UA, accept: 'application/rss+xml, application/xml, text/xml', 'accept-language': 'uk,en;q=0.8' } });
     log(`dou ${res.status} ${url}`);
     if (!res.ok) throw new Error(`DOU ${res.status}`);
-    out.push(...parseDou(await res.text()));
+    const seen = new Set(out.map((v) => v.externalId));
+    out.push(...parseDou(await res.text()).filter((v) => !seen.has(v.externalId)));
   }
   return out;
 }

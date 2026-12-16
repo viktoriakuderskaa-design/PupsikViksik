@@ -59,8 +59,8 @@ async function collect(env: Env) {
   return added;
 }
 
-/** Refresh score and tier of vacancies she has not touched yet. Never hides one: what she was shown stays
- *  until she removes it herself (× on the card). New rules only filter new arrivals in collect(). */
+/** Refresh score and tier of vacancies she has not touched yet. Hides nothing she was shown, except
+ *  traffic-buying jobs (User Acquisition, media buying): she asked never to see those (16.12). */
 async function rescore(env: Env) {
   const { results } = await env.DB.prepare(
     `SELECT id, source, url, title, company, location, remote, salary, description FROM vacancies WHERE status = 'new'`,
@@ -69,6 +69,10 @@ async function rescore(env: Env) {
   for (const r of results) {
     const s = score({ source: r.source, externalId: r.id, url: r.url, title: r.title, company: r.company ?? undefined,
       location: r.location ?? undefined, remote: !!r.remote, salary: r.salary ?? undefined, description: r.description ?? undefined });
+    if (s.excluded?.startsWith('закупівля трафіку')) {
+      stmts.push(env.DB.prepare("UPDATE vacancies SET status = 'hidden' WHERE id = ? AND status = 'new'").bind(r.id));
+      continue;
+    }
     if (s.excluded || !s.tier) continue;
     stmts.push(env.DB.prepare('UPDATE vacancies SET score = ?, tier = ?, reasons = ? WHERE id = ?')
       .bind(s.score, s.tier, JSON.stringify(s.reasons), r.id));

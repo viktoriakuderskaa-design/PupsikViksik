@@ -1,4 +1,4 @@
-// Collects sites that block Cloudflare Workers (DOU, JustJoin) from GitHub Actions and writes them into D1.
+// Collects sites that block Cloudflare Workers (DOU, JustJoin), company career pages and remote job boards from GitHub Actions and writes them into D1.
 // Usage: node --experimental-strip-types scripts/collect-gh.ts [--dry]
 // --dry only fetches and prints what it would add (used to check a branch before merging).
 import { execFileSync } from 'node:child_process';
@@ -6,6 +6,7 @@ import { writeFileSync } from 'node:fs';
 import { collectDou } from '../src/sources/dou.ts';
 import { collectJustJoin } from '../src/sources/justjoin.ts';
 import { collectCareers } from '../src/sources/careers.ts';
+import { collectRemote } from '../src/sources/remote.ts';
 import { score, agencyFlag, isoDate } from '../src/score.ts';
 import type { RawVacancy } from '../src/types.ts';
 
@@ -18,14 +19,14 @@ const existing = new Set<string>();
 const sameJob = (title: string, company?: string | null) => `${title.toLowerCase().replace(/\W+/g, ' ').trim()}|${(company ?? '').toLowerCase().trim()}`;
 const known = new Set<string>();
 if (!dry) {
-  const out = JSON.parse(d1(['--json', '--command', "SELECT id FROM vacancies WHERE source IN ('dou','justjoin','careers')"]));
+  const out = JSON.parse(d1(['--json', '--command', "SELECT id FROM vacancies WHERE source IN ('dou','justjoin','careers','remotive','jobicy','himalayas','wwr')"]));
   for (const r of out[0]?.results ?? []) existing.add(r.id);
   const all = JSON.parse(d1(['--json', '--command', "SELECT title, company FROM vacancies WHERE company IS NOT NULL AND collected_at >= datetime('now','-60 day')"]));
   for (const r of all[0]?.results ?? []) known.add(sameJob(r.title, r.company));
 }
 
 const sql: string[] = [];
-const sources: Record<string, (log: (s: string) => void) => Promise<RawVacancy[]>> = { dou: collectDou, justjoin: collectJustJoin, careers: collectCareers };
+const sources: Record<string, (log: (s: string) => void) => Promise<RawVacancy[]>> = { dou: collectDou, justjoin: collectJustJoin, careers: collectCareers, remote: collectRemote };
 for (const [name, run] of Object.entries(sources)) {
   try {
     const found = await run(console.log);
@@ -36,7 +37,7 @@ for (const [name, run] of Object.entries(sources)) {
       if (s.excluded) { note.excluded[s.excluded] = (note.excluded[s.excluded] ?? 0) + 1; continue; }
       if (!s.tier) { note.low += 1; if (note.lowSample.length < 12) note.lowSample.push(`${s.score} ${v.title}`); continue; }
       const id = `${v.source}:${v.externalId}`;
-      if (existing.has(id) || (v.source === 'careers' && known.has(sameJob(v.title, v.company)))) { note.dupes += 1; continue; }
+      if (existing.has(id) || (v.source !== 'dou' && v.source !== 'justjoin' && known.has(sameJob(v.title, v.company)))) { note.dupes += 1; continue; }
       existing.add(id);
       known.add(sameJob(v.title, v.company));
       added += 1;

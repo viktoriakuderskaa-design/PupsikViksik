@@ -75,5 +75,6 @@ Works fully in the cloud through the Cloudflare D1 query tool (database `4ae0244
 6. **Report** in Ukrainian, in two lines: how many vacancies were done and how many are still waiting.
 
 ## Skip these (2026-12-09)
+- **User Acquisition / traffic buying (2026-12-16, she was angry):** UA / UAM / User Acquisition, media buyer, performance or paid marketing (Meta/Google/TikTok Ads) roles, affiliate, arbitrage. Not her job, whatever the title says ("Growth" with a text all about buying traffic counts too). Never write a CV, letter or answers for them: set status='hidden'.
 - iGaming CRM/retention/VIP roles (iGaming PMM/Growth is fine, she is open to it), and roles for another market or language (GEO, X-speaking, native/fluent Italian, Dutch, German, Spanish...). She is PMM/Growth with EN, PL, UA. If one is still 'new', set status='hidden' instead of writing a CV.
 - Djinni rows often have company NULL: if you open the job page, write the company from its title ("Role at Company") into vacancies.company.

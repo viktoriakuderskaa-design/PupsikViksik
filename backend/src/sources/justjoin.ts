@@ -54,7 +54,7 @@ export function parseJustJoinPage(html: string): RawVacancy[] {
 export async function collectJustJoin(log: (s: string) => void = () => undefined): Promise<RawVacancy[]> {
   const out = new Map<string, RawVacancy>();
   const errors = new Set<string>();
-  for (const kw of KEYWORDS.slice(0, 5)) {
+  for (const kw of KEYWORDS.slice(0, 8)) {
     let got = false;
     for (const url of API_URLS(kw)) {
       const res = await fetch(url, { headers: { ...UA, accept: 'application/json', version: '2' } });

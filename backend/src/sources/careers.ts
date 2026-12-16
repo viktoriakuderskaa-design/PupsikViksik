@@ -2,6 +2,7 @@ import type { RawVacancy } from '../types.ts';
 import { parseRss, stripHtml } from '../rss.ts';
 import { UA } from './walk.ts';
 import { companies, type Company } from './companies.ts';
+import { UA_TITLE } from '../profile.ts';
 
 // Company career pages, read through the public job feeds of their hiring systems
 // (Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Recruitee, Breezy, Teamtailor).
@@ -12,8 +13,10 @@ type Job = { id: string; title: string; url: string; location?: string; remote?:
 
 // Company pages list every job, so the title filter is stricter than on job sites: only her roles
 // (PMM, Growth, Monetization, Retention, Onboarding, plain marketing manager) and not channel or support work.
-export const MARKETING_TITLE = /product marketing|\bpmm\b|growth|monetiz|retention|onboarding|lifecycle|go-to-market|\bgtm\b|marketing (manager|specialist|lead)|marketingu|marketingowy|маркетолог|маркетинг|ретеншн|монетиз/i;
-export const NOT_HER_ROLE = /user acquisition|\bua\b|creative|design|legal|counsel|analyst|data|coordinator|influencer|\bppc\b|media buy|\bsmm\b|social media|content|affiliate|\bseo\b|\baso\b|e-?mail|\bcrm\b|engineer|developer|operations|employer brand|\bhr\b|recruit|partnership|payments?\b/i;
+export const MARKETING_TITLE = /product marketing|\bpmm\b|growth|monetiz|retention|onboarding|activation|lifecycle|web2app|go-to-market|\bgtm\b|marketing (manager|specialist|lead)|marketingu|marketingowy|маркетолог|маркетинг|ретеншн|монетиз/i;
+const CHANNEL_ROLE = /\bua\b|creative|design|legal|counsel|analyst|data|coordinator|influencer|\bppc\b|media buy|\bsmm\b|social media|content|affiliate|\bseo\b|\baso\b|e-?mail|\bcrm\b|engineer|developer|operations|employer brand|\bhr\b|recruit|partnership|payments?\b/i;
+// Not her roles: traffic buying (User Acquisition, media buying, paid ads) and channel, support or tech work.
+export const NOT_HER_ROLE = { test: (t: string) => UA_TITLE.test(t) || CHANNEL_ROLE.test(t) };
 
 // Her places: Warsaw/Poland, Ukraine (UA products often hire remotely), remote Europe.
 const KEEP_PLACE = /warsaw|warszawa|poland|polska|\bpl\b|ukrain|україн|kyiv|kiev|київ|lviv|львів|remote|віддален|zdaln|anywhere|europe|emea|\bcee\b|\beu\b|barcelona/i;
