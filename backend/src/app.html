@@ -549,10 +549,10 @@ function parseFormDraft(body) {
 function formItems(v) {
   if (v.formItems) return v.formItems;
   const saved = parseFormDraft(v.draftMap.form_answers);
-  const std = standardAnswers().filter(([q]) => !saved.some((i) => normQ(i.q) === normQ(q))).map(([q, a]) => ({ q, a }));
-  if (saved.length) return (v.formItems = [...saved, ...std]);
   const common = ['What are your general expectations from the role and the company?', 'What products have you worked with, and what was your specific role?', `Why do you want to join ${v.company || 'us'}?`, 'What is your biggest professional achievement?'];
-  return (v.formItems = [...common.map((q) => ({ q, a: answerQ(v, q), auto: true })), ...standardAnswers().map(([q, a]) => ({ q, a }))]);
+  const missing = (list) => list.filter((q) => !saved.some((i) => normQ(i.q) === normQ(q)));
+  const std = standardAnswers().filter(([q]) => missing([q]).length).map(([q, a]) => ({ q, a }));
+  return (v.formItems = [...saved, ...missing(common).map((q) => ({ q, a: answerQ(v, q), auto: true })), ...std]);
 }
 function pastedQuestions(text) {
   const lines = text.split('\n').map((l) => l.replace(/\s*\*\s*$/, '').trim()).filter(Boolean);
