@@ -34,10 +34,27 @@ Works fully in the cloud through the Cloudflare D1 query tool (database `4ae0244
 
      <3. Why Me: 1–2 strongest proofs for THIS role, with numbers (e.g. activation 30% → 36% at Jenzi, 150 beta sign-ups in 12 hours).>
 
-     <4. Closing: short and confident, an invitation to talk; may give the case studies link https://drive.google.com/file/d/1915Z0mTuEsjpSqOd80D_dmJcmNAQ-6W9/view. Never "hope to hear from you".>
+     Case studies: https://drive.google.com/file/d/1915Z0mTuEsjpSqOd80D_dmJcmNAQ-6W9/view?usp=sharing
+     <4. Closing: one short, confident line inviting to talk, e.g. "Let's talk about the first funnel for the unit." Never "hope to hear from you".>
 
-     Viktoria
+     Viktoria Kuderska
      ```
+     - Style reference = her own final Applyft letter (16.12): short separate sentences, plain words, no colons chaining two facts.
+       ```
+       Hi Applyft team,
+
+       Mental health apps lose people when the first session asks for effort before it gives any relief. In an AI English-learning app I raised activation from 30% to 36% by fixing an empty first session.
+
+       For a new mental health product I'd test a short check-in quiz that ends with one calming exercise before the paywall, so the user feels the result before paying.
+
+       This space is close to me: I worked on Stillplace, an ambient sound app for relaxation, focus and sleep. It taught me to validate demand before building, which is exactly how I'd approach a new unit.
+
+       Case studies: https://drive.google.com/file/d/1915Z0mTuEsjpSqOd80D_dmJcmNAQ-6W9/view?usp=sharing
+       Let's talk about the first funnel for the unit.
+
+       Viktoria Kuderska
+       ```
+     - Stillplace wording (her words): "I worked on Stillplace, an ambient sound app for relaxation, focus and sleep." Use it for wellness, mental health, sleep, meditation roles.
      - Don't emphasise the agency or co-founding it; mention the partner channel only if the role is about partnerships.
      - No [hypothesis] block any more: an idea for their product belongs in Why Company.
      - One product per sentence: never glue results of different products together (e.g. Primeage + Jenzi D7). Each number says which product it came from.

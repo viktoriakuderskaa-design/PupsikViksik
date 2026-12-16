@@ -59,7 +59,7 @@ export function formAnswer(question: string, ctx: AnswerCtx): string {
     [/years|relevant experience|your experience|background|experience (in|with)/, () => '4 years in marketing and growth: product marketing in an AI EdTech app, launching a new FMCG brand, and growth at a marketing agency.'],
     [/about yourself|introduce yourself|tell us about you|describe yourself|summary|cover letter|motivation letter|anything else/, () =>
       "I'm a product marketer with 4 years in marketing and growth for EdTech apps and consumer brands. I raised activation in an AI English-learning app from 30% to 36% and D7 retention from 12% to 15%, and launched a new FMCG brand to $200K/month. Now I'm looking for a PMM or Growth role in a B2C product."],
-    [/portfolio|case stud|work samples|examples of your work/, () => 'Case studies: https://drive.google.com/file/d/1915Z0mTuEsjpSqOd80D_dmJcmNAQ-6W9/view'],
+    [/portfolio|case stud|work samples|examples of your work/, () => 'Case studies: https://drive.google.com/file/d/1915Z0mTuEsjpSqOd80D_dmJcmNAQ-6W9/view?usp=sharing'],
     [/cross-functional|stakeholder|collaborat|team/, () => 'At Jenzi I wrote growth hypotheses and briefs for product and design and measured the results with them. At a marketing agency I built and led a team of 10 across design, analytics and marketing.'],
   ];
   for (const [re, answer] of rules) if (re.test(q)) return answer();
