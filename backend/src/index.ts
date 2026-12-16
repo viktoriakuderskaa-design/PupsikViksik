@@ -7,10 +7,11 @@ import { isAuthed, login, logout } from './auth.ts';
 import { handleApi, tailorDrafts } from './api.ts';
 import rawAppHtml from './app.html';
 import { netto } from './netto.ts';
+import { formAnswer } from './answers.ts';
 
 // One tax formula for tests and the page: the page gets the function's source
 // (__name: wrangler's esbuild wraps inner functions with it).
-const appHtml = rawAppHtml.replace('/*NETTO*/', `const __name = (f) => f; const netto = ${netto.toString()};`);
+const appHtml = rawAppHtml.replace('/*NETTO*/', () => `const __name = (f) => f; const netto = ${netto.toString()}; const formAnswer = ${formAnswer.toString()};`); // function replacer: the code contains "$&"
 import loginHtml from './login.html';
 
 const html = (body: string) => new Response(body, {
