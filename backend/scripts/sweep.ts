@@ -55,11 +55,12 @@ await Promise.all(CAND.filter(([name]) => !known.has(name.toLowerCase())).map(as
   }
 }));
 const rows: RawVacancy[] = [];
-rows.push(...await collectCareers(console.log, [...companies, ...found]));
-for (const fn of ['collectRemote', 'collectRemoteBoards']) if (typeof (remote as any)[fn] === 'function') rows.push(...await (remote as any)[fn](console.log).catch(() => []));
+const want = /universe|appflame|boosta|wolt|patrianna|surfshark|hostinger|kiss my|genesis|headway|united tech|holy water|gismart|docplanner|preply/i;
+rows.push(...await collectCareers(console.log, companies.filter((c) => want.test(c.name)).concat(found.filter((c) => want.test(c.name)))));
+for (const fn of [] as string[]) if (0) for (const fn2 of ['x', 'collectRemoteBoards']) if (typeof (remote as any)[fn] === 'function') rows.push(...await (remote as any)[fn](console.log).catch(() => []));
 console.log('=====SWEEP=====');
 for (const v of rows) {
   const s = score(v);
-  console.log(JSON.stringify({ sc: s.score, t: s.tier, ex: s.excluded ?? '', title: v.title, co: v.company, loc: v.location, pub: (v.publishedAt ?? '').slice(0, 10), url: v.url, src: v.source }));
+  console.log(JSON.stringify({ sc: s.score, t: s.tier, ex: s.excluded ?? '', title: v.title, co: v.company, loc: v.location, pub: (v.publishedAt ?? '').slice(0, 10), url: v.url, src: v.source, yrs: (v.description ?? '').match(/[^.]{0,90}\b(years?|рок\w*)\b[^.]{0,60}/gi)?.slice(0, 3), where: (v.description ?? '').match(/[^.]{0,60}\b(remote|hybrid|office|warsaw|europe)\b[^.]{0,60}/gi)?.slice(0, 2) }));
 }
 console.log('=====END=====');
