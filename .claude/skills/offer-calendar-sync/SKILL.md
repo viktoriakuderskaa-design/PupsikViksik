@@ -1,6 +1,6 @@
 ---
 name: offer-calendar-sync
-description: Sync the Оффер board with Viktoria's Google Calendar - push interviews, follow-ups and Luma events, read her busy times back into D1. Use for the scheduled calendar sync or when she says «синхронізуй календар».
+description: Sync the Оффер board with Viktoria's Google Calendar - push interviews and Luma events (never follow-ups), read her busy times back into D1. Use for the scheduled calendar sync or when she says «синхронізуй календар».
 ---
 
 # Оффер ↔ Google Calendar
@@ -12,11 +12,12 @@ Calendar times are local Europe/Warsaw, no offset, no trailing Z. Data fixes onl
 ## 1. What to push (board → calendar)
 - Events: settings key `events`, a JSON list of `{id,title,start,end,place,url}`, start/end ISO UTC. Convert them to Warsaw time.
   Item key: `ev:<id>`.
-- Interviews and follow-ups:
-  `SELECT v.id, v.title, v.company, v.url, v.status, a.next_step, a.next_at FROM applications a JOIN vacancies v ON v.id = a.vacancy_id WHERE a.next_at IS NOT NULL AND a.next_at >= date('now','-1 day') AND v.status NOT IN ('rejected','hidden')`.
+- Interviews only (she asked on 2026-12-18 to keep follow-ups OUT of her calendar; they stay on the board):
+  `SELECT v.id, v.title, v.company, v.url, v.status, a.next_step, a.next_at FROM applications a JOIN vacancies v ON v.id = a.vacancy_id WHERE a.next_at IS NOT NULL AND a.next_at >= date('now','-1 day') AND v.status IN ('recruiter','tech')`.
   `next_at` is already local Warsaw time (`YYYY-MM-DDTHH:MM`). Item key: `app:<vacancy id>`.
-  - Status recruiter or tech: an interview, 60 minutes, titled `<next_step or "Співбесіда"> · <company or title>`.
-  - Any other status: a follow-up, 15 minutes, titled `Фоллоуап: <next_step> · <company or title>`.
+  - Skip the row if `next_step` mentions a follow-up (`фоллоуап`, `follow`): that is not an interview.
+  - Otherwise an interview, 60 minutes, titled `<next_step or "Співбесіда"> · <company or title>`.
+  - Never create a follow-up event. If a `[offer:app:` event titled `Фоллоуап…` is found, delete it and drop its key from `gcal_synced`.
 
 ## 2. No duplicates
 - Settings key `gcal_synced` holds a JSON map `{ "<item key>": {"gcal": "<event id>", "start": "<local start>"} }`.
