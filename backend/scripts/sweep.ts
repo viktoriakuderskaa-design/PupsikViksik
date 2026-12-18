@@ -2,7 +2,6 @@
 // Prints every job that passes her title/place filter, with score, so a human can pick the best.
 import { collectCareers } from '../src/sources/careers.ts';
 import { companies, type Company } from '../src/sources/companies.ts';
-import * as remote from '../src/sources/remote.ts';
 import { score } from '../src/score.ts';
 import type { RawVacancy } from '../src/types.ts';
 
@@ -58,7 +57,6 @@ await Promise.all(CAND.filter(([name]) => !known.has(name.toLowerCase())).map(as
 const rows: RawVacancy[] = [];
 const want = /universe|appflame|boosta|wolt|patrianna|surfshark|hostinger|kiss my|genesis|headway|united tech|holy water|gismart|docplanner|preply/i;
 rows.push(...await collectCareers(console.log, found));
-for (const fn of [] as string[]) if (0) for (const fn2 of ['x', 'collectRemoteBoards']) if (typeof (remote as any)[fn] === 'function') rows.push(...await (remote as any)[fn](console.log).catch(() => []));
 console.log('=====SWEEP=====');
 for (const v of rows) {
   const s = score(v);
