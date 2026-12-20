@@ -24,27 +24,46 @@ Works fully in the cloud through the Cloudflare D1 query tool (database `4ae0244
      - Use the vacancy's wording only where it is true for her.
      - Keep it to one page.
    - `cv_pl`: the same CV in natural Polish.
-   - `cover_letter`: English, her final template (2026-12-09), word for word, no placeholders left:
+   - `cover_letter`: English, HER STRUCTURE (2026-12-16; replaces the old fixed template): 4 blocks, 3–5 sentences in total, personal and concrete, no stock phrases. Read the whole posting first.
      ```
-     Hi <first name>, | Hi <Company> team, | Hi there,
+     Hi <hiring manager's first name if named> | Hi <Company> team, | Hi there,
 
-     I'm applying for the <role> role. Over the last 4 years I've launched brands and worked on app funnels. Most recently, I raised activation in an AI English-learning app from 30% to 36% by fixing an empty first session, and at a marketing agency I built a partner channel that now brings 70% of revenue.
+     <1. Hook: the first sentence hooks at once with something concrete: her number or an insight about THEIR product. Never "I'm excited to apply".>
 
-     Your focus on <1-2 areas from the posting: onboarding / retention / paywall / activation …> is exactly where I've had results, and I'd be glad to share how I'd approach it in <product name>.
+     <2. Why Company: why exactly them. New for every company: what she noticed in their product, onboarding or market and why it's close to her.>
 
-     I'm moving from agency work into product because I want to see the whole funnel, not just the first click. Here are my case studies: https://claude.ai/artifact/UnFJ5b9XmehRoTdD6xc6Ss. Happy to talk through any of them.
+     <3. Why Me: 1–2 strongest proofs for THIS role, with numbers (e.g. activation 30% → 36% at Jenzi, 150 beta sign-ups in 12 hours).>
 
-     Viktoria
+     Case studies: https://drive.google.com/file/d/1915Z0mTuEsjpSqOd80D_dmJcmNAQ-6W9/view?usp=sharing
+     <4. Closing: one short, confident line inviting to talk, e.g. "Let's talk about the first funnel for the unit." Never "hope to hear from you".>
+
+     Viktoria Kuderska
      ```
-     - Tier A: also append at the very end (the board inserts it after the first paragraph):
+     - Style reference = her own final Applyft letter (16.12): short separate sentences, plain words, no colons chaining two facts.
        ```
-       [hypothesis]
-       Looking at <product>, my first hypothesis: <one concrete idea for onboarding / paywall / activation / retention>
-       [/hypothesis]
+       Hi Applyft team,
+
+       Mental health apps lose people when the first session asks for effort before it gives any relief. In an AI English-learning app I raised activation from 30% to 36% by fixing an empty first session.
+
+       For a new mental health product I'd test a short check-in quiz that ends with one calming exercise before the paywall, so the user feels the result before paying.
+
+       This space is close to me: I worked on Stillplace, an ambient sound app for relaxation, focus and sleep. It taught me to validate demand before building, which is exactly how I'd approach a new unit.
+
+       Case studies: https://drive.google.com/file/d/1915Z0mTuEsjpSqOd80D_dmJcmNAQ-6W9/view?usp=sharing
+       Let's talk about the first funnel for the unit.
+
+       Viktoria Kuderska
        ```
+     - Stillplace wording (her words): "I worked on Stillplace, an ambient sound app for relaxation, focus and sleep." Use it for wellness, mental health, sleep, meditation roles.
+     - Don't emphasise the agency or co-founding it; mention the partner channel only if the role is about partnerships.
+     - No [hypothesis] block any more: an idea for their product belongs in Why Company.
+     - One product per sentence: never glue results of different products together (e.g. Primeage + Jenzi D7). Each number says which product it came from.
+     - Primeage (quiz funnel, Meta Ads) only when the posting itself is about quiz funnels or Meta-tested funnels; otherwise leave it out (letters and form answers).
+     - Don't name the company's internal products she may not know (e.g. "Geozilla" for Applyft); say it in plain words ("your family safety apps").
+     - Blocks 1, 3 and 4 may reuse wording between companies; block 2 is always new.
      - Never name her district in any text (CV, letter, answers): just "Warsaw".
      - Salary, if ever asked: exactly "From $2,200 per month." No PLN conversion, no contract conditions.
-     - Keep her wording exactly: "at a marketing agency" (never "my agency") and the "moving from agency work" sentence are hers.
+     - If the agency comes up: "at a marketing agency" (never "my agency").
    - **Hard rules**:
      - Only true facts from her CV. Never invent employers, dates, numbers, tools or results.
      - No CRO, no conversion-rate optimisation and no A/B-test percentages.
@@ -62,7 +81,7 @@ Works fully in the cloud through the Cloudflare D1 query tool (database `4ae0244
      - The board builds its own rule-based answers (`backend/src/answers.ts`) when there is no draft; yours replace them.
 4. **Save** with parameterised queries (params array):
    - `cv_en`, `cv_pl`: `INSERT INTO drafts (vacancy_id, kind, body) VALUES (?1, ?2, ?3) ON CONFLICT(vacancy_id, kind) DO UPDATE SET body = excluded.body, created_at = datetime('now')`
-   - `cover_letter`: `INSERT OR IGNORE INTO drafts (vacancy_id, kind, body) VALUES (?1, 'cover_letter', ?2)`. Never overwrite a letter she may have edited.
+   - `cover_letter`: `INSERT OR IGNORE INTO drafts (vacancy_id, kind, body) VALUES (?1, 'cover_letter', ?2)`. Never overwrite a letter she may have edited. Exception: a letter still in the OLD template (body contains "I'm applying for the" and "Over the last 4 years I've launched brands") may be rewritten in the new structure with an UPDATE.
    - `form_answers`: `INSERT OR IGNORE INTO drafts (vacancy_id, kind, body) VALUES (?1, 'form_answers', ?2)` (never overwrite: she may have edited or pasted her own questions).
 5. **Rewrite board answers after reading the posting.** On the board she pastes a form's questions; the board answers instantly from rules (`backend/src/answers.ts`) and saves them as `A(auto): …`, or `A: ` empty when it had nothing true to say. Its rules only know the company name and 1–2 topics, so read the whole vacancy (`description`, and the job page if the description is short) and rewrite every `A(auto):` and empty `A:` answer for this exact role, for any vacancy that is not hidden:
    ```sql
