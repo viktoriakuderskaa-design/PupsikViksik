@@ -114,7 +114,8 @@ main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:24px}
 
 .cal{display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));gap:10px;min-width:1100px}
 .day{border-radius:28px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:300px;background:var(--soft)}
-.day.today{background:#E7E4FB;box-shadow:inset 0 0 0 2px #4B47D6}
+.day.now{background:#E7E4FB;box-shadow:inset 0 0 0 2px #4B47D6}
+.ev .who{font-size:13px;line-height:1.3;margin-top:2px;font-weight:500}
 .ev{border-radius:14px;padding:8px 10px}
 .ev.int{background:var(--on);color:#fff}
 .ev.fu{border:1.5px solid currentColor}
@@ -588,14 +589,23 @@ function dayItems(d) {
   const key = ymd(d), out = [];
   (S.events || []).filter((e) => evDay(e) === d.toDateString())
     .forEach((e) => out.push({ k: 'event', from: hhmm(e.start), to: hhmm(e.end), l: e.title }));
+  const fu = [];
   S.vacs.filter((v) => v.next_at && v.next_at.slice(0, 10) === key && !['rejected', 'hidden'].includes(v.status)).forEach((v) => {
     const from = v.next_at.slice(11, 16), iv = ['recruiter', 'tech'].includes(v.status);
-    out.push({ k: iv ? 'int' : 'fu', from, to: tstr(Math.min(mins(from) + (iv ? 60 : 15), 1439)), l: `${v.next_step || (iv ? 'Співбесіда' : 'Фоллоуап')} · ${v.company || v.title}` });
+    if (iv) out.push({ k: 'int', from, to: tstr(Math.min(mins(from) + 60, 1439)), l: `${v.next_step || 'Співбесіда'} · ${v.company || v.title}` });
+    else fu.push({ from, who: v.company || v.title });
   });
+  // All of a day's follow-ups are one card: a list of companies to write to, not a meeting.
+  const who = [...new Set(fu.sort((a, b) => a.from.localeCompare(b.from)).map((f) => f.who))];
+  if (who.length) out.push({ k: 'fu', from: fu[0].from, l: who.length > 1 ? `Фоллоуапи · ${who.length}` : 'Фоллоуап', who });
   (S.busy?.items || []).filter((b) => b.start.slice(0, 10) === key)
-    .forEach((b) => out.push({ k: 'busy', from: b.start.slice(11, 16), to: b.end.slice(0, 10) === key ? b.end.slice(11, 16) : '23:59', l: b.title || 'Зайнято' }));
-  const past = d < new Date(new Date().toDateString());
-  if (!past && d.getDay() >= 1 && d.getDay() <= 5) freeWindows(out).forEach(([f, t]) => out.push({ k: 'free', from: tstr(f), to: tstr(t), l: 'Вільно' }));
+    // Booking tools add her own name to the title: «Interview (Viktoriia Kuderska)» → «Interview».
+    .forEach((b) => out.push({ k: 'busy', from: b.start.slice(11, 16), to: b.end.slice(0, 10) === key ? b.end.slice(11, 16) : '23:59', l: (b.title || '').replace(/\s*\([^)]*Kuderska\)/gi, '').trim() || 'Зайнято' }));
+  const now = new Date(), past = d < new Date(now.toDateString()), isToday = d.toDateString() === now.toDateString();
+  // Follow-ups are a 5-minute message, not a meeting: they don't take a free window. Today's windows that are over are not shown.
+  if (!past && d.getDay() >= 1 && d.getDay() <= 5) freeWindows(out.filter((x) => x.k !== 'fu'))
+    .filter(([, t]) => !isToday || t > now.getHours() * 60 + now.getMinutes())
+    .forEach(([f, t]) => out.push({ k: 'free', from: tstr(f), to: tstr(t), l: 'Вільно' }));
   return out.sort((a, b) => a.from.localeCompare(b.from));
 }
 function freeWindows(items) {
@@ -638,9 +648,9 @@ function calScreen() {
       <span class="row" style="gap:6px"><span style="width:14px;height:14px;border-radius:5px;border:1.5px dashed #000"></span>Вільний слот</span>
       <span class="row" style="gap:6px"><span style="width:14px;height:14px;border-radius:5px;background:#000;opacity:.15"></span>Зайнято</span>
     </div>
-    <div class="kwrap"><div class="cal">${days.map(({ n, d }) => `<div class="day ${d.toDateString() === now.toDateString() ? 'today' : ''}">
+    <div class="kwrap"><div class="cal">${days.map(({ n, d }) => `<div class="day ${d.toDateString() === now.toDateString() ? 'now' : ''}">
         <div class="row" style="justify-content:space-between;align-items:baseline;padding:2px 4px"><span style="font-weight:700;font-size:14px">${n}</span><span class="h" style="font-size:26px">${d.getDate()}</span></div>
-        ${dayItems(d).map((x) => `<div class="ev ${x.k}"><div style="font-size:12px;font-weight:700">${x.from}–${x.to}</div><div style="font-size:13px;line-height:1.3;margin-top:2px;font-weight:500">${esc(x.l)}</div></div>`).join('')}
+        ${dayItems(d).map((x) => `<div class="ev ${x.k}"><div style="font-size:12px;font-weight:700">${x.to ? `${x.from}–${x.to}` : x.from}${x.who ? ` · ${esc(x.l)}` : ''}</div>${x.who ? x.who.map((w) => `<div class="who">${esc(w)}</div>`).join('') : `<div class="who">${esc(x.l)}</div>`}</div>`).join('')}
       </div>`).join('')}</div></div>
   </div>`;
 }
